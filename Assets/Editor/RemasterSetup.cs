@@ -47,6 +47,85 @@ public static class RemasterSetup
         Debug.Log("[Remaster] URP asignado y color space Linear.");
     }
 
+    // Cielo, luz, niebla y post-procesado de la escena abierta (Game).
+    [MenuItem("Tools/Remaster/3 - Ambiente visual (escena abierta)")]
+    public static void ApplyAtmosphere()
+    {
+        if (EditorApplication.isPlaying) { Debug.LogWarning("[Remaster] Salí de Play primero."); return; }
+
+        var sky = RenderSettings.skybox;
+        if (sky != null && sky.HasProperty("_Exposure")) { sky.SetFloat("_Exposure", 1f); EditorUtility.SetDirty(sky); }
+
+        var sun = RenderSettings.sun;
+        if (sun != null)
+        {
+            sun.intensity = 1.3f;
+            sun.color = new Color(1f, 0.93f, 0.82f);
+            sun.shadowStrength = 0.75f;
+            sun.transform.rotation = Quaternion.Euler(38f, 330f, 0f);
+        }
+
+        RenderSettings.ambientMode = AmbientMode.Skybox;
+        RenderSettings.ambientIntensity = 1.15f;
+        RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+
+        // Niebla lineal del color del horizonte: los edificios que se generan a ~420 m ya están cubiertos.
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.Linear;
+        RenderSettings.fogStartDistance = 45f;
+        RenderSettings.fogEndDistance = 360f;
+        RenderSettings.fogColor = new Color(0.78f, 0.81f, 0.86f);
+
+        var cam = Camera.main;
+        if (cam != null)
+        {
+            var acd = cam.GetComponent<UniversalAdditionalCameraData>();
+            if (acd == null) acd = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            acd.renderPostProcessing = true;
+            cam.farClipPlane = 600f;
+            EditorUtility.SetDirty(cam);
+        }
+
+        const string profPath = Folder + "/GameVolumeProfile.asset";
+        var prof = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profPath);
+        if (prof == null)
+        {
+            prof = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(prof, profPath);
+        }
+        Get<Tonemapping>(prof).mode.Override(TonemappingMode.ACES);
+        var bloom = Get<Bloom>(prof);
+        bloom.threshold.Override(1.1f); bloom.intensity.Override(0.35f); bloom.scatter.Override(0.6f);
+        var color = Get<ColorAdjustments>(prof);
+        color.postExposure.Override(0.35f); color.contrast.Override(12f); color.saturation.Override(-8f);
+        var vig = Get<Vignette>(prof);
+        vig.intensity.Override(0.22f); vig.smoothness.Override(0.4f);
+        EditorUtility.SetDirty(prof);
+        AssetDatabase.SaveAssets();
+
+        var go = GameObject.Find("Global Volume");
+        if (go == null) go = new GameObject("Global Volume");
+        var vol = go.GetComponent<Volume>();
+        if (vol == null) vol = go.AddComponent<Volume>();
+        vol.isGlobal = true;
+        vol.sharedProfile = prof;
+
+        DynamicGI.UpdateEnvironment();
+        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        Debug.Log("[Remaster] Ambiente aplicado en " + scene.path);
+    }
+
+    static T Get<T>(VolumeProfile prof) where T : VolumeComponent
+    {
+        if (prof.TryGet(out T comp)) return comp;
+        comp = prof.Add<T>(true);
+        comp.name = typeof(T).Name;
+        AssetDatabase.AddObjectToAsset(comp, prof);
+        return comp;
+    }
+
     [MenuItem("Tools/Remaster/2 - Convertir Built-in a URP")]
     public static void ConvertBuiltIn()
     {
