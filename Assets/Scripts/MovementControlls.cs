@@ -22,10 +22,9 @@ public class MovementControlls : MonoBehaviour
     void Start()
     {
         targetPosition = transform.position;
-        // El jugador se mueve por codigo: con un Rigidbody dinamico, cualquier collider solido lo empujaba
-        // (salia volando). Kinematico sigue detectando los triggers de obstaculos y calles.
-        Rigidbody rb = GetComponent<Rigidbody>();
-        if (rb != null) rb.isKinematic = true;
+        // Ojo: el Rigidbody tiene que seguir siendo dinamico. El Animator usa root motion y, con un Rigidbody
+        // dinamico, la animacion de correr le suma unos 4.4 m/s a forwardSpeed. Si se lo hace kinematico,
+        // el personaje arranca a casi la mitad de velocidad. Los obstaculos ya no tienen colliders solidos.
     }
     void Update()
     {
