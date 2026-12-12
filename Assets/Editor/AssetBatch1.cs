@@ -233,6 +233,7 @@ public static class AssetBatch1
     {
         var b = WorldBounds(holder);
         var bc = holder.AddComponent<BoxCollider>();
+        bc.isTrigger = true; // como los obstáculos originales
         bc.center = holder.transform.InverseTransformPoint(b.center);
         var s = holder.transform.InverseTransformVector(b.size);
         bc.size = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
@@ -278,7 +279,7 @@ public static class AssetBatch1
             var blk = new GameObject("Bloqueo");
             blk.transform.SetParent(root.transform, false);
             blk.transform.localPosition = new Vector3(x, Y + 0.75f, 0f);
-            var bc = blk.AddComponent<BoxCollider>(); bc.size = new Vector3(1.7f, 1.5f, 1.2f);
+            var bc = blk.AddComponent<BoxCollider>(); bc.size = new Vector3(1.7f, 1.5f, 1.2f); bc.isTrigger = true;
         }
         TagAll(root, "Obstacle");
         Save(root, ObstacleDir + name + ".prefab");

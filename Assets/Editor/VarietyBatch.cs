@@ -106,6 +106,7 @@ public static class VarietyBatch
     {
         var b = Bounds(holder);
         var bc = holder.AddComponent<BoxCollider>();
+        bc.isTrigger = true; // como los obstáculos originales: el jugador muere al tocarlo, no rebota
         bc.center = holder.transform.InverseTransformPoint(b.center);
         var s = holder.transform.InverseTransformVector(b.size);
         bc.size = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
@@ -149,7 +150,7 @@ public static class VarietyBatch
         {
             var blk = new GameObject("Bloqueo"); blk.transform.SetParent(root.transform, false);
             blk.transform.localPosition = new Vector3(x, Y + 0.75f, 0f);
-            blk.AddComponent<BoxCollider>().size = new Vector3(1.7f, 1.5f, 1.2f);
+            var bb = blk.AddComponent<BoxCollider>(); bb.size = new Vector3(1.7f, 1.5f, 1.2f); bb.isTrigger = true;
         }
         foreach (var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.tag = "Obstacle";
         SaveAs(root, ObsDir, true);
@@ -193,12 +194,8 @@ public static class VarietyBatch
         Obstacle("V_AutoDestruido_Izq", new[] { L },
             new P("sk:destroyed_car_03", L - 0.1f, 0f, 176f, 5.2f, 0f, true), new P("sk:brick_rubble_pile", L, -3.6f, 30f, 2.6f));
         Obstacle("V_AutosQuemados_Der", new[] { R }, new P("sk:burned_out_cars", R + 0.2f, 0f, 0f, 4.4f));
-        Obstacle("V_Tanque_IzqCentro", new[] { L, C }, new P("sk:t72_low_poly", -1.7f, 0f, 0f, 8.5f, 0f, true));
-        Obstacle("V_BTR_CentroDer", new[] { C, R }, new P("sk:btr_80", 1.4f, 0f, -3f, 11f, 0f, true));
-        Obstacle("V_Ural_Izq", new[] { L }, new P("sk:ural_4320", -2.9f, 0f, 2f, 11f, 0f, true));
-        Obstacle("V_BMD_Der", new[] { R }, new P("sk:bmd_1k", 2.9f, 0f, -4f, 8.5f, 0f, true));
         Obstacle("V_Escombros_Centro", new[] { C },
-            new P("sk:brick_rubble_pile", C, 0f, 0f, 3.2f), new P("sk:destroyed_wall", C + 0.2f, 1.8f, 90f, 2.6f));
+            new P("sk:brick_rubble_pile", C, 0f, 0f, 2.8f), new P("sk:destroyed_wall", C + 0.2f, 1.8f, 90f, 1.8f));
         Obstacle("V_CajasMilitares_Izq", new[] { L },
             new P("mil:box_003", L, 0f, 90f, -1.2f), new P("mil:box_004", L + 0.1f, 0.1f, 80f, -1.2f, 0.94f),
             new P("mil:barrel_001", L - 0.9f, 1.4f, 0f, -1.4f), new P("mil:barrel_002", L + 0.5f, 1.5f, 0f, -1.4f));
@@ -210,19 +207,15 @@ public static class VarietyBatch
             new P("ph:trashbag", C - 0.3f, 0.2f, 140f, -2.2f), new P("ph:trashbag", C + 0.5f, -0.2f, 20f, -2.2f), new P("ph:metal_trash_can", C, 1f, 90f, -2f));
         Obstacle("V_Torreta_Centro", new[] { C }, new P("mil:tank_tower_001", C, 0f, 0f, 3.0f));
         // lote 3: vehículos soviéticos, barreras y carga
-        Obstacle("V_UAZ_Centro", new[] { C }, new P("sk:uaz_469", C, 0f, 5f, 6.4f, 0f, true));
-        Obstacle("V_Bujanka_Izq", new[] { L }, new P("sk:uaz_452_furgon", -2.7f, 0f, -3f, 7f, 0f, true));
-        Obstacle("V_GAZ66_Der", new[] { R }, new P("sk:gaz_66_camion", 2.8f, 0f, 2f, 9f, 0f, true));
-        Obstacle("V_Colectivo_IzqCentro", new[] { L, C }, new P("sk:laz_699_colectivo", -1.4f, 0f, 5f, 14f, 0f, true));
+        Obstacle("V_UAZ_Centro", new[] { C }, new P("sk:uaz_469", C, 0f, 5f, 5.6f, 0f, true));
+        Obstacle("V_Bujanka_Izq", new[] { L }, new P("sk:uaz_452_furgon", -2.7f, 0f, -3f, 6f, 0f, true));
         Obstacle("V_RAF_Der", new[] { R }, new P("sk:raf_furgon_taxi", 2.8f, 0f, -4f, 7.5f, 0f, true));
         Obstacle("V_Jersey_Centro", new[] { C },
             new P("sk:jersey_barrier", C - 0.2f, 0f, 90f, 3.0f), new P("sk:jersey_barrier", C + 0.4f, 1.6f, 80f, 3.0f));
         Obstacle("V_JerseyValla_IzqCentro", new[] { L, C }, new P("sk:jersey_barrier_valla", -1.3f, 0f, 0f, 5.4f));
         Obstacle("V_JerseyValla_CentroDer", new[] { C, R }, new P("sk:jersey_barrier_valla", 1.3f, 0f, 180f, 5.4f));
-        Obstacle("V_ContenedorOxidado_Der", new[] { R }, new P("sk:contenedor_oxidado", 3.0f, 0f, 0f, 9f, 0f, true));
-        Obstacle("V_ContenedorMaritimo_Izq", new[] { L }, new P("sk:contenedor_maritimo", -2.9f, 0f, 0f, 9.5f, 0f, true));
         Obstacle("V_Volquete_Centro", new[] { C },
-            new P("sk:volquete_viejo", C, 0f, 0f, 3.4f), new P("ph:trashbag", C + 1.1f, 1.6f, 40f, -2.2f), new P("ph:trashbag", C - 0.8f, 1.5f, 160f, -2.2f));
+            new P("sk:volquete_viejo", C, 0f, 0f, 2.6f), new P("ph:trashbag", C + 1.1f, 1.6f, 40f, -2.2f), new P("ph:trashbag", C - 0.8f, 1.5f, 160f, -2.2f));
         Obstacle("V_Pallets_Izq", new[] { L },
             new P("sk:pila_pallets", L, 0f, 10f, 2.6f), new P("ph:wooden_crate_01", L + 0.4f, 1.9f, 25f, -G));
         Obstacle("V_CajasMadera_Der", new[] { R },
@@ -230,7 +223,7 @@ public static class VarietyBatch
         Obstacle("V_CalleCerrada_Centro", new[] { C },
             new P("sk:cartel_calle_cerrada", C, 0f, 0f, 1002.6f), new P("sk:jersey_barrier", C, 1.2f, 90f, 3.0f));
         Obstacle("V_Gas_Izq", new[] { L },
-            new P("ph:small_lpg_tank", L, 0f, 90f, 2.4f), new P("ph:propane_tank", L + 0.9f, 1.2f, 0f, -2.1f));
+            new P("ph:small_lpg_tank", L, 0f, 90f, 1.9f), new P("ph:propane_tank", L + 0.9f, 1.2f, 0f, -2.1f));
         AssetDatabase.SaveAssets();
         Debug.Log("[Variedad] " + NewObstacles.Count + " obstáculos nuevos en " + ObsDir);
     }
@@ -285,7 +278,7 @@ public static class VarietyBatch
         return root;
     }
 
-    public static readonly string[] NewPlots = { "Ruina_Campamento", "Ruina_Plaza" };
+    public static readonly string[] NewPlots = { "Ruina_Campamento", "Ruina_Plaza", "Ruina_Deposito", "Ruina_Parada" };
 
     [MenuItem("Tools/Remaster/Variedad/3. Terrenos nuevos")]
     public static void BuildPlots()
@@ -317,6 +310,26 @@ public static class VarietyBatch
         Piece("sk:destroyed_car_03", p.transform, 3f, -2f, 35f, 5.2f);
         Piece("sk:brick_rubble_pile", p.transform, -3f, 2f, 0f, 4f);
         SaveAs(p, PlotDir, false);
+
+        // Vehículos y contenedores demasiado grandes para ser obstáculos: quedan al costado.
+        p = Plot("Ruina_Deposito");
+        Piece("sk:contenedor_maritimo", p.transform, -3f, -7f, 0f, 9.5f, 0f, true);
+        Piece("sk:contenedor_oxidado", p.transform, -3f, 5f, 4f, 9f, 0f, true);
+        Piece("sk:gaz_66_camion", p.transform, 7.5f, -6f, 8f, 9f, 0f, true);
+        Piece("sk:bmd_1k", p.transform, 8.5f, 7f, -15f, 8.5f, 0f, true);
+        Piece("sk:volquete_viejo", p.transform, 12f, 0.5f, 90f, 3.4f);
+        Piece("sk:pila_pallets", p.transform, 1.5f, 13f, 20f, 3f);
+        SaveAs(p, PlotDir, false);
+
+        p = Plot("Ruina_Parada");
+        Piece("sk:laz_699_colectivo", p.transform, 8.5f, -3f, 4f, 14f, 0f, true);
+        Piece("sk:parada_colectivo_sovietica", p.transform, 12.5f, 7f, 0f, 6f, 0f, true);
+        Piece("sk:uaz_452_furgon", p.transform, 2f, 9f, 160f, 7f, 0f, true);
+        Piece("sk:btr_80", p.transform, -2f, -6f, 15f, 11f, 0f, true);
+        Piece("sk:brick_rubble_pile", p.transform, -8f, 8f, 0f, 5f);
+        Piece("sk:sand_pile", p.transform, -9f, -12f, 30f, 7f);
+        SaveAs(p, PlotDir, false);
+
         AssetDatabase.SaveAssets();
         Debug.Log("[Variedad] terrenos nuevos en " + PlotDir);
     }

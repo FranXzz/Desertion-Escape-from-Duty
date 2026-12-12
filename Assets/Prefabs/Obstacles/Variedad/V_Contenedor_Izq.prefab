@@ -51,7 +51,7 @@ LODGroup:
   - screenRelativeHeight: 0.012
     fadeTransitionWidth: 0
     renderers:
-    - renderer: {fileID: 7216166170029174010}
+    - renderer: {fileID: 3103421812901862951}
   m_Enabled: 1
 --- !u!1 &6128312326224283909
 GameObject:
@@ -100,7 +100,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -136,7 +136,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8390157979488901013}
+  - {fileID: 4276939078805038408}
   m_Father: {fileID: 39705752524977710}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &455827142794364419
@@ -154,13 +154,13 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 2.5251155, y: 2.6997814, z: 6.2939625}
   m_Center: {x: 0, y: 1.3498907, z: 0}
---- !u!1001 &3064872781613282519
+--- !u!1001 &7331284987098154506
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -221,13 +221,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e3c2353a5dad81d4995f059154a2a97d, type: 3}
---- !u!23 &7216166170029174010 stripped
+--- !u!23 &3103421812901862951 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 5669017529932388397, guid: e3c2353a5dad81d4995f059154a2a97d, type: 3}
-  m_PrefabInstance: {fileID: 3064872781613282519}
+  m_PrefabInstance: {fileID: 7331284987098154506}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &8390157979488901013 stripped
+--- !u!4 &4276939078805038408 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6838515600068371266, guid: e3c2353a5dad81d4995f059154a2a97d, type: 3}
-  m_PrefabInstance: {fileID: 3064872781613282519}
+  m_PrefabInstance: {fileID: 7331284987098154506}
   m_PrefabAsset: {fileID: 0}
