@@ -127,10 +127,10 @@ public class MenuLeaderboard : MonoBehaviour
         }
     }
 
-    // Columnas de la tabla (iguales en el encabezado y en las filas), en % del ancho del texto (616 px):
-    // # 6 px | jugador 43 px (hasta 205 px de ancho) | metros 265 px | fecha 400 px | bandera 573 px (43 px, hasta el borde)
-    public const string ColRank = "1%", ColName = "7%", ColScore = "43%", ColDate = "65%", ColFlag = "93%";
-    const float NameMaxWidth = 205f;
+    // Columnas de la tabla (iguales en el encabezado y en las filas), en % del ancho del texto (816 px, tarjeta de 960):
+    // # 8 px | jugador 57 px (hasta 270 px de ancho) | metros 359 px | fecha 506 px | bandera 726 px (43 px)
+    public const string ColRank = "1%", ColName = "7%", ColScore = "44%", ColDate = "62%", ColFlag = "89%";
+    const float NameMaxWidth = 270f;
 
     // Una fila de la tabla. El top 3 va en ámbar; la fecha en gris y un poco más chica; sin país, una raya.
     public string Row(int rank, string playerName, double score, System.DateTime? time, string pais)
@@ -146,10 +146,10 @@ public class MenuLeaderboard : MonoBehaviour
             playerName = playerName.TrimEnd() + "…";
         }
         string color = rank <= 3 ? "#F2A33A" : "#EDE8DF";
-        string fecha = time.HasValue ? time.Value.ToLocalTime().ToString("dd/MM/yy  HH:mm") : "<pos=77%><color=#5F6368>—</color>"; // puntajes viejos: sin fecha (raya centrada en la columna)
-        string bandera = string.IsNullOrEmpty(pais) ? "<pos=95%><color=#5F6368>—</color>" : $"<sprite=\"Banderas\" name=\"{pais}\">";
+        string fecha = time.HasValue ? time.Value.ToLocalTime().ToString("dd/MM/yy  HH:mm") : "<pos=73%><color=#5F6368>—</color>"; // puntajes viejos: sin fecha (raya centrada en la columna)
+        string bandera = string.IsNullOrEmpty(pais) ? "<pos=91.5%><color=#5F6368>—</color>" : $"<sprite=\"Banderas\" name=\"{pais}\">";
         return $"<color={color}><pos={ColRank}>{rank}<pos={ColName}>{playerName}<pos={ColScore}>{score:0} m</color>" +
-               $"<pos={ColDate}><color=#9AA0A6><size=78%>{fecha}</size></color><pos={ColFlag}>{bandera}\n";
+               $"<pos={ColDate}><color=#9AA0A6><size=85%>{fecha}</size></color><pos={ColFlag}>{bandera}\n";
     }
 
     // Encabezado con las mismas columnas que las filas
