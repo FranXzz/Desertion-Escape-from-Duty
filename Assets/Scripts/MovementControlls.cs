@@ -22,6 +22,10 @@ public class MovementControlls : MonoBehaviour
     void Start()
     {
         targetPosition = transform.position;
+        // El jugador se mueve por codigo: con un Rigidbody dinamico, cualquier collider solido lo empujaba
+        // (salia volando). Kinematico sigue detectando los triggers de obstaculos y calles.
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null) rb.isKinematic = true;
     }
     void Update()
     {
@@ -61,6 +65,8 @@ public class MovementControlls : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (isGameOver) return; // un obstaculo puede tener varios colliders: sin esto se perdia (y se mandaba el puntaje) dos veces
+
         if (other.gameObject.CompareTag("Obstacle")) // los prefabs tienen que tener este Tag
         {
             isGameOver = true; // para q no funcione el swipe
@@ -73,7 +79,7 @@ public class MovementControlls : MonoBehaviour
            
 
         }
-        else
+        else if (other.gameObject.CompareTag("SpawnTrigger")) // solo los triggers de las calles generan el tramo siguiente
         {
             spawnManager.SpawnTriggerEntered();
         }

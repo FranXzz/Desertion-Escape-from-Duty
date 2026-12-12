@@ -8,9 +8,13 @@ public class LeaderboardManager : MonoBehaviour
 {
     private string leaderboardID = "Leaderboard"; // ID de la tabla de clasificación
 
+    private Task initTask;
+
     async void Start()
     {
-        await InitializeUGS();
+        initTask = InitializeUGS();
+        try { await initTask; }
+        catch (System.Exception ex) { Debug.LogWarning("Leaderboard sin conexion: " + ex.Message); }
     }
 
     async Task InitializeUGS()
@@ -24,6 +28,22 @@ public class LeaderboardManager : MonoBehaviour
     }
 
     public async Task SendScore(int score)
+    {
+        // Sin conexion o si todavia no termino de iniciar sesion, antes tiraba una excepcion que nadie veia
+        // y el puntaje se perdia en silencio.
+        try
+        {
+            if (initTask == null) initTask = InitializeUGS();
+            await initTask;
+            await SendScoreInternal(score);
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning("No se pudo enviar el puntaje: " + ex.Message);
+        }
+    }
+
+    async Task SendScoreInternal(int score)
     {
         string playerName = AuthenticationService.Instance.PlayerName;
 

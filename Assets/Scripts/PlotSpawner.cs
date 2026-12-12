@@ -38,6 +38,12 @@ public class PlotSpawner : MonoBehaviour
 
     }
 
+    static void NoShadows(GameObject go)
+    {
+        foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+
     public void SpawnPlot()
     {
         // seleccionar un terreno aleatorio de la lista de prefabs para la izquierda y la derecha
@@ -70,13 +76,19 @@ public class PlotSpawner : MonoBehaviour
         spawnedPlots.Add(leftInstanceLayer2);
         spawnedPlots.Add(rightInstanceLayer2);
 
+        // Las capas 2 y 3 quedan a 37-97 m de la calle: sus sombras casi no se ven y eran la mitad del costo de sombras.
+        NoShadows(leftInstanceLayer2); NoShadows(rightInstanceLayer2);
+
         // capa 3: una hilera continua de edificios
         if (buildingPlots != null && buildingPlots.Count > 0)
         {
             GameObject b1 = buildingPlots[Random.Range(0, buildingPlots.Count)];
             GameObject b2 = buildingPlots[Random.Range(0, buildingPlots.Count)];
-            spawnedPlots.Add(Instantiate(b1, new Vector3(xposLeftLayer3, 0.025f, zPos), b1.transform.rotation));
-            spawnedPlots.Add(Instantiate(b2, new Vector3(xposRightLayer3, 0.025f, zPos), new Quaternion(0, 180, 0, 0)));
+            GameObject l3 = Instantiate(b1, new Vector3(xposLeftLayer3, 0.025f, zPos), b1.transform.rotation);
+            GameObject r3 = Instantiate(b2, new Vector3(xposRightLayer3, 0.025f, zPos), new Quaternion(0, 180, 0, 0));
+            NoShadows(l3); NoShadows(r3);
+            spawnedPlots.Add(l3);
+            spawnedPlots.Add(r3);
         }
 
 

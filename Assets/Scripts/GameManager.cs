@@ -59,7 +59,8 @@ public class GameManager : MonoBehaviour
         }
 
 
-        FindObjectOfType<LeaderboardManager>().SendScore(currentScore);
+        LeaderboardManager leaderboard = FindObjectOfType<LeaderboardManager>();
+        if (leaderboard != null) _ = leaderboard.SendScore(currentScore);
 
 
         if (uiRecord != null)

@@ -65,6 +65,8 @@ public class MenuOpciones : MonoBehaviour
         if (PlayerPrefs.HasKey("ResolutionIndex"))
         {
             int savedResolutionIndex = PlayerPrefs.GetInt("ResolutionIndex");
+            // la lista de resoluciones cambia segun el monitor: un indice viejo podia quedar fuera de rango y cortar el Start
+            if (savedResolutionIndex < 0 || savedResolutionIndex >= uniqueResolutions.Count) return;
             resolutionDropdown.value = savedResolutionIndex;
             Resolution selectedResolution = uniqueResolutions[savedResolutionIndex];
             Screen.SetResolution(selectedResolution.width, selectedResolution.height, Screen.fullScreen);
@@ -110,7 +112,7 @@ public class MenuOpciones : MonoBehaviour
 
         // Cargar FPS guardado o establecer un valor por defecto
         int savedFPS = PlayerPrefs.GetInt("FPSLimit", 240);
-        Application.targetFrameRate = savedFPS;
+        Application.targetFrameRate = ToTargetFrameRate(savedFPS);
 
         // Actualizar el Dropdown al valor guardado
         int index = fpsOptions.IndexOf(savedFPS);
@@ -127,10 +129,13 @@ public class MenuOpciones : MonoBehaviour
     {
         int selectedFPS = fpsOptions[index];
         QualitySettings.vSyncCount = 0;  // Desactiva VSync para que el límite de FPS funcione correctamente.
-        Application.targetFrameRate = selectedFPS;
+        Application.targetFrameRate = ToTargetFrameRate(selectedFPS);
 
         PlayerPrefs.SetInt("FPSLimit", selectedFPS);
     }
+
+    // "UNLIMITED" se guarda como 0, pero para Unity sin limite es -1 (0 no es un valor valido).
+    static int ToTargetFrameRate(int fps) { return fps <= 0 ? -1 : fps; }
 
     void LoadFPSLimit()
     {
@@ -138,7 +143,7 @@ public class MenuOpciones : MonoBehaviour
         {
             int savedFPS = PlayerPrefs.GetInt("FPSLimit");
             QualitySettings.vSyncCount = 0;  // Asegurar que VSync está desactivado
-            Application.targetFrameRate = savedFPS;
+            Application.targetFrameRate = ToTargetFrameRate(savedFPS);
 
             // Convertir la lista fpsOptions a un array para usar Array.IndexOf
             int[] fpsArray = fpsOptions.ToArray();

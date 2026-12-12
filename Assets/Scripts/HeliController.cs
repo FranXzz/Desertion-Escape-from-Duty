@@ -7,13 +7,19 @@ public class HeliController : MonoBehaviour
     public float heightAboveGround = 10f;  // Altura del helicoptero sobre el suelo
     public float distanceAheadPlayer = 17f;  // distancia adelante del jugador
 
+    private GameObject ground;
+
+    private void Start()
+    {
+        ground = GameObject.Find("Ground"); // antes se buscaba en cada frame
+    }
+
     private void Update()
     {
         if (player != null)
         {
             // Obtener la posicion del suelo
             float groundHeight = 0f;
-            GameObject ground = GameObject.Find("Ground");
             if (ground != null)
             {
                 groundHeight = ground.transform.position.y;
