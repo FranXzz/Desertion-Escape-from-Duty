@@ -1,0 +1,11 @@
+﻿Nombre: Low-Poly Game-Ready Spruce Tree
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/ef06bbc949b64e81a5016e18d3263416
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Low-Poly Game-Ready Spruce Tree" (https://sketchfab.com/3d-models/ef06bbc949b64e81a5016e18d3263416) by Dark_Knife15, licensed under CC BY 4.0
+Autor: Dark_Knife15
+Poligonos (caras): 3.7k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: decoracion
+Descargado: 2026-12-12

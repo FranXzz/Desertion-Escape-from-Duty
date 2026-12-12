@@ -1,0 +1,11 @@
+﻿Nombre: Guard Rail
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/0fe3cc82e4534837b025a9d5ac2fcddd
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Guard Rail" (https://sketchfab.com/3d-models/0fe3cc82e4534837b025a9d5ac2fcddd) by tylerlherring, licensed under CC BY 4.0
+Autor: tylerlherring
+Poligonos (caras): 0.8k
+Formato: GLB, texturas 512 (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: decoracion
+Descargado: 2026-12-12

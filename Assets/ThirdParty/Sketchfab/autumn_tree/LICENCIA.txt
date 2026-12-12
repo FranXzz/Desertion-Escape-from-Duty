@@ -1,0 +1,11 @@
+﻿Nombre: Autumn Tree Semi Realistic Game-Ready 3D Model
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/199ac2680e574308b5213c2dee945856
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Autumn Tree Semi Realistic Game-Ready 3D Model" (https://sketchfab.com/3d-models/199ac2680e574308b5213c2dee945856) by Alpin3D, licensed under CC BY 4.0
+Autor: Alpin3D
+Poligonos (caras): 3.6k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: decoracion
+Descargado: 2026-12-12

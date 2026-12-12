@@ -50,6 +50,96 @@ public static class RuinsBatch
         Debug.Log("[Ruinas] Texturas gastadas: " + done);
     }
 
+    // ---- Mismo desgaste para autos, obstáculos y objetos (los que brillaban demasiado) ----
+    const string PropWornDir = "Assets/Gastadas/";
+    static readonly string[] PropRoots = { "Assets/Prefabs/Obstacles", "Assets/Prefabs/SideContent/Veredas", "Assets/Prefabs/SideContent/Ruinas", "Assets/Military/Prefabs" };
+
+    [MenuItem("Tools/Remaster/Ruinas/3. Gastar autos, obstaculos y objetos")]
+    public static void WeatherProps()
+    {
+        Directory.CreateDirectory(PropWornDir);
+        var leaks = LoadLeaks();
+        var mats = new HashSet<Material>();
+        foreach (var g in AssetDatabase.FindAssets("t:Prefab", PropRoots))
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g));
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null) continue;
+                    var mp = AssetDatabase.GetAssetPath(m);
+                    if (!mp.EndsWith(".mat") || mp.StartsWith("Assets/Buildings") || mp.Contains("/Streets/") || mp.EndsWith("pavement_01.mat")) continue;
+                    if (!m.shader.name.StartsWith("Universal Render Pipeline")) continue;
+                    if (m.name.StartsWith("M_Ground") || m.name == "GroundBackdrop") continue;
+                    mats.Add(m);
+                }
+        }
+        var baked = new Dictionary<Texture2D, Texture2D>();
+        int n = 0;
+        foreach (var m in mats)
+        {
+            var cur = m.GetTexture("_BaseMap") as Texture2D;
+            var src = cur != null ? PropOriginal(cur) : null;
+            if (src != null)
+            {
+                Texture2D worn;
+                if (!baked.TryGetValue(src, out worn))
+                {
+                    string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(src));
+                    string outPath = PropWornDir + src.name + "__" + guid + ".png";
+                    Bake(src, outPath, leaks, src.name.GetHashCode());
+                    worn = AssetDatabase.LoadAssetAtPath<Texture2D>(outPath);
+                    baked[src] = worn;
+                }
+                m.SetTexture("_BaseMap", worn);
+                if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", worn);
+            }
+            else
+            {
+                // Sin textura: solo color, más apagado.
+                var c = m.GetColor("_BaseColor"); float l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+                var d = Color.Lerp(c, new Color(l, l, l, c.a), 0.3f) * 0.85f; d.a = c.a;
+                m.SetColor("_BaseColor", d);
+            }
+            // Menos brillo: los que tienen mapa de suavidad la escalan; el resto queda mate.
+            if (m.HasProperty("_Smoothness"))
+                m.SetFloat("_Smoothness", m.GetTexture("_MetallicGlossMap") != null ? Mathf.Min(m.GetFloat("_Smoothness"), 0.55f) : Mathf.Min(m.GetFloat("_Smoothness"), 0.18f));
+            if (m.HasProperty("_GlossMapScale")) m.SetFloat("_GlossMapScale", Mathf.Min(m.GetFloat("_GlossMapScale"), 0.5f));
+            if (m.shader.name.Contains("Simple Lit") && m.HasProperty("_SpecColor"))
+            {
+                var s = m.GetColor("_SpecColor"); m.SetColor("_SpecColor", new Color(Mathf.Min(s.r, 0.12f), Mathf.Min(s.g, 0.12f), Mathf.Min(s.b, 0.12f), s.a));
+            }
+            EditorUtility.SetDirty(m);
+            n++;
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("[Ruinas] Materiales gastados: " + n + ", texturas horneadas: " + baked.Count);
+    }
+
+    static Texture2D PropOriginal(Texture2D cur)
+    {
+        var p = AssetDatabase.GetAssetPath(cur);
+        if (!p.StartsWith(PropWornDir)) return cur;
+        var name = Path.GetFileNameWithoutExtension(p);
+        int k = name.LastIndexOf("__");
+        if (k < 0) return null;
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(name.Substring(k + 2)));
+    }
+
+    static List<Color32[]> LoadLeaks()
+    {
+        var leaks = new List<Color32[]>();
+        foreach (var n in new[] { "Leaking004", "Leaking006", "Leaking008", "Leaking010A", "Leaking011A" })
+        {
+            var col = Find(ACG + n, "_Color"); var op = Find(ACG + n, "_Opacity");
+            if (col == null || op == null) continue;
+            var c = Read(col, 256, 256); var o = Read(op, 256, 256);
+            for (int i = 0; i < c.Length; i++) c[i].a = o[i].r;
+            leaks.Add(c);
+        }
+        return leaks;
+    }
+
     // Si el material ya apunta a la versión gastada, vuelve a partir de la original.
     static Texture2D OriginalTexture(Material mat)
     {
@@ -163,11 +253,11 @@ public static class RuinsBatch
         File.WriteAllBytes(outPath, tex.EncodeToPNG());
         Object.DestroyImmediate(tex);
         AssetDatabase.ImportAsset(outPath);
-        var srcImp = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(src));
+        var srcImp = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(src)) as TextureImporter;
         var imp = (TextureImporter)AssetImporter.GetAtPath(outPath);
-        imp.maxTextureSize = srcImp.maxTextureSize; imp.mipmapEnabled = true;
+        imp.maxTextureSize = srcImp != null ? srcImp.maxTextureSize : 2048; imp.mipmapEnabled = true;
         imp.filterMode = FilterMode.Trilinear; imp.anisoLevel = 8;
-        imp.alphaIsTransparency = srcImp.alphaIsTransparency; imp.alphaSource = srcImp.alphaSource;
+        if (srcImp != null) { imp.alphaIsTransparency = srcImp.alphaIsTransparency; imp.alphaSource = srcImp.alphaSource; }
         imp.textureCompression = TextureImporterCompression.Compressed;
         imp.SaveAndReimport();
     }

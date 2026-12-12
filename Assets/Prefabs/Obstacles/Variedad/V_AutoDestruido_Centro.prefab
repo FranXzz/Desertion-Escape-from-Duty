@@ -1,0 +1,261 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5690257886850872759
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2568024069041577731}
+  - component: {fileID: 1818475351789337327}
+  m_Layer: 0
+  m_Name: destroyed_car_03
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2568024069041577731
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5690257886850872759}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.034899496, z: 0, w: 0.99939084}
+  m_LocalPosition: {x: 0, y: 0.19, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5963897368343738404}
+  m_Father: {fileID: 4955494598466986071}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1818475351789337327
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5690257886850872759}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.6812167, y: 1.5802183, z: 5.57682}
+  m_Center: {x: 0, y: 0.7901091, z: 0}
+--- !u!1 &5770575863432769169
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3595591629173835753}
+  - component: {fileID: 3426022541288759519}
+  m_Layer: 0
+  m_Name: Bloqueo
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3595591629173835753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5770575863432769169}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.94, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4955494598466986071}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &3426022541288759519
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5770575863432769169}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.7, y: 1.5, z: 1.2}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &7793649697679145631
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4955494598466986071}
+  - component: {fileID: 6027307720795582105}
+  m_Layer: 0
+  m_Name: V_AutoDestruido_Centro
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4955494598466986071
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7793649697679145631}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2568024069041577731}
+  - {fileID: 3595591629173835753}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &6027307720795582105
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7793649697679145631}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: 0, y: 0.98010933, z: 0}
+  m_Size: 5.3762026
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 483136892389984639}
+  m_Enabled: 1
+--- !u!1001 &8377829704683057108
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2568024069041577731}
+    m_Modifications:
+    - target: {fileID: -6689036041284674117, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_Name
+      value: destroyed_car_03__backrooms_car_gameready_ver
+      objectReference: {fileID: 0}
+    - target: {fileID: -6689036041284674117, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    - target: {fileID: -2595365846139401947, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    - target: {fileID: -797055524389222989, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.6500893
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.6500893
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.6500893
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.16764951
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.07047361
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.2036252
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2840129321278261690, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    - target: {fileID: 5710288469654732209, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: -5645937942226959685, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+--- !u!23 &483136892389984639 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -941122806566623573, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+  m_PrefabInstance: {fileID: 8377829704683057108}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5963897368343738404 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2774220344278030320, guid: a922d56db4d0a4345881bce38efae885, type: 3}
+  m_PrefabInstance: {fileID: 8377829704683057108}
+  m_PrefabAsset: {fileID: 0}
