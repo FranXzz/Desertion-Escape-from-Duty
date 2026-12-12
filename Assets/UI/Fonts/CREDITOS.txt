@@ -1,0 +1,3 @@
+﻿Fuentes de la UI (todas con licencia SIL Open Font License 1.1):
+- Black Ops One: Google Fonts, https://github.com/google/fonts/tree/main/ofl/blackopsone (descargada 2026-12-12)
+- Anton y Oswald Bold: incluidas con TextMesh Pro Examples & Extras (Google Fonts, OFL)

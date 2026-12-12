@@ -25,7 +25,7 @@ public static class UIRestyle
 
     static void LoadFonts()
     {
-        titleFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/UI/Fonts/Anton SDF.asset") ?? TMP_Settings.defaultFontAsset;
+        titleFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/UI/Fonts/BlackOpsOne SDF.asset") ?? AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/UI/Fonts/Anton SDF.asset") ?? TMP_Settings.defaultFontAsset;
         bodyFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/UI/Fonts/Oswald-Bold SDF.asset") ?? TMP_Settings.defaultFontAsset;
     }
     static TMP_FontAsset FindFont(string contains)
