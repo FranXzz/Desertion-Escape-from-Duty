@@ -1,4 +1,4 @@
-﻿using Unity.Services.Core;
+using Unity.Services.Core;
 using Unity.Services.Authentication;
 using Unity.Services.Leaderboards;
 using TMPro;
@@ -104,7 +104,7 @@ public class MenuLeaderboard : MonoBehaviour
     {
         try
         {
-            var scores = await LeaderboardsService.Instance.GetScoresAsync(leaderboardID);
+            var scores = await LeaderboardsService.Instance.GetScoresAsync(leaderboardID, new GetScoresOptions { Limit = 50 }); // top 50
 
             // Filas con columnas: posición, jugador y distancia. El top 3 va en ámbar.
             var sb = new System.Text.StringBuilder();

@@ -213,7 +213,7 @@ public static class UIRestyle
         // --- Menú de pausa ---
         var pause = Find(root, "PauseMenu");
         Dim(pause, 0.6f);
-        var pcard = Card(pause, new Vector2(560, 560), Vector2.zero);
+        var pcard = Card(pause, new Vector2(560, 450), Vector2.zero);
         Title(pcard, "PAUSED", Bone, -48, 72);
         var sub = Child(pcard, "Subtitle");
         Place(sub, new Vector2(0.5f, 1f), new Vector2(0, -142), new Vector2(480, 30), new Vector2(0.5f, 1f));
@@ -224,24 +224,13 @@ public static class UIRestyle
         resume.transform.SetParent(pcard, false); home.transform.SetParent(pcard, false);
         var bsize = new Vector2(400, 84);
         StyleButton(resume, bsize, true, "icon_play", "RESUME");
-        Place(RT(resume), new Vector2(0.5f, 0.5f), new Vector2(0, 30), bsize);
+        Place(RT(resume), new Vector2(0.5f, 0.5f), new Vector2(0, -20), bsize);
 
-        // Reintentar (nuevo, usa PauseMenu.TryAgain)
-        var pm = UnityEngine.Object.FindFirstObjectByType<PauseMenu>(FindObjectsInactive.Include);
+        // Fran no quiere Reiniciar en la pausa: si quedó de una versión anterior, se borra.
         var retryT = pcard.Find("Retry");
-        Button retry;
-        if (retryT == null)
-        {
-            retry = UnityEngine.Object.Instantiate(home.gameObject, pcard).GetComponent<Button>();
-            retry.name = "Retry";
-            retry.onClick = new Button.ButtonClickedEvent();
-            if (pm != null) UnityEventTools.AddPersistentListener(retry.onClick, new UnityAction(pm.TryAgain));
-        }
-        else retry = retryT.GetComponent<Button>();
-        StyleButton(retry, bsize, false, "icon_retry", "RESTART");
-        Place(RT(retry), new Vector2(0.5f, 0.5f), new Vector2(0, -70), bsize);
+        if (retryT != null) UnityEngine.Object.DestroyImmediate(retryT.gameObject);
         StyleButton(home, bsize, false, "icon_home", "MAIN MENU");
-        Place(RT(home), new Vector2(0.5f, 0.5f), new Vector2(0, -170), bsize);
+        Place(RT(home), new Vector2(0.5f, 0.5f), new Vector2(0, -124), bsize);
 
         // --- Game Over ---
         var go = Find(root, "GameOverMenu");
@@ -300,8 +289,10 @@ public static class UIRestyle
         SetCanvasScaler(canvasGo.GetComponent<Canvas>());
 
         // --- Menú principal ---
+        var fondo = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Imgs/MenuFondo.png");
         var main = Find(root, "MenuPrincipal");
         Stretch(main);
+        SetBackground(main, fondo);
         var shade = Child(main, "Shade"); Stretch(shade); shade.SetSiblingIndex(0);
         var simg = Img(shade, "gradient_v", new Color(0, 0, 0, 0.85f));
         shade.localRotation = Quaternion.Euler(0, 0, 90); // gradiente horizontal: oscuro a la izquierda
@@ -348,22 +339,55 @@ public static class UIRestyle
         // --- Opciones ---
         var opt = Find(root, "MenuOpciones");
         Stretch(opt);
+        SetBackground(opt, fondo);
         var od = Child(opt, "Dim"); Dim(od, 0.55f); od.SetSiblingIndex(0);
-        var ocard = Card(opt, new Vector2(680, 640), Vector2.zero);
+        var ocard = Card(opt, new Vector2(680, 760), Vector2.zero);
         Title(ocard, "SETTINGS", Bone, -44, 64);
-        void Row(string labelName, string ctrlName, int i, string text)
+
+        // Segundo slider (efectos) y su etiqueta, duplicados de los de volumen
+        var musicSliderRT = Find(opt, "Slider") ?? Find(ocard, "Slider");
+        musicSliderRT.SetParent(ocard, false);
+        var musicLabelRT = Find(opt, "TextVolumen") ?? Find(ocard, "TextVolumen");
+        musicLabelRT.SetParent(ocard, false);
+        var sfxSliderRT = Find(ocard, "SliderSFX");
+        if (sfxSliderRT == null) { sfxSliderRT = (RectTransform)UnityEngine.Object.Instantiate(musicSliderRT.gameObject, ocard).transform; sfxSliderRT.name = "SliderSFX"; }
+        var sfxLabelRT = Find(ocard, "TextEfectos");
+        if (sfxLabelRT == null) { sfxLabelRT = (RectTransform)UnityEngine.Object.Instantiate(musicLabelRT.gameObject, ocard).transform; sfxLabelRT.name = "TextEfectos"; }
+
+        void Row(string labelName, string ctrlName, int i, string text, float ctrlHeight)
         {
-            float y = -170 - i * 120;
+            float y = -168 - i * 116;
             var l = Find(opt, labelName) ?? Find(ocard, labelName); l.SetParent(ocard, false);
             Place(l, new Vector2(0, 1), new Vector2(60, y), new Vector2(560, 32), new Vector2(0, 1));
             Txt(l, text, bodyFont, 24, Amber, TextAlignmentOptions.Left, 8);
             var c = Find(opt, ctrlName) ?? Find(ocard, ctrlName); c.SetParent(ocard, false);
-            Place(c, new Vector2(0, 1), new Vector2(60, y - 42), new Vector2(560, 56), new Vector2(0, 1));
+            Place(c, new Vector2(0, 1), new Vector2(60, y - 40), new Vector2(560, ctrlHeight), new Vector2(0, 1));
         }
-        Row("TextVolumen", "Slider", 0, "VOLUME");
-        Row("TextRes", "Resolution", 1, "RESOLUTION");
-        Row("TextFpsLimit", "Dropdown_FPS", 2, "FPS LIMIT");
-        StyleSlider(Find(ocard, "Slider").GetComponent<Slider>());
+        Row("TextVolumen", "Slider", 0, "MUSIC", 48);
+        Row("TextEfectos", "SliderSFX", 1, "SOUND EFFECTS", 48);
+        Row("TextRes", "Resolution", 2, "RESOLUTION", 56);
+        Row("TextFpsLimit", "Dropdown_FPS", 3, "FPS LIMIT", 56);
+
+        var mo = canvasGo.GetComponent<MenuOpciones>();
+        var musicSlider = musicSliderRT.GetComponent<Slider>();
+        var sfxSlider = sfxSliderRT.GetComponent<Slider>();
+        foreach (var s in new[] { musicSlider, sfxSlider })
+        {
+            for (int i = s.onValueChanged.GetPersistentEventCount() - 1; i >= 0; i--) UnityEventTools.RemovePersistentListener(s.onValueChanged, i);
+            s.minValue = 0; s.maxValue = 1; s.wholeNumbers = false; s.SetValueWithoutNotify(0.8f);
+            StyleSlider(s);
+        }
+        if (mo != null)
+        {
+            UnityEventTools.AddPersistentListener(musicSlider.onValueChanged, new UnityAction<float>(mo.CambiarMusica));
+            UnityEventTools.AddPersistentListener(sfxSlider.onValueChanged, new UnityAction<float>(mo.CambiarEfectos));
+            var so = new SerializedObject(mo);
+            so.FindProperty("musicSlider").objectReferenceValue = musicSlider;
+            so.FindProperty("sfxSlider").objectReferenceValue = sfxSlider;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+        ValueLabel(ocard, musicLabelRT, musicSlider);
+        ValueLabel(ocard, sfxLabelRT, sfxSlider);
         StyleDropdown(Find(ocard, "Resolution").GetComponent<TMP_Dropdown>());
         StyleDropdown(Find(ocard, "Dropdown_FPS").GetComponent<TMP_Dropdown>());
         var oback = (Find(opt, "ButtonVolver") ?? Find(ocard, "ButtonVolver")).GetComponent<Button>();
@@ -374,6 +398,7 @@ public static class UIRestyle
         // --- Leaderboard ---
         var lb = Find(root, "MenuLeaderboard");
         Stretch(lb);
+        SetBackground(lb, fondo);
         var ld = Child(lb, "Dim"); Dim(ld, 0.6f); ld.SetSiblingIndex(0);
         var lcard = Card(lb, new Vector2(760, 860), Vector2.zero);
         Title(lcard, "LEADERBOARD", Bone, -44, 64);
@@ -397,6 +422,7 @@ public static class UIRestyle
             var fitter = lrt.GetComponent<ContentSizeFitter>();
             if (fitter == null) fitter = lrt.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            SetupScroll(frame, lrt);
         }
         var lback = (Find(lb, "ButtonVolver") ?? Find(lcard, "ButtonVolver")).GetComponent<Button>();
         lback.transform.SetParent(lcard, false);
@@ -406,6 +432,7 @@ public static class UIRestyle
         // --- Nickname ---
         var nick = Find(root, "PanelNickName");
         Stretch(nick);
+        SetBackground(nick, fondo);
         var nd = Child(nick, "Dim"); Dim(nd, 0.55f); nd.SetSiblingIndex(0);
         var marco = nick.Find("marco"); if (marco) marco.gameObject.SetActive(false);
         var ncard = Card(nick, new Vector2(700, 520), Vector2.zero);
@@ -448,20 +475,74 @@ public static class UIRestyle
         }
     }
 
+    // Slider: riel fino oscuro, relleno ámbar y perilla blanca con anillo ámbar y halo.
     static void StyleSlider(Slider s)
     {
         var rt = RT(s);
         var bg = rt.Find("Background") as RectTransform;
-        if (bg) { bg.anchorMin = new Vector2(0, 0.5f); bg.anchorMax = new Vector2(1, 0.5f); bg.sizeDelta = new Vector2(0, 12); Img(bg, "pill", A(Bone, 0.15f)); }
+        if (bg) { bg.anchorMin = new Vector2(0, 0.5f); bg.anchorMax = new Vector2(1, 0.5f); bg.pivot = new Vector2(0.5f, 0.5f); bg.anchoredPosition = Vector2.zero; bg.sizeDelta = new Vector2(0, 10); Img(bg, "pill", A(Color.black, 0.55f)); }
         var fillArea = rt.Find("Fill Area") as RectTransform;
-        if (fillArea) { fillArea.anchorMin = new Vector2(0, 0.5f); fillArea.anchorMax = new Vector2(1, 0.5f); fillArea.sizeDelta = new Vector2(-28, 12); fillArea.anchoredPosition = new Vector2(-4, 0); }
+        if (fillArea) { fillArea.anchorMin = new Vector2(0, 0.5f); fillArea.anchorMax = new Vector2(1, 0.5f); fillArea.pivot = new Vector2(0.5f, 0.5f); fillArea.anchoredPosition = Vector2.zero; fillArea.sizeDelta = new Vector2(0, 10); }
         var fill = rt.Find("Fill Area/Fill") as RectTransform;
-        if (fill) { fill.sizeDelta = new Vector2(10, 0); Img(fill, "pill", Amber); }
+        if (fill) { fill.anchorMin = new Vector2(0, 0); fill.anchorMax = new Vector2(0, 1); fill.offsetMin = Vector2.zero; fill.offsetMax = Vector2.zero; Img(fill, "pill", Amber); }
+        var slideArea = rt.Find("Handle Slide Area") as RectTransform;
+        if (slideArea) { slideArea.anchorMin = Vector2.zero; slideArea.anchorMax = Vector2.one; slideArea.offsetMin = new Vector2(14, 0); slideArea.offsetMax = new Vector2(-14, 0); }
         var handle = rt.Find("Handle Slide Area/Handle") as RectTransform;
-        if (handle) { handle.sizeDelta = new Vector2(34, 34); Img(handle, "circle", Bone, true); }
-        var cb = s.colors; cb.highlightedColor = Hex("FFFFFF"); cb.pressedColor = Amber; s.colors = cb;
+        if (handle)
+        {
+            handle.anchorMin = new Vector2(handle.anchorMin.x, 0.5f); handle.anchorMax = new Vector2(handle.anchorMax.x, 0.5f);
+            handle.sizeDelta = new Vector2(30, 30);
+            Img(handle, "circle", Bone, true);
+            var glow = Child(handle, "Glow"); Place(glow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(52, 52)); Img(glow, "circle", A(Amber, 0.18f)); glow.SetAsFirstSibling();
+            var ring = Child(handle, "Ring"); Place(ring, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30, 30)); Img(ring, "circle_border", Amber);
+            var dot = Child(handle, "Dot"); Place(dot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10)); Img(dot, "circle", Amber);
+        }
+        s.transition = Selectable.Transition.ColorTint;
+        var cb = s.colors; cb.normalColor = Color.white; cb.highlightedColor = Hex("FFF4E0"); cb.pressedColor = Hex("FFE2B0"); cb.selectedColor = Color.white; s.colors = cb;
+        if (handle) s.targetGraphic = handle.GetComponent<Image>();
     }
 
+    static void ValueLabel(RectTransform card, RectTransform rowLabel, Slider s)
+    {
+        var v = Child(card, rowLabel.name + "_Valor");
+        Place(v, new Vector2(1, 1), new Vector2(-60, rowLabel.anchoredPosition.y), new Vector2(120, 32), new Vector2(1, 1));
+        Txt(v, "80%", bodyFont, 24, Bone, TextAlignmentOptions.Right, 2);
+        var comp = v.GetComponent<SliderValueLabel>(); if (comp == null) comp = v.gameObject.AddComponent<SliderValueLabel>();
+        comp.slider = s; comp.label = v.GetComponent<TextMeshProUGUI>();
+    }
+
+    // Lista scrolleable: máscara en el marco, el texto como contenido y una barra fina a la derecha.
+    static void SetupScroll(RectTransform frame, RectTransform content)
+    {
+        if (frame.GetComponent<RectMask2D>() == null) frame.gameObject.AddComponent<RectMask2D>();
+        var sr = frame.GetComponent<ScrollRect>(); if (sr == null) sr = frame.gameObject.AddComponent<ScrollRect>();
+        sr.content = content; sr.viewport = frame;
+        sr.horizontal = false; sr.vertical = true;
+        sr.movementType = ScrollRect.MovementType.Clamped;
+        sr.scrollSensitivity = 40; sr.inertia = true; sr.decelerationRate = 0.12f;
+        content.offsetMax = new Vector2(-28, -12);
+
+        var bar = Child(frame, "Scrollbar");
+        bar.anchorMin = new Vector2(1, 0); bar.anchorMax = new Vector2(1, 1); bar.pivot = new Vector2(1, 0.5f);
+        bar.sizeDelta = new Vector2(8, -24); bar.anchoredPosition = new Vector2(-8, 0);
+        Img(bar, "pill", A(Bone, 0.08f), true);
+        var area = Child(bar, "Sliding Area"); Stretch(area);
+        var h = Child(area, "Handle"); Stretch(h);
+        Img(h, "pill", A(Amber, 0.85f), true);
+        var sb = bar.GetComponent<Scrollbar>(); if (sb == null) sb = bar.gameObject.AddComponent<Scrollbar>();
+        sb.direction = Scrollbar.Direction.BottomToTop; sb.handleRect = h; sb.targetGraphic = h.GetComponent<Image>();
+        sr.verticalScrollbar = sb;
+        sr.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+    }
+
+    static void SetBackground(RectTransform panel, Sprite bg)
+    {
+        var img = panel.GetComponent<Image>(); if (img == null || bg == null) return;
+        img.sprite = bg; img.type = Image.Type.Simple; img.preserveAspect = false; img.color = Color.white;
+        // la foto es 16:9; se recorta lo mínimo en otras proporciones
+        var fitter = panel.GetComponent<AspectRatioFitter>();
+        if (fitter != null) UnityEngine.Object.DestroyImmediate(fitter);
+    }
     static void StyleDropdown(TMP_Dropdown d)
     {
         var rt = RT(d);

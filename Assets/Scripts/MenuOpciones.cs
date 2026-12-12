@@ -11,7 +11,9 @@ public class MenuOpciones : MonoBehaviour
 
     [SerializeField] private AudioMixer audioMixer;
     public TMP_Dropdown resolutionDropdown;
-    public Slider volumeSlider; // creo referencia del slider
+    [UnityEngine.Serialization.FormerlySerializedAs("volumeSlider")]
+    public Slider musicSlider; // slider de musica
+    public Slider sfxSlider;   // slider de efectos de sonido
 
     private List<Resolution> uniqueResolutions = new List<Resolution>(); // Lista de resoluciones únicas
 
@@ -71,12 +73,10 @@ public class MenuOpciones : MonoBehaviour
 
     void LoadVolumeSettings()
     {
-        if (PlayerPrefs.HasKey("Volumen"))
-        {
-            float volumenGuardado = PlayerPrefs.GetFloat("Volumen");
-            audioMixer.SetFloat("Volumen", volumenGuardado);
-            volumeSlider.value = volumenGuardado;
-        }
+        // El volumen ahora va por categoria (VolumeSettings); el master del mixer queda en 0 dB.
+        audioMixer.SetFloat("Volumen", 0f);
+        if (musicSlider != null) musicSlider.SetValueWithoutNotify(VolumeSettings.Music);
+        if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(VolumeSettings.Effects);
     }
 
     public void SetResolution(int resolutionIndex)
@@ -89,10 +89,14 @@ public class MenuOpciones : MonoBehaviour
         }
     }
 
-    public void Cambiarvolumen(float Volumen)
+    public void CambiarMusica(float valor)
     {
-        audioMixer.SetFloat("Volumen", Volumen);
-        PlayerPrefs.SetFloat("Volumen", Volumen);
+        VolumeSettings.Music = valor;
+    }
+
+    public void CambiarEfectos(float valor)
+    {
+        VolumeSettings.Effects = valor;
     }
 
 
