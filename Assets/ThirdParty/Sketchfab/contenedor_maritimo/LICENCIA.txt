@@ -1,0 +1,11 @@
+﻿Nombre: Sea container - Low Poly
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/979114d6e1754f5591735ef3e5e203d4
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Sea container - Low Poly" (https://sketchfab.com/3d-models/979114d6e1754f5591735ef3e5e203d4) by Mozhet_Moroz (alexeyreed38), licensed under CC BY 4.0
+Autor: Mozhet_Moroz (alexeyreed38)
+Poligonos (caras): 8k
+Formato: GLB, texturas 1K (Unity necesita glTFast / com.unity.cloud.gltfast)
+Categoria: obstaculos
+Descargado: 2026-12-12

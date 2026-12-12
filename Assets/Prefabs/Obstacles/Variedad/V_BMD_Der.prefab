@@ -170,6 +170,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5619747613321101486}
     m_Modifications:
+    - target: {fileID: -8100488448002698722, guid: bcf43df5f337cf44da15a62b5932675b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 23fdfc79b6fb70c4fb837d7ae298c9f7, type: 2}
     - target: {fileID: -6689036041284674117, guid: bcf43df5f337cf44da15a62b5932675b, type: 3}
       propertyPath: m_Name
       value: bmd-1k_ussr
@@ -242,10 +246,18 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Obstacle
       objectReference: {fileID: 0}
+    - target: {fileID: 5119886218717659102, guid: bcf43df5f337cf44da15a62b5932675b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 23fdfc79b6fb70c4fb837d7ae298c9f7, type: 2}
     - target: {fileID: 8651674260898751539, guid: bcf43df5f337cf44da15a62b5932675b, type: 3}
       propertyPath: m_TagString
       value: Obstacle
       objectReference: {fileID: 0}
+    - target: {fileID: 8952751578832668874, guid: bcf43df5f337cf44da15a62b5932675b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6086a98cc8308004f939e9020105d6a1, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -1,0 +1,11 @@
+﻿Nombre: RAF Taxi Van low-poly
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/fa7d006173df4c3fbe0bfd1fc514bfaa
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "RAF Taxi Van low-poly" (https://sketchfab.com/3d-models/fa7d006173df4c3fbe0bfd1fc514bfaa) by Libau Media (robinmikart), licensed under CC BY 4.0
+Autor: Libau Media (robinmikart)
+Poligonos (caras): 3.1k
+Formato: GLB, texturas 1K (Unity necesita glTFast / com.unity.cloud.gltfast)
+Categoria: obstaculos
+Descargado: 2026-12-12

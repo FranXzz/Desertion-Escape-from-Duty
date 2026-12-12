@@ -1,0 +1,10 @@
+﻿Nombre: Small Lpg Tank
+Fuente: Poly Haven
+Link: https://polyhaven.com/a/small_lpg_tank
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://polyhaven.com/license
+Autor(es): Ulan Cabanilla
+Poligonos (polycount Poly Haven): 15042
+Formato: FBX + texturas JPG 1K (diffuse, normal OpenGL, ARM = AO/Rough/Metal empaquetado, y sueltas si existen)
+Categoria: obstaculos
+Nota: Tanque de gas chico
+Descargado: 2026-12-12

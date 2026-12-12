@@ -185,6 +185,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Obstacle
       objectReference: {fileID: 0}
+    - target: {fileID: -2650416792384474003, guid: abc3c505d235d6b42badf78b2713441a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 181329b3d4715aa4eaba5f5099a5b9a4, type: 2}
     - target: {fileID: -1915976263220770211, guid: abc3c505d235d6b42badf78b2713441a, type: 3}
       propertyPath: m_TagString
       value: Obstacle
@@ -253,6 +257,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Obstacle
       objectReference: {fileID: 0}
+    - target: {fileID: 6904926079577024512, guid: abc3c505d235d6b42badf78b2713441a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1a8ec59533a1c0f4ab5ac383462ff338, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

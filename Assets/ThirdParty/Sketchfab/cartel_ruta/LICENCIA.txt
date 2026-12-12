@@ -1,0 +1,11 @@
+﻿Nombre: Metal road billboard single sided
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/6534d76c592d4a0da374d3861e2d506a
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Metal road billboard single sided" (https://sketchfab.com/3d-models/6534d76c592d4a0da374d3861e2d506a) by Frice, licensed under CC BY 4.0
+Autor: Frice
+Poligonos (caras): 0.9k
+Formato: GLB, texturas 1K (Unity necesita glTFast / com.unity.cloud.gltfast)
+Categoria: decoracion
+Descargado: 2026-12-12

@@ -294,6 +294,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: burned-out_cars
       objectReference: {fileID: 0}
+    - target: {fileID: -2650416792384474003, guid: abc3c505d235d6b42badf78b2713441a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 181329b3d4715aa4eaba5f5099a5b9a4, type: 2}
     - target: {fileID: 2774220344278030320, guid: abc3c505d235d6b42badf78b2713441a, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.023750147
@@ -346,6 +350,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6904926079577024512, guid: abc3c505d235d6b42badf78b2713441a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1a8ec59533a1c0f4ab5ac383462ff338, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -374,6 +382,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1472782716939988372}
     m_Modifications:
+    - target: {fileID: -7344429147294574363, guid: 09ae7989defec4447a718ac36533bd03, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d7897e453284a3429d9faf08bf69baa, type: 2}
     - target: {fileID: -6689036041284674117, guid: 09ae7989defec4447a718ac36533bd03, type: 3}
       propertyPath: m_Name
       value: buildings_destructed
@@ -457,6 +469,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: red_brick_pile_rubble_debris
       objectReference: {fileID: 0}
+    - target: {fileID: 935566039338436698, guid: 51c77b0022f4c394890c12e5a3a9479c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7defc0bc37d119b418852f1d52eac6be, type: 2}
     - target: {fileID: 2774220344278030320, guid: 51c77b0022f4c394890c12e5a3a9479c, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.03696

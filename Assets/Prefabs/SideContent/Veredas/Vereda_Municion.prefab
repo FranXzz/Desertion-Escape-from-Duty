@@ -32,6 +32,38 @@ Transform:
   - {fileID: 9060380644817071751}
   m_Father: {fileID: 8459113704542041191}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3952244285552183496
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1563638951663539598}
+  m_Layer: 0
+  m_Name: metal_jerrycan_green
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1563638951663539598
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3952244285552183496}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.64278764, z: 0, w: 0.7660445}
+  m_LocalPosition: {x: -0.1, y: 0, z: 1.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1561530836418701219}
+  m_Father: {fileID: 8459113704542041191}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6079057537068882662
 GameObject:
   m_ObjectHideFlags: 0
@@ -56,8 +88,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6079057537068882662}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.64278764, z: 0, w: 0.7660445}
-  m_LocalPosition: {x: -0.1, y: 0, z: 1.3}
+  m_LocalRotation: {x: 0, y: 0.08715574, z: 0, w: 0.9961947}
+  m_LocalPosition: {x: 0.1, y: 0, z: 0.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -95,8 +127,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6089648953587481787}
-  - {fileID: 7733633119847663195}
   - {fileID: 3466183385170294435}
+  - {fileID: 1563638951663539598}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &6750043544949181437
@@ -121,49 +153,136 @@ LODGroup:
     - renderer: {fileID: 5553432502388760385}
     - renderer: {fileID: 7642404458142548885}
     - renderer: {fileID: 5420625568885854564}
-    - renderer: {fileID: 4337134045811543065}
-    - renderer: {fileID: 4012144209763964140}
-    - renderer: {fileID: 1037349673172713355}
-    - renderer: {fileID: 6103246058935379692}
-    - renderer: {fileID: 7340859336450769496}
     - renderer: {fileID: 5927166341156469359}
     - renderer: {fileID: 6475298767780111002}
     - renderer: {fileID: 6923288291689253373}
     - renderer: {fileID: 4233959765789937818}
     - renderer: {fileID: 841863761572918318}
+    - renderer: {fileID: 6239604332567299826}
+    - renderer: {fileID: 6704417961566739975}
+    - renderer: {fileID: 7260496887279760736}
+    - renderer: {fileID: 4473211942904097799}
+    - renderer: {fileID: 1114895822089226419}
   m_Enabled: 1
---- !u!1 &8475319890158717980
-GameObject:
+--- !u!1001 &1306348975346106440
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7733633119847663195}
-  m_Layer: 0
-  m_Name: metal_jerrycan_green
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7733633119847663195
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8475319890158717980}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.08715574, z: 0, w: 0.9961947}
-  m_LocalPosition: {x: 0.1, y: 0, z: 0.8}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 9154889496838155592}
-  m_Father: {fileID: 8459113704542041191}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1563638951663539598}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.023345858
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.000000029802322
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.000000044703484
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7108383702974904069, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
+    - target: {fileID: -6037884579268383665, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
+    - target: {fileID: 919132149155446097, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: m_Name
+      value: metal_jerrycan_green_1k
+      objectReference: {fileID: 0}
+    - target: {fileID: 4951305833458353850, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
+    - target: {fileID: 5704923719388651087, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
+    - target: {fileID: 8566798716765271336, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+--- !u!23 &1114895822089226419 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7108383702974904069, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+  m_PrefabInstance: {fileID: 1306348975346106440}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1561530836418701219 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+  m_PrefabInstance: {fileID: 1306348975346106440}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &4473211942904097799 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -6037884579268383665, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+  m_PrefabInstance: {fileID: 1306348975346106440}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6239604332567299826 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4951305833458353850, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+  m_PrefabInstance: {fileID: 1306348975346106440}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6704417961566739975 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5704923719388651087, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+  m_PrefabInstance: {fileID: 1306348975346106440}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &7260496887279760736 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8566798716765271336, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
+  m_PrefabInstance: {fileID: 1306348975346106440}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1654813440068467925
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -282,125 +401,6 @@ MeshRenderer:
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 8566798716765271336, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
   m_PrefabInstance: {fileID: 1654813440068467925}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &8684639941013228195
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 7733633119847663195}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.6
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.6
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.6
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.023345858
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.000000029802322
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.000000044703484
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -7108383702974904069, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
-    - target: {fileID: -6037884579268383665, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
-    - target: {fileID: 919132149155446097, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: m_Name
-      value: metal_jerrycan_green_1k
-      objectReference: {fileID: 0}
-    - target: {fileID: 4951305833458353850, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
-    - target: {fileID: 5704923719388651087, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
-    - target: {fileID: 8566798716765271336, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 8b17df20ea334a9458ebe94bcc87efea, type: 2}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
---- !u!23 &1037349673172713355 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 8566798716765271336, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-  m_PrefabInstance: {fileID: 8684639941013228195}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &4012144209763964140 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 5704923719388651087, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-  m_PrefabInstance: {fileID: 8684639941013228195}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &4337134045811543065 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 4951305833458353850, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-  m_PrefabInstance: {fileID: 8684639941013228195}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &6103246058935379692 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -6037884579268383665, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-  m_PrefabInstance: {fileID: 8684639941013228195}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &7340859336450769496 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -7108383702974904069, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-  m_PrefabInstance: {fileID: 8684639941013228195}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &9154889496838155592 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 38a3d3d008a92114d870cd0ae4ecbcd8, type: 3}
-  m_PrefabInstance: {fileID: 8684639941013228195}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8806306713051859308
 PrefabInstance:

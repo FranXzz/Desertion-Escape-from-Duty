@@ -1,0 +1,11 @@
+﻿Nombre: Wooden Boxes
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/ddecbe4586594bddb4822a90c0cba222
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Wooden Boxes" (https://sketchfab.com/3d-models/ddecbe4586594bddb4822a90c0cba222) by MaX3Dd, licensed under CC BY 4.0
+Autor: MaX3Dd
+Poligonos (caras): 4.1k
+Formato: GLB, texturas 1K (Unity necesita glTFast / com.unity.cloud.gltfast)
+Categoria: obstaculos
+Descargado: 2026-12-12

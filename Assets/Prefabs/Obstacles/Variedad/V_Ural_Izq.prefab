@@ -180,6 +180,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Obstacle
       objectReference: {fileID: 0}
+    - target: {fileID: 1699994167934991382, guid: a08329d7a7cbcea4b8a6b4588f094d26, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d87e899d756394a4d9bb83a5c43127a8, type: 2}
     - target: {fileID: 2484665033948473043, guid: a08329d7a7cbcea4b8a6b4588f094d26, type: 3}
       propertyPath: m_TagString
       value: Obstacle

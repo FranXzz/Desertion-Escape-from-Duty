@@ -1,0 +1,11 @@
+﻿Nombre: UAZ 001 УАЗ
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/09016f12adde42e996c29209635e2b92
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "UAZ 001 УАЗ" (https://sketchfab.com/3d-models/09016f12adde42e996c29209635e2b92) by hawol, licensed under CC BY 4.0
+Autor: hawol
+Poligonos (caras): 10.6k
+Formato: GLB, texturas 1K (Unity necesita glTFast / com.unity.cloud.gltfast)
+Categoria: obstaculos
+Descargado: 2026-12-12

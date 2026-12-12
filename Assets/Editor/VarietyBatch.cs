@@ -25,7 +25,7 @@ public static class VarietyBatch
         inst.transform.SetParent(holder.transform, false);
         var b = Bounds(inst);
         if (alongZ && b.size.x > b.size.z) { inst.transform.localRotation = Quaternion.Euler(0, 90, 0) * inst.transform.localRotation; b = Bounds(inst); }
-        float k = size > 0 ? size / Mathf.Max(b.size.x, b.size.z) : -size;
+        float k = size >= 1000f ? (size - 1000f) / b.size.y : size > 0 ? size / Mathf.Max(b.size.x, b.size.z) : -size;
         inst.transform.localScale *= k;
         b = Bounds(inst);
         var hp = holder.transform.position;
@@ -63,9 +63,37 @@ public static class VarietyBatch
             }
         if (asset == null) throw new System.Exception("No encontré " + src);
         var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+        if (kind == "sk") LocalizeMaterials(go, name);
         // los prefabs del pack traen colliders propios: se reemplazan por uno ajustado
         foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
         return go;
+    }
+
+    // Los materiales de un .glb viven dentro del archivo y no se pueden editar: se copian a .mat
+    // (mismo shader de glTFast y mismas texturas) para poder gastarlos y bajarles el brillo.
+    public static void LocalizeMaterials(GameObject go, string folder)
+    {
+        string dir = "Assets/ThirdParty/Sketchfab/" + folder + "/Materiales/";
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+        {
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i];
+                if (m == null || !AssetDatabase.GetAssetPath(m).EndsWith(".glb")) continue;
+                string safe = string.Join("_", m.name.Split(Path.GetInvalidFileNameChars())).Replace("#", "");
+                string path = dir + safe + ".mat";
+                var copy = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (copy == null)
+                {
+                    Directory.CreateDirectory(dir);
+                    copy = new Material(m) { name = safe };
+                    AssetDatabase.CreateAsset(copy, path);
+                }
+                mats[i] = copy;
+            }
+            r.sharedMaterials = mats;
+        }
     }
 
     static Bounds Bounds(GameObject go)
@@ -181,6 +209,28 @@ public static class VarietyBatch
             new P("ph:trashbag", L - 0.5f, 0f, 0f, -2.2f), new P("ph:trashbag", L + 0.4f, 0.3f, 70f, -2.2f), new P("ph:metal_trash_can", L + 0.1f, -0.9f, 0f, -2f),
             new P("ph:trashbag", C - 0.3f, 0.2f, 140f, -2.2f), new P("ph:trashbag", C + 0.5f, -0.2f, 20f, -2.2f), new P("ph:metal_trash_can", C, 1f, 90f, -2f));
         Obstacle("V_Torreta_Centro", new[] { C }, new P("mil:tank_tower_001", C, 0f, 0f, 3.0f));
+        // lote 3: vehículos soviéticos, barreras y carga
+        Obstacle("V_UAZ_Centro", new[] { C }, new P("sk:uaz_469", C, 0f, 5f, 6.4f, 0f, true));
+        Obstacle("V_Bujanka_Izq", new[] { L }, new P("sk:uaz_452_furgon", -2.7f, 0f, -3f, 7f, 0f, true));
+        Obstacle("V_GAZ66_Der", new[] { R }, new P("sk:gaz_66_camion", 2.8f, 0f, 2f, 9f, 0f, true));
+        Obstacle("V_Colectivo_IzqCentro", new[] { L, C }, new P("sk:laz_699_colectivo", -1.4f, 0f, 5f, 14f, 0f, true));
+        Obstacle("V_RAF_Der", new[] { R }, new P("sk:raf_furgon_taxi", 2.8f, 0f, -4f, 7.5f, 0f, true));
+        Obstacle("V_Jersey_Centro", new[] { C },
+            new P("sk:jersey_barrier", C - 0.2f, 0f, 90f, 3.0f), new P("sk:jersey_barrier", C + 0.4f, 1.6f, 80f, 3.0f));
+        Obstacle("V_JerseyValla_IzqCentro", new[] { L, C }, new P("sk:jersey_barrier_valla", -1.3f, 0f, 0f, 5.4f));
+        Obstacle("V_JerseyValla_CentroDer", new[] { C, R }, new P("sk:jersey_barrier_valla", 1.3f, 0f, 180f, 5.4f));
+        Obstacle("V_ContenedorOxidado_Der", new[] { R }, new P("sk:contenedor_oxidado", 3.0f, 0f, 0f, 9f, 0f, true));
+        Obstacle("V_ContenedorMaritimo_Izq", new[] { L }, new P("sk:contenedor_maritimo", -2.9f, 0f, 0f, 9.5f, 0f, true));
+        Obstacle("V_Volquete_Centro", new[] { C },
+            new P("sk:volquete_viejo", C, 0f, 0f, 3.4f), new P("ph:trashbag", C + 1.1f, 1.6f, 40f, -2.2f), new P("ph:trashbag", C - 0.8f, 1.5f, 160f, -2.2f));
+        Obstacle("V_Pallets_Izq", new[] { L },
+            new P("sk:pila_pallets", L, 0f, 10f, 2.6f), new P("ph:wooden_crate_01", L + 0.4f, 1.9f, 25f, -G));
+        Obstacle("V_CajasMadera_Der", new[] { R },
+            new P("sk:cajas_madera", R, 0f, 0f, 2.6f), new P("ph:wooden_crate_01", R - 0.6f, 1.4f, 70f, -G), new P("ph:hand_truck", R + 0.9f, 1.3f, 200f, -G));
+        Obstacle("V_CalleCerrada_Centro", new[] { C },
+            new P("sk:cartel_calle_cerrada", C, 0f, 0f, 1002.6f), new P("sk:jersey_barrier", C, 1.2f, 90f, 3.0f));
+        Obstacle("V_Gas_Izq", new[] { L },
+            new P("ph:small_lpg_tank", L, 0f, 90f, 2.4f), new P("ph:propane_tank", L + 0.9f, 1.2f, 0f, -2.1f));
         AssetDatabase.SaveAssets();
         Debug.Log("[Variedad] " + NewObstacles.Count + " obstáculos nuevos en " + ObsDir);
     }
@@ -211,6 +261,11 @@ public static class VarietyBatch
         Decor("Vereda_Municion", new P("ph:ammo_box", 0f, 0f, 90f, -G), new P("ph:metal_jerrycan_green", 0.1f, 0.8f, 10f, -G), new P("ph:metal_jerrycan_green", -0.1f, 1.3f, 80f, -G));
         Decor("Vereda_Guardarrail", new P("sk:guard_rail", 0.4f, 0f, 0f, 6f, 0f, true));
         Decor("Vereda_MuroCaido", new P("sk:destroyed_wall", 0.3f, 0f, 90f, 2.6f));
+        Decor("Vereda_Parada1", new P("sk:parada_colectivo_sovietica", 0.2f, 0f, 0f, 6f, 0f, true));
+        Decor("Vereda_Parada2", new P("sk:parada_colectivo_urss", 0.2f, 0f, 0f, 6f, 0f, true));
+        Decor("Vereda_Senal", new P("sk:senal_transito", -0.2f, 0f, 90f, 1003.6f));
+        Decor("Vereda_CartelRuta", new P("sk:cartel_ruta", 0.4f, 0f, 0f, 1008f, 0f, true));
+        Decor("Vereda_TachoPallet", new P("sk:tacho_basura_metal", 0f, 0f, 30f, 1.4f), new P("sk:pallet_madera", 0.1f, 1.3f, 10f, 1.4f));
         // bolsas de vereda: una pila a lo largo de la vereda
         AssetDatabase.SaveAssets();
         Debug.Log("[Variedad] " + NewDecor.Count + " objetos de vereda en " + DecorDir);

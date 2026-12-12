@@ -348,6 +348,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: photoscan_low-poly_construction_sand_pile
       objectReference: {fileID: 0}
+    - target: {fileID: -1752023980290626233, guid: 961babb1ff73b4a4d9c62273e23bbbd7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f35f6714c6e862b48a0873adf3c525b3, type: 2}
     - target: {fileID: 2774220344278030320, guid: 961babb1ff73b4a4d9c62273e23bbbd7, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.5144345
@@ -427,6 +431,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: low_poly_t-72_tank_-_game_ready
       objectReference: {fileID: 0}
+    - target: {fileID: -2181729500711841871, guid: 52966de029328a244975b81347ebd1ef, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a0524fd82ddd0224bbca890f7a8b9b4c, type: 2}
     - target: {fileID: 2774220344278030320, guid: 52966de029328a244975b81347ebd1ef, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.6234504
@@ -506,6 +514,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: abandoned_garage_block_rusty_ruined_game-ready
       objectReference: {fileID: 0}
+    - target: {fileID: 2571314953050827001, guid: 2b21dabbab393d848af279d4bb432d2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6b13e14fa4a0e7b42aa58dc96c9d13d2, type: 2}
     - target: {fileID: 2774220344278030320, guid: 2b21dabbab393d848af279d4bb432d2c, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.5942045
@@ -558,6 +570,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8424797056284862468, guid: 2b21dabbab393d848af279d4bb432d2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 92d81cef0202c1442b9fd3bc10513544, type: 2}
+    - target: {fileID: 8854648680934688521, guid: 2b21dabbab393d848af279d4bb432d2c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8aede624f2416c5408cb8e444fa47695, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -595,6 +615,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: czech_hedgehog_tank_obstacle
       objectReference: {fileID: 0}
+    - target: {fileID: 2450696916985693765, guid: cb4e86eeab1d0ff43a3a7bf3b813e762, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3adb1bc95c8d2e640a3a7e1ef40a87ad, type: 2}
     - target: {fileID: 2774220344278030320, guid: cb4e86eeab1d0ff43a3a7bf3b813e762, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.6

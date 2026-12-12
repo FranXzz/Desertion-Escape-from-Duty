@@ -92,6 +92,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6519642388430366246}
     m_Modifications:
+    - target: {fileID: -7928819764300652844, guid: 7e72db5a92195d4479989c7da50b86cc, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 746f9bb6401aba144a4c91feead20fc4, type: 2}
     - target: {fileID: -6689036041284674117, guid: 7e72db5a92195d4479989c7da50b86cc, type: 3}
       propertyPath: m_Name
       value: autumn_tree_semi_realistic_game-ready_3d_model

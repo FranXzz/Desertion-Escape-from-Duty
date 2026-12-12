@@ -1,0 +1,11 @@
+﻿Nombre: ROAD CLOSED SIGN
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/0b8e907e8508406e8560a7adf495d1de
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "ROAD CLOSED SIGN" (https://sketchfab.com/3d-models/0b8e907e8508406e8560a7adf495d1de) by 3x1S7 (exiS7-Gs), licensed under CC BY 4.0
+Autor: 3x1S7 (exiS7-Gs)
+Poligonos (caras): 2.5k
+Formato: GLB, texturas 1K (Unity necesita glTFast / com.unity.cloud.gltfast)
+Categoria: obstaculos
+Descargado: 2026-12-12

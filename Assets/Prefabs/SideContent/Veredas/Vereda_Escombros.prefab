@@ -96,6 +96,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: red_brick_pile_rubble_debris
       objectReference: {fileID: 0}
+    - target: {fileID: 935566039338436698, guid: 51c77b0022f4c394890c12e5a3a9479c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7defc0bc37d119b418852f1d52eac6be, type: 2}
     - target: {fileID: 2774220344278030320, guid: 51c77b0022f4c394890c12e5a3a9479c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.89626235

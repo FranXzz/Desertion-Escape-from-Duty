@@ -1,0 +1,11 @@
+﻿Nombre: Old Soviet Bus Stop
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/fe4d132434c24e1c8447a6d1190e8c6d
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Old Soviet Bus Stop" (https://sketchfab.com/3d-models/fe4d132434c24e1c8447a6d1190e8c6d) by Coozy (GameDevNick), licensed under CC BY 4.0
+Autor: Coozy (GameDevNick)
+Poligonos (caras): 4.4k
+Formato: GLB, texturas 1K (Unity necesita glTFast / com.unity.cloud.gltfast)
+Categoria: decoracion
+Descargado: 2026-12-12

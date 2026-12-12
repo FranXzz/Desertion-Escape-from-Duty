@@ -20,6 +20,7 @@ public static class AssetBatch1
         "street_lamp_02", "utility_box_01", "utility_box_02", "painted_wooden_bench",
         "rollershutter_door", "rollershutter_window_01", "old_tyre",
         "propane_tank", "Barrel_02", "plastic_crate_02", "cardboard_box_01", "portable_generator", "old_military_crate",
+        "wooden_crate_01", "small_lpg_tank", "hand_truck",
     };
 
     [MenuItem("Tools/Remaster/Assets lote 1/1. Importar y materiales")]

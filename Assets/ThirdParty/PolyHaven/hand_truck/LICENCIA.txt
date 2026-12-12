@@ -1,0 +1,10 @@
+﻿Nombre: Hand Truck
+Fuente: Poly Haven
+Link: https://polyhaven.com/a/hand_truck
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://polyhaven.com/license
+Autor(es): Mutanzom3D
+Poligonos (polycount Poly Haven): 13220
+Formato: FBX + texturas JPG 1K (diffuse, normal OpenGL, ARM = AO/Rough/Metal empaquetado, y sueltas si existen)
+Categoria: obstaculos
+Nota: Carretilla de carga
+Descargado: 2026-12-12

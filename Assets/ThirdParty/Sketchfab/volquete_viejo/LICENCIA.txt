@@ -1,0 +1,11 @@
+﻿Nombre: Dumpster (Old and weathered)
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/15e01b41d44f412a842cf393d4eb73ca
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Dumpster (Old and weathered)" (https://sketchfab.com/3d-models/15e01b41d44f412a842cf393d4eb73ca) by thethieme, licensed under CC BY 4.0
+Autor: thethieme
+Poligonos (caras): 2.5k
+Formato: GLB, texturas 1K (Unity necesita glTFast / com.unity.cloud.gltfast)
+Categoria: obstaculos
+Descargado: 2026-12-12

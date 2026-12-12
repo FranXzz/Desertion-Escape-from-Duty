@@ -1,0 +1,265 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &963709075867947393
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3592292294326325291}
+  - component: {fileID: 7484744370608772090}
+  m_Layer: 0
+  m_Name: Bloqueo
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3592292294326325291
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963709075867947393}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.5, y: 0.94, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 518711528366146524}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7484744370608772090
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963709075867947393}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.7, y: 1.5, z: 1.2}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1561228342572697852
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 518711528366146524}
+  - component: {fileID: 4937860810010421498}
+  m_Layer: 0
+  m_Name: V_ContenedorMaritimo_Izq
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &518711528366146524
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1561228342572697852}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2022746906860601176}
+  - {fileID: 3592292294326325291}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &4937860810010421498
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1561228342572697852}
+  serializedVersion: 2
+  m_LocalReferencePoint: {x: -2.9, y: 2.1970947, z: 0}
+  m_Size: 9.500004
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3070818241845496779}
+  m_Enabled: 1
+--- !u!1 &4284657226705529178
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2022746906860601176}
+  - component: {fileID: 5748414586311808263}
+  m_Layer: 0
+  m_Name: contenedor_maritimo
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2022746906860601176
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4284657226705529178}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.9, y: 0.19, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2347302349927687785}
+  m_Father: {fileID: 518711528366146524}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &5748414586311808263
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4284657226705529178}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.8035612, y: 4.014188, z: 9.5}
+  m_Center: {x: 0, y: 2.007094, z: 0}
+--- !u!1001 &437774646070981017
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2022746906860601176}
+    m_Modifications:
+    - target: {fileID: -9170858943713848688, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    - target: {fileID: -6689036041284674117, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_Name
+      value: sea_container_-_low_poly
+      objectReference: {fileID: 0}
+    - target: {fileID: -6689036041284674117, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    - target: {fileID: -6012598714248054190, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f8353c48c35410844b00ddde374cf13a, type: 2}
+    - target: {fileID: -1397409062425540389, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 3.3544366
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 3.3544366
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 3.3544366
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0012813807
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0003426075
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.0025691986
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5340881757606504897, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    - target: {fileID: 7510556032336074056, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+      propertyPath: m_TagString
+      value: Obstacle
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: -5645937942226959685, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+--- !u!4 &2347302349927687785 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2774220344278030320, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+  m_PrefabInstance: {fileID: 437774646070981017}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &3070818241845496779 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -6012598714248054190, guid: b6f86328cb6f4ba4c9114bfd134cf89e, type: 3}
+  m_PrefabInstance: {fileID: 437774646070981017}
+  m_PrefabAsset: {fileID: 0}

@@ -69,7 +69,8 @@ public static class RuinsBatch
                     if (m == null) continue;
                     var mp = AssetDatabase.GetAssetPath(m);
                     if (!mp.EndsWith(".mat") || mp.StartsWith("Assets/Buildings") || mp.Contains("/Streets/") || mp.EndsWith("pavement_01.mat")) continue;
-                    if (!m.shader.name.StartsWith("Universal Render Pipeline")) continue;
+                    bool gltf = m.shader.name.Contains("glTF");
+                    if (!m.shader.name.StartsWith("Universal Render Pipeline") && !gltf) continue;
                     if (m.name.StartsWith("M_Ground") || m.name == "GroundBackdrop") continue;
                     mats.Add(m);
                 }
@@ -78,32 +79,37 @@ public static class RuinsBatch
         int n = 0;
         foreach (var m in mats)
         {
-            var cur = m.GetTexture("_BaseMap") as Texture2D;
+            bool isGltf = m.shader.name.Contains("glTF");
+            string texProp = isGltf ? "baseColorTexture" : "_BaseMap", colProp = isGltf ? "baseColorFactor" : "_BaseColor";
+            var cur = m.GetTexture(texProp) as Texture2D;
             var src = cur != null ? PropOriginal(cur) : null;
             if (src != null)
             {
                 Texture2D worn;
                 if (!baked.TryGetValue(src, out worn))
                 {
-                    string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(src));
-                    string outPath = PropWornDir + src.name + "__" + guid + ".png";
+                    string guid; long lid;
+                    AssetDatabase.TryGetGUIDAndLocalFileIdentifier(src, out guid, out lid);
+                    string safe = string.Join("_", src.name.Split(Path.GetInvalidFileNameChars())).Replace("#", "").Replace(" ", "_");
+                    string outPath = PropWornDir + safe + "__" + guid + "_" + lid + ".png";
                     Bake(src, outPath, leaks, src.name.GetHashCode());
                     worn = AssetDatabase.LoadAssetAtPath<Texture2D>(outPath);
                     baked[src] = worn;
                 }
-                m.SetTexture("_BaseMap", worn);
+                m.SetTexture(texProp, worn);
                 if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", worn);
             }
             else
             {
                 // Sin textura: solo color, más apagado.
-                var c = m.GetColor("_BaseColor"); float l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+                var c = m.GetColor(colProp); float l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
                 var d = Color.Lerp(c, new Color(l, l, l, c.a), 0.3f) * 0.85f; d.a = c.a;
-                m.SetColor("_BaseColor", d);
+                m.SetColor(colProp, d);
             }
             // Menos brillo: los que tienen mapa de suavidad la escalan; el resto queda mate.
             if (m.HasProperty("_Smoothness"))
                 m.SetFloat("_Smoothness", m.GetTexture("_MetallicGlossMap") != null ? Mathf.Min(m.GetFloat("_Smoothness"), 0.55f) : Mathf.Min(m.GetFloat("_Smoothness"), 0.18f));
+            if (isGltf && m.HasProperty("roughnessFactor")) m.SetFloat("roughnessFactor", 1f);
             if (m.HasProperty("_GlossMapScale")) m.SetFloat("_GlossMapScale", Mathf.Min(m.GetFloat("_GlossMapScale"), 0.5f));
             if (m.shader.name.Contains("Simple Lit") && m.HasProperty("_SpecColor"))
             {
@@ -123,7 +129,15 @@ public static class RuinsBatch
         var name = Path.GetFileNameWithoutExtension(p);
         int k = name.LastIndexOf("__");
         if (k < 0) return null;
-        return AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(name.Substring(k + 2)));
+        var parts = name.Substring(k + 2).Split('_');
+        var srcPath = AssetDatabase.GUIDToAssetPath(parts[0]);
+        if (parts.Length < 2) return AssetDatabase.LoadAssetAtPath<Texture2D>(srcPath);
+        foreach (var a in AssetDatabase.LoadAllAssetsAtPath(srcPath))
+        {
+            string g; long l;
+            if (a is Texture2D && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(a, out g, out l) && l.ToString() == parts[1]) return (Texture2D)a;
+        }
+        return null;
     }
 
     static List<Color32[]> LoadLeaks()
@@ -309,6 +323,7 @@ public static class RuinsBatch
         var holder = new GameObject(folder);
         holder.transform.SetParent(parent, false);
         var inst = (GameObject)PrefabUtility.InstantiatePrefab(Model(folder));
+        VarietyBatch.LocalizeMaterials(inst, folder);
         inst.transform.SetParent(holder.transform, false);
         var b = Bounds(inst);
         float k = size > 0 ? size / Mathf.Max(b.size.x, b.size.z) : -size;

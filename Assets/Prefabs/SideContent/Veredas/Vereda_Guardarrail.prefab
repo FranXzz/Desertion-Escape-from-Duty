@@ -97,6 +97,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: guard_rail
       objectReference: {fileID: 0}
+    - target: {fileID: -6457000167037470901, guid: 4c719a060d36d3e43b1497c846576a02, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 2ce8a1d603228ca45a5a913a23b19b43, type: 2}
+    - target: {fileID: -4988251117471082837, guid: 4c719a060d36d3e43b1497c846576a02, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 2ce8a1d603228ca45a5a913a23b19b43, type: 2}
     - target: {fileID: 2774220344278030320, guid: 4c719a060d36d3e43b1497c846576a02, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.024079585

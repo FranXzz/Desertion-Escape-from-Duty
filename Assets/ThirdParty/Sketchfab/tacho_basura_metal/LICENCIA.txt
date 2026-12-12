@@ -1,0 +1,11 @@
+﻿Nombre: Trash Can 02
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/a4ca1a1764e841cc9ce9259e699aebd9
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Trash Can 02" (https://sketchfab.com/3d-models/a4ca1a1764e841cc9ce9259e699aebd9) by katykate, licensed under CC BY 4.0
+Autor: katykate
+Poligonos (caras): 0.7k
+Formato: GLB, texturas 1K (Unity necesita glTFast / com.unity.cloud.gltfast)
+Categoria: decoracion
+Descargado: 2026-12-12
