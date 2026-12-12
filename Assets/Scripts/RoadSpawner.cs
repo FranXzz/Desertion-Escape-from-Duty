@@ -15,6 +15,12 @@ public class RoadSpawner : MonoBehaviour
         {
             // ordenar las calles por su posicion en el eje z
             roads = roads.OrderBy(r => r.transform.position.z).ToList();
+            // Algunos tramos estaban corridos unos centimetros y se pisaban con el siguiente:
+            // en la zona superpuesta las dos calles peleaban por dibujarse y la union titilaba.
+            // Se alinean todos exactamente cada "offset" a partir del primero.
+            float z0 = roads[0].transform.position.z;
+            for (int i = 0; i < roads.Count; i++)
+                roads[i].transform.position = new Vector3(0f, 0f, z0 + offset * i);
         }
     }
 

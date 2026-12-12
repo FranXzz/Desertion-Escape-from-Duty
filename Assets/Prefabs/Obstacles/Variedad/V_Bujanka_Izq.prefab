@@ -9,7 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7437027701712612635}
-  - component: {fileID: 909736513184238506}
   m_Layer: 0
   m_Name: uaz_452_furgon
   m_TagString: Obstacle
@@ -33,13 +32,45 @@ Transform:
   - {fileID: 2197549780202636400}
   m_Father: {fileID: 2985888908718860356}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &909736513184238506
+--- !u!1 &1183921151870309088
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2633742690854639791}
+  - component: {fileID: 1131319759171913815}
+  m_Layer: 0
+  m_Name: uaz_452_furgon_Col
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2633742690854639791
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1183921151870309088}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -2.8789623, y: 1.4862115, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2985888908718860356}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1131319759171913815
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 537129145868794366}
+  m_GameObject: {fileID: 1183921151870309088}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -52,8 +83,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.06913, y: 2.5924227, z: 5.9671307}
-  m_Center: {x: -0.00000023809183, y: 1.2962115, z: 0.000000012477865}
+  m_Size: {x: 4.017925, y: 2.592423, z: 6.1719146}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2436492311244081578
 GameObject:
   m_ObjectHideFlags: 0
@@ -139,6 +170,7 @@ Transform:
   m_Children:
   - {fileID: 7437027701712612635}
   - {fileID: 8443482810565286745}
+  - {fileID: 2633742690854639791}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &4445920212381602509

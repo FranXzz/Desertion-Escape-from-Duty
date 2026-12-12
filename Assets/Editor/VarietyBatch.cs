@@ -174,15 +174,78 @@ public static class VarietyBatch
         return l.ToArray();
     }
 
+    const float FreeHalf = 0.85f; // medio ancho que tiene que quedar despejado alrededor del centro de un carril libre
+
+    // Carriles que bloquea un obstáculo según el final del nombre (Izq / Centro / Der y combinaciones).
+    public static float[] DeclaredLanes(string name)
+    {
+        if (!(name.StartsWith("V_") || name.StartsWith("PH_"))) return null;
+        string s = name.Substring(name.LastIndexOf('_') + 1);
+        var l = new List<float>();
+        if (s.Contains("Izq")) l.Add(L);
+        if (s.Contains("Centro")) l.Add(C);
+        if (s.Contains("Der")) l.Add(R);
+        return l.Count > 0 ? l.ToArray() : null;
+    }
+
+    // Recorta los colliders que se meten en un carril libre: antes, una barrera del centro un poco
+    // girada tenía la caja hasta x=2.17 y mataba al pasar por la derecha.
+    [MenuItem("Tools/Remaster/Variedad/5. Recortar colliders a su carril")]
+    public static string FitColliders()
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var dir in new[] { ObsDir.TrimEnd('/'), "Assets/Prefabs/Obstacles/PolyHaven" })
+            foreach (var g in AssetDatabase.FindAssets("t:Prefab", new[] { dir }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(g);
+                var root = PrefabUtility.LoadPrefabContents(path);
+                var lanes = DeclaredLanes(root.name);
+                if (lanes == null) { PrefabUtility.UnloadPrefabContents(root); continue; }
+                var origPos = root.transform.position;
+                root.transform.position = new Vector3(0, 0.25f, 0);
+                Physics.SyncTransforms();
+                int changed = 0;
+                foreach (var c in root.GetComponentsInChildren<BoxCollider>())
+                {
+                    var b = c.bounds; float min = b.min.x, max = b.max.x;
+                    foreach (var f in new[] { L, C, R })
+                    {
+                        if (System.Array.IndexOf(lanes, f) >= 0) continue;
+                        if (max > f - FreeHalf && min < f + FreeHalf)
+                        {
+                            if (b.center.x < f) max = Mathf.Min(max, f - FreeHalf - 0.02f);
+                            else min = Mathf.Max(min, f + FreeHalf + 0.02f);
+                        }
+                    }
+                    if (Mathf.Approximately(min, b.min.x) && Mathf.Approximately(max, b.max.x)) continue;
+                    var go = c.gameObject; string tag = go.tag;
+                    Object.DestroyImmediate(c);
+                    changed++;
+                    if (max - min < 0.15f) continue;
+                    var col = new GameObject(go.name + "_Col"); col.tag = tag == "Untagged" ? "Obstacle" : tag;
+                    col.transform.SetParent(root.transform, false);
+                    col.transform.position = new Vector3((min + max) * 0.5f, b.center.y, b.center.z);
+                    col.transform.rotation = Quaternion.identity;
+                    var nb = col.AddComponent<BoxCollider>(); nb.isTrigger = true;
+                    var ls = col.transform.lossyScale;
+                    nb.size = new Vector3((max - min) / ls.x, b.size.y / ls.y, b.size.z / ls.z);
+                }
+                root.transform.position = origPos;
+                if (changed > 0) { PrefabUtility.SaveAsPrefabAsset(root, path); sb.AppendLine(root.name + ": " + changed + " colliders recortados"); }
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        AssetDatabase.SaveAssets();
+        var r = sb.Length == 0 ? "Ningún collider invadía un carril libre." : sb.ToString();
+        Debug.Log("[Variedad] " + r);
+        return r;
+    }
+
     [MenuItem("Tools/Remaster/Variedad/1. Obstaculos nuevos")]
     public static void BuildObstacles()
     {
         NewObstacles.Clear();
-        Obstacle("V_Bolsas_Izq", new[] { L }, Bags(L, 0f, 3, 3));
-        Obstacle("V_Bolsas_Centro", new[] { C }, Bags(C, 0f, 3, 3));
-        Obstacle("V_Bolsas_Der", new[] { R }, Bags(R, 0f, 3, 3));
-        Obstacle("V_Checkpoint_IzqCentro", new[] { L, C }, Cat(new P("sk:checkpoint_barrier", -1.25f, 0f, 0f, 5f), Bags(-1.6f, 1.3f, 3, 2)));
-        Obstacle("V_Checkpoint_CentroDer", new[] { C, R }, Cat(new P("sk:checkpoint_barrier", 1.25f, 0f, 180f, 5f), Bags(1.6f, -1.3f, 3, 2)));
+        Obstacle("V_Checkpoint_IzqCentro", new[] { L, C }, new P("sk:checkpoint_barrier", -1.25f, 0f, 0f, 5f));
+        Obstacle("V_Checkpoint_CentroDer", new[] { C, R }, new P("sk:checkpoint_barrier", 1.25f, 0f, 180f, 5f));
         Obstacle("V_AutoDestruido_Centro", new[] { C }, new P("sk:destroyed_car_03", C, 0f, 4f, 5.2f, 0f, true));
         Obstacle("V_AutoDestruido_Izq", new[] { L },
             new P("sk:destroyed_car_03", L - 0.1f, 0f, 176f, 5.2f, 0f, true), new P("sk:brick_rubble_pile", L, -3.6f, 30f, 2.6f));
@@ -193,7 +256,7 @@ public static class VarietyBatch
             new P("mil:box_003", L, 0f, 90f, -1.2f), new P("mil:box_004", L + 0.1f, 0.1f, 80f, -1.2f, 0.94f),
             new P("mil:barrel_001", L - 0.9f, 1.4f, 0f, -1.4f), new P("mil:barrel_002", L + 0.5f, 1.5f, 0f, -1.4f));
         Obstacle("V_Mortero_Der", new[] { R },
-            Cat(new P("mil:mortar_001", R, 0.6f, 200f, -1.5f), new P("ph:ammo_box", R + 0.9f, -0.4f, 30f, -G), Bags(R, -1.2f, 3, 2)));
+            new P("mil:mortar_001", R, 0.6f, 200f, -1.5f), new P("ph:ammo_box", R + 0.6f, -0.6f, 30f, -G), new P("ph:ammo_box", R - 0.5f, -0.9f, 80f, -G));
         Obstacle("V_Contenedor_Izq", new[] { L }, new P("mil:container_001", -2.6f, 0f, 0f, -1f, 0f, true));
         Obstacle("V_Basura_IzqCentro", new[] { L, C },
             new P("ph:trashbag", L - 0.5f, 0f, 0f, -2.2f), new P("ph:trashbag", L + 0.4f, 0.3f, 70f, -2.2f), new P("ph:metal_trash_can", L + 0.1f, -0.9f, 0f, -2f),
@@ -204,7 +267,7 @@ public static class VarietyBatch
         Obstacle("V_Bujanka_Izq", new[] { L }, new P("sk:uaz_452_furgon", -2.7f, 0f, -3f, 6f, 0f, true));
         Obstacle("V_RAF_Der", new[] { R }, new P("sk:raf_furgon_taxi", 2.8f, 0f, -4f, 7.5f, 0f, true));
         Obstacle("V_Jersey_Centro", new[] { C },
-            new P("sk:jersey_barrier", C - 0.2f, 0f, 90f, 3.0f), new P("sk:jersey_barrier", C + 0.4f, 1.6f, 80f, 3.0f));
+            new P("sk:jersey_barrier", C, 0f, 90f, 2.6f), new P("sk:jersey_barrier", C + 0.1f, 1.6f, 86f, 2.6f));
         Obstacle("V_JerseyValla_IzqCentro", new[] { L, C }, new P("sk:jersey_barrier_valla", -1.3f, 0f, 0f, 5.4f));
         Obstacle("V_JerseyValla_CentroDer", new[] { C, R }, new P("sk:jersey_barrier_valla", 1.3f, 0f, 180f, 5.4f));
         Obstacle("V_Volquete_Centro", new[] { C },
@@ -214,7 +277,7 @@ public static class VarietyBatch
         Obstacle("V_CajasMadera_Der", new[] { R },
             new P("sk:cajas_madera", R, 0f, 0f, 2.6f), new P("ph:wooden_crate_01", R - 0.6f, 1.4f, 70f, -G), new P("ph:hand_truck", R + 0.9f, 1.3f, 200f, -G));
         Obstacle("V_CalleCerrada_Centro", new[] { C },
-            new P("sk:cartel_calle_cerrada", C, 0f, 0f, 1002.6f), new P("sk:jersey_barrier", C, 1.2f, 90f, 3.0f));
+            new P("sk:cartel_calle_cerrada", C, 0f, 0f, 1002.6f), new P("sk:jersey_barrier", C, 1.2f, 90f, 2.6f));
         Obstacle("V_Gas_Izq", new[] { L },
             new P("ph:small_lpg_tank", L, 0f, 90f, 1.9f), new P("ph:propane_tank", L + 0.9f, 1.2f, 0f, -2.1f));
         AssetDatabase.SaveAssets();
@@ -241,7 +304,6 @@ public static class VarietyBatch
         Decor("Vereda_Pino", new P("sk:spruce_tree", 0f, 0f, 0f, 4.5f));
         Decor("Vereda_Basura", new P("ph:trashbag", 0f, 0f, 0f, -2.2f), new P("ph:trashbag", 0.2f, 0.7f, 90f, -2.2f), new P("ph:metal_trash_can", -0.1f, -0.9f, 0f, -2f));
         Decor("Vereda_Barriles", new P("mil:barrel_001", 0f, 0f, 0f, -1.4f), new P("mil:barrel_003", 0.1f, 0.95f, 0f, -1.4f), new P("mil:barrel_002", -0.2f, 1.9f, 40f, -1.4f));
-        Decor("Vereda_Bolsas", Bags(0f, 0f, 1, 1));
         Decor("Vereda_Escombros", new P("sk:brick_rubble_pile", 0f, 0f, 0f, 2.2f));
         Decor("Vereda_Municion", new P("ph:ammo_box", 0f, 0f, 90f, -G), new P("ph:metal_jerrycan_green", 0.1f, 0.8f, 10f, -G), new P("ph:metal_jerrycan_green", -0.1f, 1.3f, 80f, -G));
         Decor("Vereda_Guardarrail", new P("sk:guard_rail", 0.4f, 0f, 0f, 6f, 0f, true));
@@ -285,9 +347,8 @@ public static class VarietyBatch
         Piece("mil:tank_001", p.transform, 7f, 10f, 160f, -1.3f);
         Piece("mil:barrel_001", p.transform, 11f, -3f, 0f, -1.4f);
         Piece("mil:barrel_002", p.transform, 11.8f, -2.2f, 0f, -1.4f);
-        var bags = new GameObject("Bolsas"); bags.transform.SetParent(p.transform, false);
-        bags.transform.localPosition = new Vector3(13f, 0f, -6f); bags.transform.localRotation = Quaternion.Euler(0, 90, 0);
-        foreach (var b in Bags(0f, 0f, 6, 3)) Piece(b.s, bags.transform, b.x, b.z, b.yaw, b.size, b.y, false, 0.02f);
+        Piece("sk:jersey_barrier", p.transform, 13f, -6f, 0f, 2.6f);
+        Piece("sk:jersey_barrier", p.transform, 13f, -3.6f, 4f, 2.6f);
         SaveAs(p, PlotDir, false);
 
         p = Plot("Ruina_Plaza");
@@ -351,6 +412,20 @@ public static class VarietyBatch
                 if (hit) { blocked++; lanes += lane + " "; }
             }
             if (blocked >= 3 || blocked == 0) sb.AppendLine("REVISAR " + pf.name + " carriles bloqueados: " + blocked + " (" + lanes + ")");
+            // Los carriles que el nombre declara libres tienen que estarlo con margen (el personaje mide ~0.8 de ancho
+            // y además se desplaza al cambiar de carril).
+            var declared = DeclaredLanes(pf.name);
+            if (declared != null)
+                foreach (var lane in new[] { -2.5f, 0f, 2.5f })
+                {
+                    if (System.Array.IndexOf(declared, lane) >= 0) continue;
+                    foreach (var c in inst.GetComponentsInChildren<Collider>())
+                    {
+                        var b = c.bounds;
+                        if (b.max.y > 0.5f && b.max.x > lane - FreeHalf && b.min.x < lane + FreeHalf)
+                        { sb.AppendLine("INVADE " + pf.name + " carril libre " + lane + " con " + c.name + " (" + b.min.x.ToString("F2") + ".." + b.max.x.ToString("F2") + ")"); break; }
+                    }
+                }
             Object.DestroyImmediate(inst);
         }
         var r = sb.Length == 0 ? "Todos los obstáculos dejan al menos un carril libre." : sb.ToString();

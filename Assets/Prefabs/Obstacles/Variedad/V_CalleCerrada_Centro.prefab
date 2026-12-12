@@ -52,8 +52,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.1536328, y: 1.629962, z: 3.0000014}
-  m_Center: {x: 0, y: 0.8149809, z: 0}
+  m_Size: {x: 0.9998146, y: 1.4126334, z: 2.6}
+  m_Center: {x: 0, y: 0.7063167, z: 0}
 --- !u!1 &3919742561306812391
 GameObject:
   m_ObjectHideFlags: 0
@@ -97,8 +97,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3919742561306812391}
   serializedVersion: 2
-  m_LocalReferencePoint: {x: 0, y: 1.4899879, z: 0.111068904}
-  m_Size: 3.3314948
+  m_LocalReferencePoint: {x: 0, y: 1.489988, z: 0.07261443}
+  m_Size: 3.254586
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -435,15 +435,15 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 9402b3613b5548841a8e4a8bee373d84, type: 2}
     - target: {fileID: 2774220344278030320, guid: 4148756c8600f3745836f5907875056f, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5018935
+      value: 1.301641
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 4148756c8600f3745836f5907875056f, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5018935
+      value: 1.301641
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 4148756c8600f3745836f5907875056f, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.5018935
+      value: 1.301641
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 4148756c8600f3745836f5907875056f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -451,11 +451,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 4148756c8600f3745836f5907875056f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.8140746
+      value: 0.7055312
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 4148756c8600f3745836f5907875056f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.001893878
+      value: -0.0016413927
       objectReference: {fileID: 0}
     - target: {fileID: 2774220344278030320, guid: 4148756c8600f3745836f5907875056f, type: 3}
       propertyPath: m_LocalRotation.w

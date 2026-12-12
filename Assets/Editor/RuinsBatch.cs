@@ -61,12 +61,45 @@ public static class RuinsBatch
         int w = src.width, h = src.height;
         var px = Read(src, w, h);
         // UV medidos en la malla Road_Streight: vereda x 0.13-0.19, cordón x 0.126-0.13, ambos en y 0.376-0.5.
-        int x0 = (int)(0.124f * w), x1 = (int)(0.19f * w), y0 = (int)(0.374f * h), y1 = (int)(0.5f * h);
+        var mask = new bool[w * h];
+        for (int y = (int)(0.374f * h); y < (int)(0.5f * h); y++) for (int x = (int)(0.124f * w); x < (int)(0.19f * w); x++) mask[y * w + x] = true;
+        // Además, las partes del atlas que usan los bancos de madera, los roadblocks y los carteles de autopista.
+        foreach (var dir in new[] { "Assets/Streets/Prefabs/StreetProps/Bench", "Assets/Streets/Prefabs/StreetProps/RoadBlocks", "Assets/Streets/Prefabs/StreetProps/Signs/HighwaySigns" })
+            foreach (var g in AssetDatabase.FindAssets("t:Prefab", new[] { dir }))
+                foreach (var mf in AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)).GetComponentsInChildren<MeshFilter>(true))
+                {
+                    var mr = mf.GetComponent<MeshRenderer>(); var mesh = mf.sharedMesh;
+                    if (mr == null || mesh == null) continue;
+                    var uv = mesh.uv;
+                    for (int s = 0; s < mesh.subMeshCount && s < mr.sharedMaterials.Length; s++)
+                        if (mr.sharedMaterials[s] == mat) RasterUV(mask, w, h, uv, mesh.GetTriangles(s));
+                }
+        mask = Dilate(mask, w, h, 3);
+        int x0 = w, x1 = 0, y0 = h, y1 = 0;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (mask[y * w + x]) { x0 = Mathf.Min(x0, x); x1 = Mathf.Max(x1, x + 1); y0 = Mathf.Min(y0, y); y1 = Mathf.Max(y1, y + 1); }
         int sw = x1 - x0, sh = y1 - y0;
         var sub = new Color32[sw * sh];
         for (int y = 0; y < sh; y++) for (int x = 0; x < sw; x++) sub[y * sw + x] = px[(y0 + y) * w + x0 + x];
         Process(sub, sw, sh, LoadLeaks(), 4242);
-        for (int y = 0; y < sh; y++) for (int x = 0; x < sw; x++) px[(y0 + y) * w + x0 + x] = sub[y * sw + x];
+        for (int y = 0; y < sh; y++) for (int x = 0; x < sw; x++) if (mask[(y0 + y) * w + x0 + x]) px[(y0 + y) * w + x0 + x] = sub[y * sw + x];
+
+        // Las caras de los carteles usan otra textura: se gasta entera.
+        var signs = AssetDatabase.LoadAssetAtPath<Material>("Assets/Streets/Meshes/Materials/Signs.mat");
+        if (signs != null)
+        {
+            var cur = signs.GetTexture("_BaseMap") as Texture2D;
+            var orig = cur != null && AssetDatabase.GetAssetPath(cur).StartsWith(PropWornDir) ? AssetDatabase.LoadAssetAtPath<Texture2D>(SignsSrc) : cur;
+            if (orig != null)
+            {
+                SignsSrc = AssetDatabase.GetAssetPath(orig);
+                string sp = PropWornDir + "carteles_gastados.png";
+                Bake(orig, sp, LoadLeaks(), 777);
+                var ws = AssetDatabase.LoadAssetAtPath<Texture2D>(sp);
+                signs.SetTexture("_BaseMap", ws); if (signs.HasProperty("_MainTex")) signs.SetTexture("_MainTex", ws);
+                if (signs.HasProperty("_Smoothness")) signs.SetFloat("_Smoothness", Mathf.Min(signs.GetFloat("_Smoothness"), 0.15f));
+                EditorUtility.SetDirty(signs);
+            }
+        }
         Directory.CreateDirectory(PropWornDir);
         const string outPath = PropWornDir + "atlas_calles_vereda_gastada.png";
         Write(src, px, w, h, outPath);
@@ -78,6 +111,44 @@ public static class RuinsBatch
         EditorUtility.SetDirty(mat);
         AssetDatabase.SaveAssets();
         Debug.Log("[Ruinas] Vereda gastada (" + sw + "x" + sh + " px del atlas)");
+    }
+
+    static string SignsSrc = "Assets/Streets/Meshes/Textures/atlas01.png";
+
+    static void RasterUV(bool[] mask, int w, int h, Vector2[] uv, int[] tri)
+    {
+        for (int i = 0; i < tri.Length; i += 3)
+        {
+            Vector2 a = Vector2.Scale(uv[tri[i]], new Vector2(w, h)), b = Vector2.Scale(uv[tri[i + 1]], new Vector2(w, h)), c = Vector2.Scale(uv[tri[i + 2]], new Vector2(w, h));
+            int minX = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x))), 0, w - 1), maxX = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x))), 0, w - 1);
+            int minY = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(a.y, Mathf.Min(b.y, c.y))), 0, h - 1), maxY = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(a.y, Mathf.Max(b.y, c.y))), 0, h - 1);
+            float area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+            for (int y = minY; y <= maxY; y++)
+                for (int x = minX; x <= maxX; x++)
+                {
+                    if (Mathf.Abs(area) < 1e-4f) { mask[y * w + x] = true; continue; } // triángulo degenerado: su caja
+                    float px = x + 0.5f, py = y + 0.5f;
+                    float w0 = ((b.x - px) * (c.y - py) - (c.x - px) * (b.y - py)) / area;
+                    float w1 = ((c.x - px) * (a.y - py) - (a.x - px) * (c.y - py)) / area;
+                    float w2 = 1f - w0 - w1;
+                    if (w0 >= -0.01f && w1 >= -0.01f && w2 >= -0.01f) mask[y * w + x] = true;
+                }
+        }
+    }
+
+    static bool[] Dilate(bool[] m, int w, int h, int r)
+    {
+        var o = new bool[m.Length];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+            {
+                if (!m[y * w + x]) continue;
+                for (int dy = -r; dy <= r; dy++) for (int dx = -r; dx <= r; dx++)
+                    {
+                        int nx = x + dx, ny = y + dy;
+                        if (nx >= 0 && ny >= 0 && nx < w && ny < h) o[ny * w + nx] = true;
+                    }
+            }
+        return o;
     }
 
     // ---- Mismo desgaste para autos, obstáculos y objetos (los que brillaban demasiado) ----
@@ -451,8 +522,9 @@ public static class RuinsBatch
 
         p = Plot("Ruina_Checkpoint");
         Piece("checkpoint_barrier", p.transform, 13f, 0f, 90f, 9f);
-        SandbagWall(p.transform, 12f, -8f, 0f, 6, 3);
-        SandbagWall(p.transform, 12f, 8.5f, 0f, 5, 3);
+        Piece("jersey_barrier", p.transform, 12f, -8f, 0f, 2.6f);
+        Piece("jersey_barrier", p.transform, 12f, -5.6f, 3f, 2.6f);
+        Piece("jersey_barrier", p.transform, 12f, 8.5f, -2f, 2.6f);
         Piece("btr_80", p.transform, 5f, -6f, 25f, 12f);
         Piece("ural_4320", p.transform, 3f, 8f, -10f, 12f);
         Save(p);
@@ -470,7 +542,7 @@ public static class RuinsBatch
         for (int i = 0; i < 3; i++) Piece("destroyed_wall", p.transform, -2f, -9f + i * 7f, 90f + i * 20f, 4.5f);
         Piece("brick_rubble_pile", p.transform, 0f, 11f, 10f, 6f);
         Piece("sand_pile", p.transform, -6f, -2f, 0f, 9f);
-        SandbagWall(p.transform, 12.5f, 10f, 0f, 4, 2);
+        Piece("jersey_barrier", p.transform, 12.5f, 10f, 0f, 2.6f);
         Save(p);
 
         AssetDatabase.SaveAssets();

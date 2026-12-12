@@ -8,7 +8,7 @@ public class Obstacles : MonoBehaviour
     private int spawnInterval = 11; // intervalo de aparicion de obstaculos
     private int lastSpawnZ = 30; // posicion z del ultimo obstaculo generado
     private int SpawnAmount = 4; // cantidad de obstaculos a generar
-    private int maxObstacles = 60; // numero maximo de obstaculos al mismo tiempo
+    private float keepBehind = 8f; // se borran apenas quedan esta distancia detras de la camara
     private float spawnAhead = 340f; // generar hasta esta distancia delante del jugador (dentro de la niebla, asi no se ven aparecer)
 
     public List<GameObject> obstacles; // lista de prefabs de obstaculos
@@ -17,6 +17,18 @@ public class Obstacles : MonoBehaviour
     void Start()
     {
         SpawnObstacles(); // generar obstaculos al inicio
+    }
+
+    void Update()
+    {
+        // borrar los obstaculos que ya pasaron y quedaron detras de la camara
+        Camera cam = Camera.main;
+        float limit = (cam != null ? cam.transform.position.z : player.position.z) - keepBehind;
+        while (spawnedObstacles.Count > 0 && (spawnedObstacles[0] == null || spawnedObstacles[0].transform.position.z < limit))
+        {
+            if (spawnedObstacles[0] != null) Destroy(spawnedObstacles[0]);
+            spawnedObstacles.RemoveAt(0);
+        }
     }
 
     public void SpawnObstacles()
@@ -33,21 +45,7 @@ public class Obstacles : MonoBehaviour
                 GameObject obstacle = obstacles[Random.Range(0, obstacles.Count)];
                 GameObject instance = Instantiate(obstacle, new Vector3(0, 0.25f, lastSpawnZ), obstacle.transform.rotation);
 
-                spawnedObstacles.Add(instance);
-                // Si hay mas obstaculos que los permitidos empezar a borrar los mas antiguos
-                while (spawnedObstacles.Count > maxObstacles)
-                {
-                    GameObject oldestObstacle = spawnedObstacles[0];  
-                    if (oldestObstacle.transform.position.z < player.position.z)   // Solo eliminar el obstaculo si el jugador ya ha pasado por él
-                    {
-                        spawnedObstacles.RemoveAt(0); // Eliminar de la lista
-                        Destroy(oldestObstacle, 2f); // Agrega un retraso de 2 segundos antes de destruir el objeto
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
+                spawnedObstacles.Add(instance); // se borran en Update cuando quedan atras
             }
         }
     }

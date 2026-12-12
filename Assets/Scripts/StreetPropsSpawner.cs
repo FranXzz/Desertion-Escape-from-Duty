@@ -23,7 +23,7 @@ public class StreetPropsSpawner : MonoBehaviour
     public float propX = 6.6f;      // centro de la vereda
     public float groundY = 0.44f;   // altura de la vereda
     public float spawnAhead = 340f;
-    public float keepBehind = 25f;
+    public float keepBehind = 8f;   // distancia detras de la camara a partir de la cual se borran
 
     readonly List<GameObject> spawned = new List<GameObject>();
     float nextLampZ;
@@ -81,7 +81,8 @@ public class StreetPropsSpawner : MonoBehaviour
 
     void Cleanup()
     {
-        float limit = player.position.z - keepBehind;
+        Camera cam = Camera.main;
+        float limit = (cam != null ? cam.transform.position.z : player.position.z) - keepBehind;
         for (int i = spawned.Count - 1; i >= 0; i--)
         {
             var go = spawned[i];
