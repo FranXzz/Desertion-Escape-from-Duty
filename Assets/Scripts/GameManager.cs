@@ -11,6 +11,7 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI uiDistance;
     public TextMeshProUGUI uiPuntaje;
     public GameObject GameOverMenu;
+    public TextMeshProUGUI uiRecord; // texto de record en el menu de game over (opcional)
 
     // Referencia al script de PauseMenu
     [SerializeField] public PauseMenu pauseMenuScript;
@@ -25,8 +26,8 @@ public class GameManager : MonoBehaviour
     {
         int distance = Mathf.RoundToInt(player.transform.position.z); // para calcular la distancia para el coso de metros
 
-        uiDistance.text = distance.ToString() + "m";
-        uiPuntaje.text = distance.ToString() + "m";
+        uiDistance.text = distance + "<size=55%> m</size>";
+        uiPuntaje.text = distance + "<size=50%> m</size>";
 
         //uiPuntaje.text = (distance * 3.14).ToString("0.00") + " points"; // Multiplica la distancia por 100 y lo convierte a string
 
@@ -49,15 +50,20 @@ public class GameManager : MonoBehaviour
     {
         int currentScore = Mathf.RoundToInt(player.transform.position.z);
         int highScore = PlayerPrefs.GetInt("HighScore", 0);
+        bool newRecord = currentScore > highScore;
 
         if (currentScore > highScore)
         {
             PlayerPrefs.SetInt("HighScore", currentScore);
+            highScore = currentScore;
         }
 
 
         FindObjectOfType<LeaderboardManager>().SendScore(currentScore);
 
+
+        if (uiRecord != null)
+            uiRecord.text = newRecord ? "<color=#F2A33A>NEW RECORD!</color>" : "BEST  " + highScore + " m";
 
         GameOverMenu.SetActive(true);
 

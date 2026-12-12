@@ -15,7 +15,7 @@ public class MenuInicial : MonoBehaviour
     {
         // Cargar el mejor puntaje al iniciar el menu
         int highScore = PlayerPrefs.GetInt("HighScore", 0);
-        uiMejorPuntaje.text = "HIGH SCORE: " + highScore + "m";
+        uiMejorPuntaje.text = "<color=#9AA0A6>BEST</color>   " + highScore + " m";
     }
 
 

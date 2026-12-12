@@ -106,15 +106,19 @@ public class MenuLeaderboard : MonoBehaviour
         {
             var scores = await LeaderboardsService.Instance.GetScoresAsync(leaderboardID);
 
-            leaderboardText.text = " Leaderboard \n";
+            // Filas con columnas: posición, jugador y distancia. El top 3 va en ámbar.
+            var sb = new System.Text.StringBuilder();
             int rank = 1;
             foreach (var entry in scores.Results)
             {
-                string playerId = entry.PlayerId;
                 string playerName = entry.PlayerName; // Obtener el nombre del jugador directamente
-                leaderboardText.text += $"{rank}. {playerName} - {entry.Score} points\n";
+                int hash = playerName.IndexOf('#'); // Unity agrega "#1234" al nombre
+                if (hash > 0) playerName = playerName.Substring(0, hash);
+                string color = rank <= 3 ? "#F2A33A" : "#EDE8DF";
+                sb.Append($"<color={color}><pos=2%>{rank}<pos=16%>{playerName}<pos=80%>{entry.Score} m</color>\n");
                 rank++;
             }
+            leaderboardText.text = rank == 1 ? "<color=#9AA0A6>No scores yet.</color>" : sb.ToString();
         }
         catch (System.Exception ex)
         {
