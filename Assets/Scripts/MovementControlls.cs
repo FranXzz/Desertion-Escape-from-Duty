@@ -23,7 +23,6 @@ public class MovementControlls : MonoBehaviour
     public float jumpHeight = 1.45f;   // altura del salto: pasa por encima de barriles, cajas, jerseys y autos destruidos, no de autos enteros
     public float jumpDuration = 0.75f; // tiempo en el aire (no depende de la velocidad, como en los runners)
     public float tuckAmount = 0.3f;    // en el aire el personaje encoge las piernas: el collider sube este tanto desde abajo
-    public float runRootSpeed = 4.38f; // lo que avanza la animacion de correr (root motion); la de salto no avanza, asi que se suma a mano
     private bool isJumping = false;
     private float jumpTime = 0f;
     private float groundY;
@@ -99,7 +98,7 @@ public class MovementControlls : MonoBehaviour
         float t = Mathf.Clamp01(jumpTime / jumpDuration);
         Vector3 pos = transform.position;
         pos.y = groundY + jumpHeight * 4f * t * (1f - t);
-        if (hasJumpParam) pos.z += runRootSpeed * Time.deltaTime; // misma velocidad en el aire que corriendo
+        // el avance lo pone la animacion de salto (root motion, ~5 m/s, como la de correr)
         transform.position = pos;
         if (t >= 1f)
         {
