@@ -177,6 +177,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: d175b64fa5d2f71409ea286281a81bf0, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 866e9fdfc97eb654fa1e273c4699d75f, type: 2}
+    - target: {fileID: -5754084199372789682, guid: d175b64fa5d2f71409ea286281a81bf0, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 660aeadffa352d641a5aa5698a9d3a76, type: 2}
     - target: {fileID: 919132149155446097, guid: d175b64fa5d2f71409ea286281a81bf0, type: 3}
       propertyPath: m_Name
       value: box_010
@@ -325,6 +333,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: e67009e1cab30a8409ec64dbfb8ee818, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 5a880e1ccbb0b0d48b1ab021090d7156, type: 2}
+    - target: {fileID: -5754084199372789682, guid: e67009e1cab30a8409ec64dbfb8ee818, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 726954d7727ca604d8ef4f931ed7e84e, type: 2}
     - target: {fileID: 919132149155446097, guid: e67009e1cab30a8409ec64dbfb8ee818, type: 3}
       propertyPath: m_Name
       value: barrel_003
@@ -399,6 +415,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: f5ba5a545b8e53a4bb5929fe16c9c341, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: df81a035a98bd044eb7060e721228964, type: 2}
+    - target: {fileID: -5754084199372789682, guid: f5ba5a545b8e53a4bb5929fe16c9c341, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 50e6d767531fe0d49a07afb0a6126e86, type: 2}
     - target: {fileID: 919132149155446097, guid: f5ba5a545b8e53a4bb5929fe16c9c341, type: 3}
       propertyPath: m_Name
       value: box_007

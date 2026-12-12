@@ -96,6 +96,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: f12057de50129364084359eec145945b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b30a2564a644b3849bc6c085e0fd7534, type: 2}
+    - target: {fileID: -5754084199372789682, guid: f12057de50129364084359eec145945b, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: bf1413083275f98468be5b5568a4442b, type: 2}
     - target: {fileID: 919132149155446097, guid: f12057de50129364084359eec145945b, type: 3}
       propertyPath: m_Name
       value: barrel_001
@@ -203,6 +211,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: b0cef16c1dba2754fbe7c90842b425ec, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 10fc2e13fa03dac4ba360acbcd8c2e60, type: 2}
+    - target: {fileID: -7511558181221131132, guid: b0cef16c1dba2754fbe7c90842b425ec, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 10fc2e13fa03dac4ba360acbcd8c2e60, type: 2}
+    - target: {fileID: -5754084199372789682, guid: b0cef16c1dba2754fbe7c90842b425ec, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 7938198afc6b0e646a0cf3e7cab4076c, type: 2}
     - target: {fileID: 919132149155446097, guid: b0cef16c1dba2754fbe7c90842b425ec, type: 3}
       propertyPath: m_Name
       value: box_004
@@ -310,6 +330,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: ac335510a8c518249af27fe6ee2907b9, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 042c29754f9f9b94b9edfa516c818b84, type: 2}
+    - target: {fileID: -5754084199372789682, guid: ac335510a8c518249af27fe6ee2907b9, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: bcdeea929fe9ba24d8c53fac4a769767, type: 2}
     - target: {fileID: 919132149155446097, guid: ac335510a8c518249af27fe6ee2907b9, type: 3}
       propertyPath: m_Name
       value: mortar_001
@@ -417,6 +445,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 793e6a071cb449f41800b3d768079e08, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f4d09b0833a4b9b40b55a67b90f758b0, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 793e6a071cb449f41800b3d768079e08, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 8f3338f72359f1c46819695b6c3b22a2, type: 2}
     - target: {fileID: 919132149155446097, guid: 793e6a071cb449f41800b3d768079e08, type: 3}
       propertyPath: m_Name
       value: barrel_002
@@ -524,6 +560,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 793e6a071cb449f41800b3d768079e08, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f4d09b0833a4b9b40b55a67b90f758b0, type: 2}
+    - target: {fileID: -5754084199372789682, guid: 793e6a071cb449f41800b3d768079e08, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 8f3338f72359f1c46819695b6c3b22a2, type: 2}
     - target: {fileID: 919132149155446097, guid: 793e6a071cb449f41800b3d768079e08, type: 3}
       propertyPath: m_Name
       value: barrel_002 (1)
