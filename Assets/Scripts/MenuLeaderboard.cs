@@ -19,6 +19,10 @@ public class MenuLeaderboard : MonoBehaviour
     {
         leaderboardManager = FindObjectOfType<LeaderboardManager>(); // Obtener la referencia al LeaderboardManager
 
+        // El encabezado (hermano "Header" del marco de la tabla) usa las mismas columnas que las filas
+        var header = leaderboardText.transform.parent.parent.Find("Header");
+        if (header != null && header.TryGetComponent(out TextMeshProUGUI headerText)) AlinearEncabezado(headerText);
+
         await InitializeUGS();
         await SignInAnonymously();
 
@@ -104,18 +108,15 @@ public class MenuLeaderboard : MonoBehaviour
     {
         try
         {
-            var scores = await LeaderboardsService.Instance.GetScoresAsync(leaderboardID, new GetScoresOptions { Limit = 50 }); // top 50
+            var scores = await LeaderboardsService.Instance.GetScoresAsync(leaderboardID, new GetScoresOptions { Limit = 50, IncludeMetadata = true }); // top 50
 
-            // Filas con columnas: posición, jugador y distancia. El top 3 va en ámbar.
+            // Filas con columnas: posición, jugador, distancia, fecha y hora (hora local) y bandera del país.
+            // Las posiciones (%) son las mismas que las del encabezado (Header). El top 3 va en ámbar.
             var sb = new System.Text.StringBuilder();
             int rank = 1;
             foreach (var entry in scores.Results)
             {
-                string playerName = entry.PlayerName; // Obtener el nombre del jugador directamente
-                int hash = playerName.IndexOf('#'); // Unity agrega "#1234" al nombre
-                if (hash > 0) playerName = playerName.Substring(0, hash);
-                string color = rank <= 3 ? "#F2A33A" : "#EDE8DF";
-                sb.Append($"<color={color}><pos=2%>{rank}<pos=16%>{playerName}<pos=80%>{entry.Score} m</color>\n");
+                sb.Append(Row(rank, entry.PlayerName, entry.Score, FechaDe(entry), Dato(entry.Metadata, "pais", "[A-Za-z]{2}").ToLowerInvariant()));
                 rank++;
             }
             leaderboardText.text = rank == 1 ? "<color=#9AA0A6>No scores yet.</color>" : sb.ToString();
@@ -124,6 +125,66 @@ public class MenuLeaderboard : MonoBehaviour
         {
             Debug.LogError($"Error fetching leaderboard: {ex.Message}");
         }
+    }
+
+    // Columnas de la tabla (iguales en el encabezado y en las filas), en % del ancho del texto (616 px):
+    // # 6 px | jugador 43 px (hasta 205 px de ancho) | metros 265 px | fecha 400 px | bandera 573 px (43 px, hasta el borde)
+    public const string ColRank = "1%", ColName = "7%", ColScore = "43%", ColDate = "65%", ColFlag = "93%";
+    const float NameMaxWidth = 205f;
+
+    // Una fila de la tabla. El top 3 va en ámbar; la fecha en gris y un poco más chica; sin país, una raya.
+    public string Row(int rank, string playerName, double score, System.DateTime? time, string pais)
+    {
+        int hash = playerName.IndexOf('#'); // Unity agrega "#1234" al nombre
+        if (hash > 0) playerName = playerName.Substring(0, hash);
+        playerName = playerName.Replace("<", "").Replace(">", ""); // que un nombre no rompa el formato
+        // nombres largos: se recortan por ancho real (no por letras) para que nunca pisen la columna de metros
+        if (leaderboardText.GetPreferredValues(playerName).x > NameMaxWidth)
+        {
+            while (playerName.Length > 1 && leaderboardText.GetPreferredValues(playerName + "…").x > NameMaxWidth)
+                playerName = playerName.Substring(0, playerName.Length - 1);
+            playerName = playerName.TrimEnd() + "…";
+        }
+        string color = rank <= 3 ? "#F2A33A" : "#EDE8DF";
+        string fecha = time.HasValue ? time.Value.ToLocalTime().ToString("dd/MM/yy  HH:mm") : "<pos=77%><color=#5F6368>—</color>"; // puntajes viejos: sin fecha (raya centrada en la columna)
+        string bandera = string.IsNullOrEmpty(pais) ? "<pos=95%><color=#5F6368>—</color>" : $"<sprite=\"Banderas\" name=\"{pais}\">";
+        return $"<color={color}><pos={ColRank}>{rank}<pos={ColName}>{playerName}<pos={ColScore}>{score:0} m</color>" +
+               $"<pos={ColDate}><color=#9AA0A6><size=78%>{fecha}</size></color><pos={ColFlag}>{bandera}\n";
+    }
+
+    // Encabezado con las mismas columnas que las filas
+    public static string HeaderText()
+    {
+        return $"<pos={ColRank}>#<pos={ColName}>PLAYER<pos={ColScore}>DISTANCE<pos={ColDate}>DATE";
+    }
+
+    // El encabezado es más ancho que el texto de la tabla: se le ponen márgenes para que los % caigan en el mismo lugar
+    public void AlinearEncabezado(TextMeshProUGUI headerText)
+    {
+        headerText.text = HeaderText();
+        var corners = new Vector3[4];
+        leaderboardText.rectTransform.GetWorldCorners(corners);
+        Vector3 izq = headerText.rectTransform.InverseTransformPoint(corners[0]);
+        Vector3 der = headerText.rectTransform.InverseTransformPoint(corners[2]);
+        Rect r = headerText.rectTransform.rect;
+        headerText.margin = new Vector4(izq.x - r.xMin, 0, r.xMax - der.x, 0);
+    }
+
+    // Fecha y país vienen en la metadata del puntaje: {"t":"1797055152","pais":"ar"} (ver LeaderboardManager).
+    // Los puntajes viejos no la tienen: quedan sin fecha ni bandera.
+    static string Dato(string metadata, string clave, string patron)
+    {
+        if (string.IsNullOrEmpty(metadata)) return "";
+        var m = System.Text.RegularExpressions.Regex.Match(metadata, "\"" + clave + "\"\\s*:\\s*\"(" + patron + ")\"");
+        return m.Success ? m.Groups[1].Value : "";
+    }
+
+    static System.DateTime? FechaDe(Unity.Services.Leaderboards.Models.LeaderboardEntry entry)
+    {
+        if (long.TryParse(Dato(entry.Metadata, "t", "[0-9]+"), out long unix))
+            return System.DateTimeOffset.FromUnixTimeSeconds(unix).UtcDateTime;
+        if (entry.UpdatedTime.Year > 2000) return System.DateTime.SpecifyKind(entry.UpdatedTime, System.DateTimeKind.Utc);
+        return null;
     }
 
     // Aquí cambias la llamada a SendScore para usar la referencia de LeaderboardManager

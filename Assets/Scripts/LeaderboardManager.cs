@@ -12,6 +12,7 @@ public class LeaderboardManager : MonoBehaviour
 
     async void Start()
     {
+        _ = PaisJugador.Obtener(); // se pide el pais al empezar, asi ya esta listo al mandar el puntaje
         initTask = InitializeUGS();
         try { await initTask; }
         catch (System.Exception ex) { Debug.LogWarning("Leaderboard sin conexion: " + ex.Message); }
@@ -54,7 +55,13 @@ public class LeaderboardManager : MonoBehaviour
             await AuthenticationService.Instance.UpdatePlayerNameAsync(playerName);
         }
 
-          await LeaderboardsService.Instance.AddPlayerScoreAsync(leaderboardID, score);
+        // metadata del puntaje para el leaderboard: fecha y hora (UTC, segundos unix; el servicio no la devuelve en la
+        // lista) y pais (codigo de 2 letras, para la bandera; si no se sabe, va sin pais)
+        var metadata = new System.Collections.Generic.Dictionary<string, string> { { "t", System.DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString() } };
+        string pais = await PaisJugador.Obtener();
+        if (!string.IsNullOrEmpty(pais)) metadata["pais"] = pais;
+        var opciones = new AddPlayerScoreOptions { Metadata = metadata };
+        await LeaderboardsService.Instance.AddPlayerScoreAsync(leaderboardID, score, opciones);
          Debug.Log("Puntaje enviado: " + score);
     }
 }
