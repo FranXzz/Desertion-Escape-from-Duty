@@ -188,7 +188,7 @@ public static class UIRestyle
         // --- Metros (HUD) ---
         var metros = Find(root, "Metros") ?? Find(root, "HUD_Distance/Metros");
         var pill = Child(root, "HUD_Distance");
-        Place(pill, new Vector2(0.5f, 1f), new Vector2(0, -32), new Vector2(300, 96), new Vector2(0.5f, 1f));
+        Place(pill, new Vector2(0f, 1f), new Vector2(36, -32), new Vector2(300, 96), new Vector2(0f, 1f)); // arriba a la izquierda
         Img(pill, "pill", A(Charcoal, 0.78f));
         var pb = Child(pill, "Border"); Stretch(pb); Img(pb, "pill", A(Amber, 0f));
         pb.gameObject.SetActive(false);

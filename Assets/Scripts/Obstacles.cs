@@ -8,7 +8,8 @@ public class Obstacles : MonoBehaviour
     private int spawnInterval = 11; // intervalo de aparicion de obstaculos
     private int lastSpawnZ = 30; // posicion z del ultimo obstaculo generado
     private int SpawnAmount = 4; // cantidad de obstaculos a generar
-    private int maxObstacles = 30; // numero maximo de obstaculos al mismo tiempo
+    private int maxObstacles = 60; // numero maximo de obstaculos al mismo tiempo
+    private float spawnAhead = 340f; // generar hasta esta distancia delante del jugador (dentro de la niebla, asi no se ven aparecer)
 
     public List<GameObject> obstacles; // lista de prefabs de obstaculos
     private List<GameObject> spawnedObstacles = new List<GameObject>(); // lista para mantener un registro de los obstaculos instanciados
@@ -20,8 +21,12 @@ public class Obstacles : MonoBehaviour
 
     public void SpawnObstacles()
     {
-        for (int i = 0; i < SpawnAmount; i++)
+        // Antes se generaban 4 lugares por tramo y al principio aparecian a pocos metros.
+        // Ahora se completa siempre hasta spawnAhead, con la misma densidad (mitad de chances cada 11 m).
+        int guard = 0;
+        while (lastSpawnZ < player.position.z + spawnAhead && guard < 200)
         {
+            guard++;
             lastSpawnZ += spawnInterval;
             if (Random.Range(0, 2) == 0)
             {

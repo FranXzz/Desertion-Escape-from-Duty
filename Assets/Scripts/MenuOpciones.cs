@@ -105,7 +105,7 @@ public class MenuOpciones : MonoBehaviour
     {
         // Llenar el Dropdown de FPS con las opciones
         fpsDropdown.ClearOptions();
-        List<string> fpsLabels = fpsOptions.ConvertAll(fps => fps + " FPS");
+        List<string> fpsLabels = fpsOptions.ConvertAll(fps => fps == 0 ? "UNLIMITED" : fps + " FPS");
         fpsDropdown.AddOptions(fpsLabels);
 
         // Cargar FPS guardado o establecer un valor por defecto
