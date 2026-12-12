@@ -32,7 +32,7 @@ Transform:
   m_Children:
   - {fileID: 5376289454931539248}
   - {fileID: 1438196634193743064}
-  - {fileID: 7078893616936818303}
+  - {fileID: 6136311140754226357}
   - {fileID: 3753110049966878177}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -57,7 +57,7 @@ LODGroup:
     - renderer: {fileID: 2942664015384393037}
     - renderer: {fileID: 2091447154403513734}
     - renderer: {fileID: 6235463603135011370}
-    - renderer: {fileID: 3448631287498323227}
+    - renderer: {fileID: 1851061784636169120}
   m_Enabled: 1
 --- !u!1 &1402445301334890534
 GameObject:
@@ -112,60 +112,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.7, y: 1.5, z: 1.2}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &2154299758157249923
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7078893616936818303}
-  - component: {fileID: 142338814038820348}
-  m_Layer: 0
-  m_Name: trashbag
-  m_TagString: Obstacle
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7078893616936818303
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2154299758157249923}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.9848078, z: 0, w: 0.17364824}
-  m_LocalPosition: {x: -0.8, y: 0.19, z: 1.5}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4580393087645077108}
-  m_Father: {fileID: 1488456604786115344}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &142338814038820348
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2154299758157249923}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.8163474, y: 1.2649992, z: 0.780113}
-  m_Center: {x: 0, y: 0.6324996, z: 0}
 --- !u!1 &3384705183207895429
 GameObject:
   m_ObjectHideFlags: 0
@@ -274,13 +220,67 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.6000001, y: 2.763544, z: 1.7170295}
   m_Center: {x: 0, y: 1.381772, z: 0.000000059604645}
---- !u!1001 &4042660454567258527
+--- !u!1 &8370049438129691236
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6136311140754226357}
+  - component: {fileID: 4102438711711799686}
+  m_Layer: 0
+  m_Name: trashbag
+  m_TagString: Obstacle
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6136311140754226357
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8370049438129691236}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9848078, z: 0, w: 0.17364824}
+  m_LocalPosition: {x: -0.8, y: 0.19, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 719280983825047759}
+  m_Father: {fileID: 1488456604786115344}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &4102438711711799686
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8370049438129691236}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.8163474, y: 1.2649992, z: 0.780113}
+  m_Center: {x: 0, y: 0.6324996, z: 0}
+--- !u!1001 &1040858468026189604
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 7078893616936818303}
+    m_TransformParent: {fileID: 6136311140754226357}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
       propertyPath: m_LocalScale.x
@@ -351,15 +351,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
---- !u!23 &3448631287498323227 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
-  m_PrefabInstance: {fileID: 4042660454567258527}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &4580393087645077108 stripped
+--- !u!4 &719280983825047759 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
-  m_PrefabInstance: {fileID: 4042660454567258527}
+  m_PrefabInstance: {fileID: 1040858468026189604}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1851061784636169120 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
+  m_PrefabInstance: {fileID: 1040858468026189604}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4704366868064880302
 PrefabInstance:

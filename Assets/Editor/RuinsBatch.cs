@@ -50,6 +50,36 @@ public static class RuinsBatch
         Debug.Log("[Ruinas] Texturas gastadas: " + done);
     }
 
+    // ---- Vereda: solo la zona del atlas de calles que usan la vereda y el cordón (no el asfalto) ----
+    [MenuItem("Tools/Remaster/Ruinas/4. Gastar vereda")]
+    public static void WeatherSidewalk()
+    {
+        const string matPath = "Assets/Streets/Meshes/Materials/Atlas.mat";
+        const string srcPath = "Assets/Streets/Meshes/Textures/atlas.tga";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+        var src = AssetDatabase.LoadAssetAtPath<Texture2D>(srcPath);
+        int w = src.width, h = src.height;
+        var px = Read(src, w, h);
+        // UV medidos en la malla Road_Streight: vereda x 0.13-0.19, cordón x 0.126-0.13, ambos en y 0.376-0.5.
+        int x0 = (int)(0.124f * w), x1 = (int)(0.19f * w), y0 = (int)(0.374f * h), y1 = (int)(0.5f * h);
+        int sw = x1 - x0, sh = y1 - y0;
+        var sub = new Color32[sw * sh];
+        for (int y = 0; y < sh; y++) for (int x = 0; x < sw; x++) sub[y * sw + x] = px[(y0 + y) * w + x0 + x];
+        Process(sub, sw, sh, LoadLeaks(), 4242);
+        for (int y = 0; y < sh; y++) for (int x = 0; x < sw; x++) px[(y0 + y) * w + x0 + x] = sub[y * sw + x];
+        Directory.CreateDirectory(PropWornDir);
+        const string outPath = PropWornDir + "atlas_calles_vereda_gastada.png";
+        Write(src, px, w, h, outPath);
+        var worn = AssetDatabase.LoadAssetAtPath<Texture2D>(outPath);
+        var imp = (TextureImporter)AssetImporter.GetAtPath(outPath);
+        imp.maxTextureSize = 4096; imp.wrapMode = TextureWrapMode.Clamp; imp.SaveAndReimport();
+        mat.SetTexture("_BaseMap", worn);
+        if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", worn);
+        EditorUtility.SetDirty(mat);
+        AssetDatabase.SaveAssets();
+        Debug.Log("[Ruinas] Vereda gastada (" + sw + "x" + sh + " px del atlas)");
+    }
+
     // ---- Mismo desgaste para autos, obstáculos y objetos (los que brillaban demasiado) ----
     const string PropWornDir = "Assets/Gastadas/";
     static readonly string[] PropRoots = { "Assets/Prefabs/Obstacles", "Assets/Prefabs/SideContent/Veredas", "Assets/Prefabs/SideContent/Ruinas", "Assets/Military/Prefabs" };
@@ -200,6 +230,12 @@ public static class RuinsBatch
     {
         int w = src.width, h = src.height;
         var px = Read(src, w, h);
+        Process(px, w, h, leaks, seed);
+        Write(src, px, w, h, outPath);
+    }
+
+    static void Process(Color32[] px, int w, int h, List<Color32[]> leaks, int seed)
+    {
         var rnd = new System.Random(seed);
         var grime = new Color(0.36f, 0.32f, 0.27f);
         var rust = new Color(0.45f, 0.26f, 0.14f);
@@ -262,6 +298,10 @@ public static class RuinsBatch
             }
         }
 
+    }
+
+    static void Write(Texture2D src, Color32[] px, int w, int h, string outPath)
+    {
         var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         tex.SetPixels32(px); tex.Apply();
         File.WriteAllBytes(outPath, tex.EncodeToPNG());
@@ -401,15 +441,12 @@ public static class RuinsBatch
         Piece("brick_rubble_pile", p.transform, 10.5f, 6f, 20f, 5f);
         Piece("brick_rubble_pile", p.transform, 2f, -11f, 140f, 6f);
         Piece("destroyed_car_03", p.transform, 11f, -10f, 15f, 5.2f);
-        Piece("czech_hedgehog", p.transform, 13.5f, 2f, 30f, -G);
-        Piece("czech_hedgehog", p.transform, 13.2f, 10f, 75f, -G);
         Save(p);
 
         p = Plot("Ruina_Garajes");
         Piece("garage_block_ruined", p.transform, 2f, 0f, 0f, 26f);
         Piece("t72_low_poly", p.transform, 8.8f, -6f, 165f, 12.5f);
         Piece("sand_pile", p.transform, 9f, 9f, 40f, 9f);
-        Piece("czech_hedgehog", p.transform, 13.5f, 3f, 10f, -G);
         Save(p);
 
         p = Plot("Ruina_Checkpoint");
@@ -418,8 +455,6 @@ public static class RuinsBatch
         SandbagWall(p.transform, 12f, 8.5f, 0f, 5, 3);
         Piece("btr_80", p.transform, 5f, -6f, 25f, 12f);
         Piece("ural_4320", p.transform, 3f, 8f, -10f, 12f);
-        Piece("czech_hedgehog", p.transform, 9f, 13f, 55f, -G);
-        Piece("czech_hedgehog", p.transform, 8f, -13f, 5f, -G);
         Save(p);
 
         p = Plot("Ruina_Escombros");

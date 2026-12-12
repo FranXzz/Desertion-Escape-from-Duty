@@ -180,14 +180,7 @@ public static class VarietyBatch
         NewObstacles.Clear();
         Obstacle("V_Bolsas_Izq", new[] { L }, Bags(L, 0f, 3, 3));
         Obstacle("V_Bolsas_Centro", new[] { C }, Bags(C, 0f, 3, 3));
-        Obstacle("V_Bolsas_Der_Erizo", new[] { R }, Cat(Bags(R, 0f, 3, 2), new P("sk:czech_hedgehog", R, 2.2f, 20f, -G)));
-        Obstacle("V_Erizos_IzqCentro", new[] { L, C },
-            new P("sk:czech_hedgehog", L - 0.1f, 0f, 15f, -G), new P("sk:czech_hedgehog", C + 0.2f, 0.4f, 50f, -G), new P("mil:hedgehog_001", -1.2f, -1.6f, 30f, -1.3f));
-        Obstacle("V_Erizos_CentroDer", new[] { C, R },
-            new P("sk:czech_hedgehog", C - 0.2f, 0.2f, 70f, -G), new P("sk:czech_hedgehog", R + 0.1f, -0.3f, 5f, -G), new P("mil:hedgehog_001", 1.3f, 1.7f, 10f, -1.3f));
-        Obstacle("V_Erizos_IzqDer", new[] { L, R },
-            new P("sk:czech_hedgehog", L, 0f, 40f, -G), new P("mil:hedgehog_001", L + 0.3f, 1.8f, 0f, -1.3f),
-            new P("sk:czech_hedgehog", R, 0.3f, 80f, -G), new P("mil:hedgehog_001", R - 0.2f, -1.7f, 45f, -1.3f));
+        Obstacle("V_Bolsas_Der", new[] { R }, Bags(R, 0f, 3, 3));
         Obstacle("V_Checkpoint_IzqCentro", new[] { L, C }, Cat(new P("sk:checkpoint_barrier", -1.25f, 0f, 0f, 5f), Bags(-1.6f, 1.3f, 3, 2)));
         Obstacle("V_Checkpoint_CentroDer", new[] { C, R }, Cat(new P("sk:checkpoint_barrier", 1.25f, 0f, 180f, 5f), Bags(1.6f, -1.3f, 3, 2)));
         Obstacle("V_AutoDestruido_Centro", new[] { C }, new P("sk:destroyed_car_03", C, 0f, 4f, 5.2f, 0f, true));
@@ -250,7 +243,6 @@ public static class VarietyBatch
         Decor("Vereda_Barriles", new P("mil:barrel_001", 0f, 0f, 0f, -1.4f), new P("mil:barrel_003", 0.1f, 0.95f, 0f, -1.4f), new P("mil:barrel_002", -0.2f, 1.9f, 40f, -1.4f));
         Decor("Vereda_Bolsas", Bags(0f, 0f, 1, 1));
         Decor("Vereda_Escombros", new P("sk:brick_rubble_pile", 0f, 0f, 0f, 2.2f));
-        Decor("Vereda_Erizo", new P("mil:hedgehog_001", 0f, 0f, 20f, -1.2f));
         Decor("Vereda_Municion", new P("ph:ammo_box", 0f, 0f, 90f, -G), new P("ph:metal_jerrycan_green", 0.1f, 0.8f, 10f, -G), new P("ph:metal_jerrycan_green", -0.1f, 1.3f, 80f, -G));
         Decor("Vereda_Guardarrail", new P("sk:guard_rail", 0.4f, 0f, 0f, 6f, 0f, true));
         Decor("Vereda_MuroCaido", new P("sk:destroyed_wall", 0.3f, 0f, 90f, 2.6f));
