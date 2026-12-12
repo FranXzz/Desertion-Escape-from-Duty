@@ -1,0 +1,11 @@
+﻿Nombre: BMP-2D - USSR
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/ffba303820664e28a312a1018192d5fb
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "BMP-2D - USSR" (https://sketchfab.com/3d-models/ffba303820664e28a312a1018192d5fb) by unhappy_nation, licensed under CC BY 4.0
+Autor: unhappy_nation
+Poligonos (caras): 12.4k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: vehiculos_militares
+Descargado: 2026-12-12

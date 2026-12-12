@@ -430,5 +430,5 @@ public static class AssetBatch1
     public static readonly string[] NewObstacles =
         { "PH_CajonesMilitares_Izq", "PH_Garrafas_Centro", "PH_Tambores_Der", "PH_Cajas_IzqDer", "PH_Generador_Centro", "PH_Carton_Der" };
     public static readonly string[] SidewalkProps =
-        { "Vereda_CajaElectrica1", "Vereda_CajaElectrica2", "Vereda_Banco", "Vereda_Neumatico", "Vereda_VallaChapa", "Vereda_Alambrado" };
+        { "Vereda_CajaElectrica1", "Vereda_CajaElectrica2", "Vereda_Banco", "Vereda_VallaChapa", "Vereda_Alambrado" };
 }

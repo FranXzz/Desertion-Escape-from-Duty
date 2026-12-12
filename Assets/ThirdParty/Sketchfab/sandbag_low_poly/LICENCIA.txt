@@ -1,0 +1,11 @@
+﻿Nombre: Sandbag [Low Poly Realist]
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/7d52600a15c747749d845d9f906045cf
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Sandbag [Low Poly Realist]" (https://sketchfab.com/3d-models/7d52600a15c747749d845d9f906045cf) by Islide, licensed under CC BY 4.0
+Autor: Islide
+Poligonos (caras): 0.7k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: obstaculos
+Descargado: 2026-12-12

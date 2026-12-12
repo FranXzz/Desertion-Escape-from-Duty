@@ -1,0 +1,11 @@
+﻿Nombre: Czech Hedgehog Tank obstacle
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/fcb063a945c94d71936805e1ddbed288
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Czech Hedgehog Tank obstacle" (https://sketchfab.com/3d-models/fcb063a945c94d71936805e1ddbed288) by Gerhald, licensed under CC BY 4.0
+Autor: Gerhald
+Poligonos (caras): 0.9k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: obstaculos
+Descargado: 2026-12-12

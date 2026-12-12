@@ -1,0 +1,9 @@
+﻿Nombre: Leaking010A
+Fuente: ambientCG
+Link: https://ambientcg.com/view?id=Leaking010A
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://docs.ambientcg.com/license/
+Tipo: textura/decal PBR, 1K-PNG
+Poligonos: n/a (textura)
+Categoria: texturas
+Nota: Decal de chorreado largo bajo ventanas/cornisas
+Descargado: 2026-12-12

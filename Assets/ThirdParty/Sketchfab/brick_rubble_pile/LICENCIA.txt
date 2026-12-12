@@ -1,0 +1,11 @@
+﻿Nombre: Red Brick Pile Rubble Debris
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/a61ea99ff8da40c8998741afb8a57a84
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Red Brick Pile Rubble Debris" (https://sketchfab.com/3d-models/a61ea99ff8da40c8998741afb8a57a84) by 3DWALKABOUT (3dwalkabout), licensed under CC BY 4.0
+Autor: 3DWALKABOUT (3dwalkabout)
+Poligonos (caras): 4.8k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: ruinas
+Descargado: 2026-12-12

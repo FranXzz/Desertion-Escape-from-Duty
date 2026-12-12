@@ -1,0 +1,11 @@
+﻿Nombre: BMD-1K (USSR)
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/04e6bf661fc143d0b0bcc37ebeacbb66
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "BMD-1K (USSR)" (https://sketchfab.com/3d-models/04e6bf661fc143d0b0bcc37ebeacbb66) by 42manako, licensed under CC BY 4.0
+Autor: 42manako
+Poligonos (caras): 4.2k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: vehiculos_militares
+Descargado: 2026-12-12

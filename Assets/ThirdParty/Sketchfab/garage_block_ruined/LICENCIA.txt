@@ -1,0 +1,11 @@
+﻿Nombre: Abandoned Garage Block Rusty Ruined Game-Ready
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/a1959927a98e4752bdb01b6e1f7f7d26
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Abandoned Garage Block Rusty Ruined Game-Ready" (https://sketchfab.com/3d-models/a1959927a98e4752bdb01b6e1f7f7d26) by olegolegperepelica, licensed under CC BY 4.0
+Autor: olegolegperepelica
+Poligonos (caras): 8.4k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: ruinas
+Descargado: 2026-12-12

@@ -1,0 +1,11 @@
+﻿Nombre: Burned-out Cars
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/701066df6b914fd08318524c7ccd96a7
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Burned-out Cars" (https://sketchfab.com/3d-models/701066df6b914fd08318524c7ccd96a7) by Renafox (kryik1023), licensed under CC BY 4.0
+Autor: Renafox (kryik1023)
+Poligonos (caras): 3.4k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: obstaculos
+Descargado: 2026-12-12

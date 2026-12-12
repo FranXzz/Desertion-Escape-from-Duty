@@ -1,0 +1,11 @@
+﻿Nombre: ruined house low poly
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/9fdc8d1f23a249768c377db0dfcaf42c
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "ruined house low poly" (https://sketchfab.com/3d-models/9fdc8d1f23a249768c377db0dfcaf42c) by ribot02, licensed under CC BY 4.0
+Autor: ribot02
+Poligonos (caras): 1.8k
+Formato: GLB, texturas 2K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: ruinas
+Descargado: 2026-12-12

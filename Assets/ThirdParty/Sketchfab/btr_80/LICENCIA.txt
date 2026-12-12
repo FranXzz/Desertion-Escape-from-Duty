@@ -1,0 +1,11 @@
+﻿Nombre: BTR 80
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/004c8509eb1e4aad8093eba9b4707e79
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "BTR 80" (https://sketchfab.com/3d-models/004c8509eb1e4aad8093eba9b4707e79) by Brout (davidbroutian), licensed under CC BY 4.0
+Autor: Brout (davidbroutian)
+Poligonos (caras): 7.4k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: obstaculos
+Descargado: 2026-12-12

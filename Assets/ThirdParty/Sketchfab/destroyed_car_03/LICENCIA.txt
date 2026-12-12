@@ -1,0 +1,11 @@
+﻿Nombre: Destroyed Car 03 / Backrooms Car (Gameready ver)
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/efc4dfe2c7284a64bc9281eb4f61d402
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Destroyed Car 03 / Backrooms Car (Gameready ver)" (https://sketchfab.com/3d-models/efc4dfe2c7284a64bc9281eb4f61d402) by Renafox (kryik1023), licensed under CC BY 4.0
+Autor: Renafox (kryik1023)
+Poligonos (caras): 10k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: obstaculos
+Descargado: 2026-12-12

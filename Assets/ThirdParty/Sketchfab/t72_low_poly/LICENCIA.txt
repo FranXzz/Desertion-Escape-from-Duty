@@ -1,0 +1,11 @@
+﻿Nombre: Low Poly T-72 Tank - Game Ready
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/8c9d0d6640a244e39082cd9fdf565cef
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Low Poly T-72 Tank - Game Ready" (https://sketchfab.com/3d-models/8c9d0d6640a244e39082cd9fdf565cef) by Mr. The Rich (MrTheRich), licensed under CC BY 4.0
+Autor: Mr. The Rich (MrTheRich)
+Poligonos (caras): 1.5k
+Formato: GLB, texturas 2K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: vehiculos_militares
+Descargado: 2026-12-12

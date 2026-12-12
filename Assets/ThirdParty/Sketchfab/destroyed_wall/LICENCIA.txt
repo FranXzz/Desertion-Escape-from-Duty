@@ -1,0 +1,11 @@
+﻿Nombre: Destroyed wall
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/2e87f00f53b447a58c87f4eee9801e0b
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Destroyed wall" (https://sketchfab.com/3d-models/2e87f00f53b447a58c87f4eee9801e0b) by ivan_aladin (ivanjirons0708), licensed under CC BY 4.0
+Autor: ivan_aladin (ivanjirons0708)
+Poligonos (caras): 2.1k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: ruinas
+Descargado: 2026-12-12

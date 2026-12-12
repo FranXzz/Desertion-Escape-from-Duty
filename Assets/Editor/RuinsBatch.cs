@@ -1,0 +1,341 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+// Lote 2: edificios gastados (textura horneada, sin costo en runtime) y terrenos en ruinas
+// con vehículos militares para intercalar entre los edificios.
+public static class RuinsBatch
+{
+    const string SK = "Assets/ThirdParty/Sketchfab/";
+    const string ACG = "Assets/ThirdParty/ambientCG/";
+    const string RuinDir = "Assets/Prefabs/SideContent/Ruinas/";
+    const string WornDir = "Assets/Buildings/textures/Gastadas/";
+    const float G = 1.6f; // escala del juego respecto del tamaño real
+
+    // ================= Edificios gastados =================
+
+    [MenuItem("Tools/Remaster/Ruinas/1. Gastar edificios")]
+    public static void WeatherBuildings()
+    {
+        Directory.CreateDirectory(WornDir);
+        var leaks = new List<Color32[]>(); var leakSizes = new List<int>();
+        foreach (var n in new[] { "Leaking004", "Leaking006", "Leaking008", "Leaking010A", "Leaking011A" })
+        {
+            var col = Find(ACG + n, "_Color"); var op = Find(ACG + n, "_Opacity");
+            if (col == null || op == null) continue;
+            const int s = 256;
+            var c = Read(col, s, s); var o = Read(op, s, s);
+            for (int i = 0; i < c.Length; i++) c[i].a = o[i].r;
+            leaks.Add(c); leakSizes.Add(s);
+        }
+
+        int done = 0;
+        foreach (var g in AssetDatabase.FindAssets("t:Material", new[] { "Assets/Buildings/materials" }))
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g));
+            if (!mat.name.StartsWith("rus_build")) continue;
+            var src = OriginalTexture(mat);
+            if (src == null) continue;
+            var outPath = WornDir + src.name + "_gastada.png";
+            Bake(src, outPath, leaks, mat.name.GetHashCode());
+            var worn = AssetDatabase.LoadAssetAtPath<Texture2D>(outPath);
+            mat.SetTexture("_BaseMap", worn);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", worn);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", Mathf.Min(mat.GetFloat("_Smoothness"), 0.12f));
+            EditorUtility.SetDirty(mat);
+            done++;
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("[Ruinas] Texturas gastadas: " + done);
+    }
+
+    // Si el material ya apunta a la versión gastada, vuelve a partir de la original.
+    static Texture2D OriginalTexture(Material mat)
+    {
+        var t = mat.GetTexture("_BaseMap") as Texture2D;
+        if (t == null) return null;
+        var p = AssetDatabase.GetAssetPath(t);
+        if (!p.StartsWith(WornDir)) return t;
+        var origName = Path.GetFileNameWithoutExtension(p).Replace("_gastada", "");
+        foreach (var g in AssetDatabase.FindAssets(origName + " t:Texture2D", new[] { "Assets/Buildings/textures" }))
+        {
+            var q = AssetDatabase.GUIDToAssetPath(g);
+            if (!q.StartsWith(WornDir) && Path.GetFileNameWithoutExtension(q) == origName) return AssetDatabase.LoadAssetAtPath<Texture2D>(q);
+        }
+        return null;
+    }
+
+    static float Hash(int x, int y, int seed)
+    {
+        unchecked
+        {
+            int h = x * 374761393 + y * 668265263 + seed * 144665;
+            h = (h ^ (h >> 13)) * 1274126177;
+            return ((h ^ (h >> 16)) & 0xffff) / 65535f;
+        }
+    }
+
+    static float ValueNoise(float x, float y, int seed)
+    {
+        int xi = Mathf.FloorToInt(x), yi = Mathf.FloorToInt(y);
+        float fx = x - xi, fy = y - yi;
+        fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        float a = Hash(xi, yi, seed), b = Hash(xi + 1, yi, seed), c = Hash(xi, yi + 1, seed), d = Hash(xi + 1, yi + 1, seed);
+        return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
+    }
+
+    static float Fbm(float x, float y, int seed)
+    {
+        float v = 0, amp = 0.5f;
+        for (int o = 0; o < 4; o++) { v += ValueNoise(x, y, seed + o * 31) * amp; x *= 2.03f; y *= 2.03f; amp *= 0.5f; }
+        return v / 0.9375f;
+    }
+
+    static void Bake(Texture2D src, string outPath, List<Color32[]> leaks, int seed)
+    {
+        int w = src.width, h = src.height;
+        var px = Read(src, w, h);
+        var rnd = new System.Random(seed);
+        var grime = new Color(0.36f, 0.32f, 0.27f);
+        var rust = new Color(0.45f, 0.26f, 0.14f);
+
+        for (int y = 0; y < h; y++)
+        {
+            float v = (float)y / h;
+            for (int x = 0; x < w; x++)
+            {
+                float u = (float)x / w;
+                int i = y * w + x;
+                Color c = px[i];
+                float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+                // menos saturado y un poco más oscuro
+                c = Color.Lerp(c, new Color(lum, lum, lum, c.a), 0.3f);
+                c *= 0.86f;
+                // manchas de suciedad grandes
+                float n = Fbm(u * 6f, v * 6f, seed);
+                float dirt = Mathf.SmoothStep(0.42f, 0.78f, n);
+                c = Color.Lerp(c, new Color(grime.r * (lum + 0.35f), grime.g * (lum + 0.35f), grime.b * (lum + 0.35f)), dirt * 0.55f);
+                // chorreados verticales finos
+                float streak = Fbm(u * 70f, v * 2.5f, seed + 7);
+                c *= 1f - Mathf.SmoothStep(0.55f, 0.85f, streak) * 0.22f;
+                // puntos de óxido
+                float r = Fbm(u * 22f, v * 22f, seed + 13);
+                c = Color.Lerp(c, rust * (lum + 0.4f), Mathf.SmoothStep(0.7f, 0.85f, r) * 0.45f);
+                c.a = px[i].a / 255f;
+                px[i] = c;
+            }
+        }
+
+        // Manchas de humedad (decals de ambientCG) estampadas en multiplicación.
+        if (leaks.Count > 0)
+        {
+            int stamps = Mathf.Max(4, (w * h) / (256 * 256) * 2);
+            for (int s = 0; s < stamps; s++)
+            {
+                var leak = leaks[rnd.Next(leaks.Count)];
+                int ls = (int)Mathf.Sqrt(leak.Length);
+                int size = (int)(w * (0.12f + (float)rnd.NextDouble() * 0.28f));
+                int ox = rnd.Next(w), oy = rnd.Next(h);
+                float strength = 0.45f + (float)rnd.NextDouble() * 0.35f;
+                for (int yy = 0; yy < size; yy++)
+                {
+                    int ty = oy + yy; if (ty >= h) break;
+                    int sy = yy * ls / size;
+                    for (int xx = 0; xx < size; xx++)
+                    {
+                        int tx = (ox + xx) % w;
+                        var l = leak[sy * ls + xx * ls / size];
+                        float a = l.a / 255f * strength;
+                        if (a <= 0.01f) continue;
+                        int i = ty * w + tx;
+                        var c = (Color)px[i];
+                        var lc = (Color)l;
+                        var m = new Color(c.r * lc.r * 1.1f, c.g * lc.g * 1.05f, c.b * lc.b, c.a);
+                        px[i] = Color.Lerp(c, m, a);
+                    }
+                }
+            }
+        }
+
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tex.SetPixels32(px); tex.Apply();
+        File.WriteAllBytes(outPath, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(outPath);
+        var srcImp = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(src));
+        var imp = (TextureImporter)AssetImporter.GetAtPath(outPath);
+        imp.maxTextureSize = srcImp.maxTextureSize; imp.mipmapEnabled = true;
+        imp.filterMode = FilterMode.Trilinear; imp.anisoLevel = 8;
+        imp.alphaIsTransparency = srcImp.alphaIsTransparency; imp.alphaSource = srcImp.alphaSource;
+        imp.textureCompression = TextureImporterCompression.Compressed;
+        imp.SaveAndReimport();
+    }
+
+    static Texture2D Find(string dir, string key)
+    {
+        foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { dir }))
+        {
+            var p = AssetDatabase.GUIDToAssetPath(g);
+            if (Path.GetFileName(p).Contains(key)) return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+        }
+        return null;
+    }
+
+    static Color32[] Read(Texture2D t, int w, int h)
+    {
+        var rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        Graphics.Blit(t, rt);
+        var prev = RenderTexture.active; RenderTexture.active = rt;
+        var tmp = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        tmp.ReadPixels(new Rect(0, 0, w, h), 0, 0); tmp.Apply();
+        RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+        var px = tmp.GetPixels32(); Object.DestroyImmediate(tmp); return px;
+    }
+
+    // ================= Terrenos en ruinas =================
+
+    static readonly Dictionary<string, string> Glb = new Dictionary<string, string>();
+
+    static GameObject Model(string folder)
+    {
+        foreach (var g in AssetDatabase.FindAssets("", new[] { SK + folder }))
+        {
+            var p = AssetDatabase.GUIDToAssetPath(g);
+            if (p.EndsWith(".glb")) return AssetDatabase.LoadAssetAtPath<GameObject>(p);
+        }
+        throw new System.Exception("No encontré el modelo " + folder);
+    }
+
+    static Bounds Bounds(GameObject go)
+    {
+        var rs = go.GetComponentsInChildren<Renderer>(true);
+        var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); return b;
+    }
+
+    // size > 0: largo horizontal mayor en metros de juego. size < 0: escala directa (-size).
+    static GameObject Piece(string folder, Transform parent, float x, float z, float yaw, float size, float y = 0f, float cull = 0.008f)
+    {
+        var holder = new GameObject(folder);
+        holder.transform.SetParent(parent, false);
+        var inst = (GameObject)PrefabUtility.InstantiatePrefab(Model(folder));
+        inst.transform.SetParent(holder.transform, false);
+        var b = Bounds(inst);
+        float k = size > 0 ? size / Mathf.Max(b.size.x, b.size.z) : -size;
+        inst.transform.localScale *= k;
+        b = Bounds(inst);
+        var hp = holder.transform.position;
+        inst.transform.position -= new Vector3(b.center.x - hp.x, b.min.y - hp.y, b.center.z - hp.z);
+        holder.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+        holder.transform.localPosition = new Vector3(x, y, z);
+        var lod = holder.AddComponent<LODGroup>();
+        lod.SetLODs(new[] { new LOD(cull, holder.GetComponentsInChildren<Renderer>(true)) });
+        lod.RecalculateBounds();
+        return holder;
+    }
+
+    static Material GroundMat()
+    {
+        const string p = "Assets/ThirdParty/ambientCG/Materials/M_Ground111.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+        if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
+        m.SetTexture("_BaseMap", Find(ACG + "Ground111", "_Color"));
+        m.SetTextureScale("_BaseMap", new Vector2(6, 6));
+        var n = Find(ACG + "Ground111", "_NormalGL");
+        if (n != null)
+        {
+            var ti = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(n));
+            if (ti.textureType != TextureImporterType.NormalMap) { ti.textureType = TextureImporterType.NormalMap; ti.SaveAndReimport(); }
+            m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP");
+        }
+        m.SetColor("_BaseColor", new Color(0.8f, 0.78f, 0.74f));
+        m.SetFloat("_Smoothness", 0.05f);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    static GameObject Plot(string name)
+    {
+        var root = new GameObject(name);
+        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.name = "Suelo"; ground.transform.SetParent(root.transform, false);
+        ground.transform.localScale = new Vector3(3, 1, 3);
+        ground.transform.localPosition = new Vector3(0, 0.01f, 0);
+        Object.DestroyImmediate(ground.GetComponent<Collider>());
+        ground.GetComponent<MeshRenderer>().sharedMaterial = GroundMat();
+        return root;
+    }
+
+    static void SandbagWall(Transform parent, float x, float z, float yaw, int len, int rows)
+    {
+        var wall = new GameObject("MuroBolsas"); wall.transform.SetParent(parent, false);
+        wall.transform.localPosition = new Vector3(x, 0, z); wall.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+        const float bag = 1.3f; // largo de una bolsa en metros de juego
+        for (int r = 0; r < rows; r++)
+            for (int i = 0; i < len - (r % 2); i++)
+                Piece("sandbag_low_poly", wall.transform, 0f, (i - (len - 1) * 0.5f + (r % 2) * 0.5f) * bag * 0.95f, 90f + (i * 37 % 9 - 4), bag, r * 0.38f, 0.02f);
+    }
+
+    static string Save(GameObject root)
+    {
+        Directory.CreateDirectory(RuinDir);
+        var path = RuinDir + root.name + ".prefab";
+        PrefabUtility.SaveAsPrefabAsset(root, path);
+        Object.DestroyImmediate(root);
+        return path;
+    }
+
+    // Los terrenos miden 30 x 30; el lado de la calle es +X (x = 15). Los edificios ocupan x 4..13.
+    [MenuItem("Tools/Remaster/Ruinas/2. Terrenos en ruinas")]
+    public static void BuildRuinPlots()
+    {
+        GameObject p;
+
+        p = Plot("Ruina_Casa");
+        Piece("ruined_house", p.transform, 7f, -2f, 90f, 16f);
+        Piece("brick_rubble_pile", p.transform, 10.5f, 6f, 20f, 5f);
+        Piece("brick_rubble_pile", p.transform, 2f, -11f, 140f, 6f);
+        Piece("destroyed_car_03", p.transform, 11f, -10f, 15f, 5.2f);
+        Piece("czech_hedgehog", p.transform, 13.5f, 2f, 30f, -G);
+        Piece("czech_hedgehog", p.transform, 13.2f, 10f, 75f, -G);
+        Save(p);
+
+        p = Plot("Ruina_Garajes");
+        Piece("garage_block_ruined", p.transform, 2f, 0f, 0f, 26f);
+        Piece("t72_low_poly", p.transform, 8.8f, -6f, 165f, 12.5f);
+        Piece("sand_pile", p.transform, 9f, 9f, 40f, 9f);
+        Piece("czech_hedgehog", p.transform, 13.5f, 3f, 10f, -G);
+        Save(p);
+
+        p = Plot("Ruina_Checkpoint");
+        Piece("checkpoint_barrier", p.transform, 13f, 0f, 90f, 9f);
+        SandbagWall(p.transform, 12f, -8f, 0f, 6, 3);
+        SandbagWall(p.transform, 12f, 8.5f, 0f, 5, 3);
+        Piece("btr_80", p.transform, 5f, -6f, 25f, 12f);
+        Piece("ural_4320", p.transform, 3f, 8f, -10f, 12f);
+        Piece("czech_hedgehog", p.transform, 9f, 13f, 55f, -G);
+        Piece("czech_hedgehog", p.transform, 8f, -13f, 5f, -G);
+        Save(p);
+
+        p = Plot("Ruina_Escombros");
+        Piece("buildings_destructed", p.transform, -2f, 0f, 0f, 27f);
+        Piece("burned_out_cars", p.transform, 11.5f, 7f, 80f, 7f);
+        Piece("brick_rubble_pile", p.transform, 12f, -6f, 60f, 5f);
+        Save(p);
+
+        p = Plot("Ruina_Convoy");
+        Piece("ural_4320", p.transform, 6f, -8f, 5f, 12f);
+        Piece("bmd_1k", p.transform, 8f, 6f, -20f, 8.5f);
+        Piece("burned_out_cars", p.transform, 10.5f, -0.5f, 0f, 7f);
+        for (int i = 0; i < 3; i++) Piece("destroyed_wall", p.transform, -2f, -9f + i * 7f, 90f + i * 20f, 4.5f);
+        Piece("brick_rubble_pile", p.transform, 0f, 11f, 10f, 6f);
+        Piece("sand_pile", p.transform, -6f, -2f, 0f, 9f);
+        SandbagWall(p.transform, 12.5f, 10f, 0f, 4, 2);
+        Save(p);
+
+        AssetDatabase.SaveAssets();
+        Debug.Log("[Ruinas] 5 terrenos en ruinas creados en " + RuinDir);
+    }
+
+    public static readonly string[] RuinPlots = { "Ruina_Casa", "Ruina_Garajes", "Ruina_Checkpoint", "Ruina_Escombros", "Ruina_Convoy" };
+}

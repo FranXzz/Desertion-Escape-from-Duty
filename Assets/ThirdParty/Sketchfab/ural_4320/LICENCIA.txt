@@ -1,0 +1,11 @@
+﻿Nombre: Ural 4320
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/f953c51a5dbc4a15949f4dcc0905c4e8
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Ural 4320" (https://sketchfab.com/3d-models/f953c51a5dbc4a15949f4dcc0905c4e8) by Brout (davidbroutian), licensed under CC BY 4.0
+Autor: Brout (davidbroutian)
+Poligonos (caras): 8.5k
+Formato: GLB, texturas 2K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: obstaculos
+Descargado: 2026-12-12

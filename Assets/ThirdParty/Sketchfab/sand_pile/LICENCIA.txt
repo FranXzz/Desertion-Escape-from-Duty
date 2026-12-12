@@ -1,0 +1,11 @@
+﻿Nombre: Photoscan Low-poly Construction Sand Pile
+Fuente: Sketchfab
+Link: https://sketchfab.com/3d-models/7a7533e1ecab4b1d96da55cc3ad9ad98
+Licencia: CC BY 4.0 (Creative Commons Atribucion) - http://creativecommons.org/licenses/by/4.0/
+  Uso comercial permitido. OBLIGATORIO poner el credito en los creditos del juego:
+  "Photoscan Low-poly Construction Sand Pile" (https://sketchfab.com/3d-models/7a7533e1ecab4b1d96da55cc3ad9ad98) by Martin Topolski (martin.topolski), licensed under CC BY 4.0
+Autor: Martin Topolski (martin.topolski)
+Poligonos (caras): 2.5k
+Formato: GLB, texturas 1K (Unity necesita el paquete glTFast / com.unity.cloud.gltfast para importar .glb)
+Categoria: ruinas
+Descargado: 2026-12-12
