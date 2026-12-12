@@ -19,9 +19,29 @@ public class MovementControlls : MonoBehaviour
 
     private AudioSource[] allAudioSources;  // Array para almacenar todos los AudioSources
 
+    [Header("Salto")]
+    public float jumpHeight = 1.45f;   // altura del salto: pasa por encima de barriles, cajas, jerseys y autos destruidos, no de autos enteros
+    public float jumpDuration = 0.75f; // tiempo en el aire (no depende de la velocidad, como en los runners)
+    public float tuckAmount = 0.3f;    // en el aire el personaje encoge las piernas: el collider sube este tanto desde abajo
+    private bool isJumping = false;
+    private float jumpTime = 0f;
+    private float groundY;
+    private CapsuleCollider capsule;
+    private Vector3 capsuleCenter;
+    private float capsuleHeight;
+    private Animator animator;
+    private bool hasJumpParam;
+
     void Start()
     {
         targetPosition = transform.position;
+        groundY = transform.position.y;
+        capsule = GetComponent<CapsuleCollider>();
+        if (capsule != null) { capsuleCenter = capsule.center; capsuleHeight = capsule.height; }
+        animator = GetComponent<Animator>();
+        if (animator != null)
+            foreach (var p in animator.parameters)
+                if (p.name == "Jump" && p.type == AnimatorControllerParameterType.Trigger) hasJumpParam = true;
         // Ojo: el Rigidbody tiene que seguir siendo dinamico. El Animator usa root motion y, con un Rigidbody
         // dinamico, la animacion de correr le suma unos 4.4 m/s a forwardSpeed. Si se lo hace kinematico,
         // el personaje arranca a casi la mitad de velocidad. Los obstaculos ya no tienen colliders solidos.
@@ -32,14 +52,8 @@ public class MovementControlls : MonoBehaviour
         forwardSpeed += acceleration * Time.deltaTime;
         transform.position += Vector3.forward * forwardSpeed * Time.deltaTime;
 
-        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
-        {
-            Debug.Log("Saltar");
-        }
-        else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
-        {
-            Debug.Log("Agacharse");
-        }
+        if (!isGameOver && !isJumping && (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space)))
+            StartJump();
 
         if (!isGameOver) // COMPRUEBA SI TERMINO LA PARTIDA PARA NO REPRODUCIR EL SONIDO
         {
@@ -60,6 +74,36 @@ public class MovementControlls : MonoBehaviour
 
         // Interpola entre la posicion actual y la posicion objetivo
         transform.position = Vector3.Lerp(transform.position, targetPosition, laneChangeSpeed * Time.deltaTime);
+
+        UpdateJump();
+    }
+
+    void StartJump()
+    {
+        isJumping = true;
+        jumpTime = 0f;
+        if (hasJumpParam) animator.SetTrigger("Jump");
+        if (capsule != null) // piernas encogidas: el collider pierde altura por abajo
+        {
+            capsule.height = capsuleHeight - tuckAmount;
+            capsule.center = capsuleCenter + Vector3.up * (tuckAmount * 0.5f);
+        }
+    }
+
+    // Parabola: sube y baja en jumpDuration segundos, siempre volviendo exacto al piso
+    void UpdateJump()
+    {
+        if (!isJumping) return;
+        jumpTime += Time.deltaTime;
+        float t = Mathf.Clamp01(jumpTime / jumpDuration);
+        Vector3 pos = transform.position;
+        pos.y = groundY + jumpHeight * 4f * t * (1f - t);
+        transform.position = pos;
+        if (t >= 1f)
+        {
+            isJumping = false;
+            if (capsule != null) { capsule.height = capsuleHeight; capsule.center = capsuleCenter; }
+        }
     }
 
     private void OnTriggerEnter(Collider other)
