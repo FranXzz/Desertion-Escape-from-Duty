@@ -1,0 +1,10 @@
+﻿Nombre: Barrel 02
+Fuente: Poly Haven
+Link: https://polyhaven.com/a/Barrel_02
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://polyhaven.com/license
+Autor(es): Jorge Camacho
+Poligonos (polycount Poly Haven): 2688
+Formato: FBX + texturas JPG 1K (diffuse, normal OpenGL, ARM = AO/Rough/Metal empaquetado, y sueltas si existen)
+Categoria: obstaculos
+Nota: Tambor de metal (variante nueva, no usada aun)
+Descargado: 2026-12-12

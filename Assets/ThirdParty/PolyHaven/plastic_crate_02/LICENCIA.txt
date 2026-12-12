@@ -1,0 +1,10 @@
+﻿Nombre: Plastic Crate 02
+Fuente: Poly Haven
+Link: https://polyhaven.com/a/plastic_crate_02
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://polyhaven.com/license
+Autor(es): Fabi_G
+Poligonos (polycount Poly Haven): 5840
+Formato: FBX + texturas JPG 1K (diffuse, normal OpenGL, ARM = AO/Rough/Metal empaquetado, y sueltas si existen)
+Categoria: obstaculos
+Nota: Cajon plastico
+Descargado: 2026-12-12

@@ -1,0 +1,10 @@
+﻿Nombre: Rollershutter Door
+Fuente: Poly Haven
+Link: https://polyhaven.com/a/rollershutter_door
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://polyhaven.com/license
+Autor(es): MP
+Poligonos (polycount Poly Haven): 1104
+Formato: FBX + texturas JPG 1K (diffuse, normal OpenGL, ARM = AO/Rough/Metal empaquetado, y sueltas si existen)
+Categoria: decoracion
+Nota: Persiana metalica de local, para fachadas
+Descargado: 2026-12-12

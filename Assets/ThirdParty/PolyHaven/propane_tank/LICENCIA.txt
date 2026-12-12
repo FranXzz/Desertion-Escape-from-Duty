@@ -1,0 +1,10 @@
+﻿Nombre: Propane Tank
+Fuente: Poly Haven
+Link: https://polyhaven.com/a/propane_tank
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://polyhaven.com/license
+Autor(es): Slinc
+Poligonos (polycount Poly Haven): 5238
+Formato: FBX + texturas JPG 1K (diffuse, normal OpenGL, ARM = AO/Rough/Metal empaquetado, y sueltas si existen)
+Categoria: obstaculos
+Nota: Garrafa/tanque de gas
+Descargado: 2026-12-12

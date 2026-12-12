@@ -1,0 +1,10 @@
+﻿Nombre: Portable Generator
+Fuente: Poly Haven
+Link: https://polyhaven.com/a/portable_generator
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://polyhaven.com/license
+Autor(es): James Ray Cock
+Poligonos (polycount Poly Haven): 26419
+Formato: FBX + texturas JPG 1K (diffuse, normal OpenGL, ARM = AO/Rough/Metal empaquetado, y sueltas si existen)
+Categoria: obstaculos
+Nota: Generador portatil
+Descargado: 2026-12-12

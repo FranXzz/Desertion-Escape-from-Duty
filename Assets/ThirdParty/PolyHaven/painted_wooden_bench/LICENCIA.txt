@@ -1,0 +1,10 @@
+﻿Nombre: Painted Wooden Bench
+Fuente: Poly Haven
+Link: https://polyhaven.com/a/painted_wooden_bench
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://polyhaven.com/license
+Autor(es): Kirill Sannikov
+Poligonos (polycount Poly Haven): 630
+Formato: FBX + texturas JPG 1K (diffuse, normal OpenGL, ARM = AO/Rough/Metal empaquetado, y sueltas si existen)
+Categoria: decoracion
+Nota: Banco de madera pintado, muy liviano
+Descargado: 2026-12-12

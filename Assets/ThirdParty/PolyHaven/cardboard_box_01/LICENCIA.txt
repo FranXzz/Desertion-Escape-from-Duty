@@ -1,0 +1,10 @@
+﻿Nombre: Cardboard Box 01
+Fuente: Poly Haven
+Link: https://polyhaven.com/a/cardboard_box_01
+Licencia: CC0 1.0 (dominio publico, sin credito obligatorio) - https://polyhaven.com/license
+Autor(es): Rahul Chaudhary
+Poligonos (polycount Poly Haven): 16952
+Formato: FBX + texturas JPG 1K (diffuse, normal OpenGL, ARM = AO/Rough/Metal empaquetado, y sueltas si existen)
+Categoria: obstaculos
+Nota: Caja de carton
+Descargado: 2026-12-12
