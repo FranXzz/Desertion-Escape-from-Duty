@@ -35,11 +35,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - metallicRoughnessTexture:
-        m_Texture: {fileID: -7418166437116789001, guid: 1666e4e7800ff0c45bf01eaffc422035, type: 3}
+        m_Texture: {fileID: 2800000, guid: 8ff10f9bf8561d04290f8288d1361e77, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - normalTexture:
-        m_Texture: {fileID: -6511799899745677353, guid: 1666e4e7800ff0c45bf01eaffc422035, type: 3}
+        m_Texture: {fileID: 2800000, guid: 275c8ba6c2e88944e8dc5f6ea778352e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - occlusionTexture:

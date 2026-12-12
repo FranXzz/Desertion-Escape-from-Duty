@@ -52,7 +52,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - normalTexture:
-        m_Texture: {fileID: -8333767756695452246, guid: 961babb1ff73b4a4d9c62273e23bbbd7, type: 3}
+        m_Texture: {fileID: 2800000, guid: 4a97541bffa3ed64f9fad5c926fbc38a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - occlusionTexture:

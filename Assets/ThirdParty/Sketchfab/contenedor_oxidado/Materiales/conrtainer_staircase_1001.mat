@@ -67,19 +67,19 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - emissiveTexture:
-        m_Texture: {fileID: -5523929372558175593, guid: c4949440106ccd447b6f0a4240b64251, type: 3}
+        m_Texture: {fileID: 2800000, guid: c21e1ae2307a1504e9e51581dd10aaf1, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - metallicRoughnessTexture:
-        m_Texture: {fileID: -6511799899745677353, guid: c4949440106ccd447b6f0a4240b64251, type: 3}
+        m_Texture: {fileID: 2800000, guid: 98d2f1f61d6e05b49aea3dcd4c638dfb, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - normalTexture:
-        m_Texture: {fileID: 6107228799987672122, guid: c4949440106ccd447b6f0a4240b64251, type: 3}
+        m_Texture: {fileID: 2800000, guid: 29be56a0fccf09e4b8ff115925ff3390, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - occlusionTexture:
-        m_Texture: {fileID: -6511799899745677353, guid: c4949440106ccd447b6f0a4240b64251, type: 3}
+        m_Texture: {fileID: 2800000, guid: 98d2f1f61d6e05b49aea3dcd4c638dfb, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - transmissionTexture:

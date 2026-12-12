@@ -32,7 +32,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - emissiveTexture:
-        m_Texture: {fileID: -3260640993307099278, guid: bcf43df5f337cf44da15a62b5932675b, type: 3}
+        m_Texture: {fileID: 2800000, guid: 4741139817df10f43bb972e8171950aa, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - metallicRoughnessTexture:

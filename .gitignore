@@ -74,3 +74,8 @@ crashlytics-build.properties
 # Unity 6 / IDE
 *.slnx
 .utmp/
+
+# Builds locales
+/[Bb]uilds/
+/Assets/Resources/PerformanceTestRun*
+/Assets/Resources/PerformanceTestRun*.meta

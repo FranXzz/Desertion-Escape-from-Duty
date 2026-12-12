@@ -9,6 +9,8 @@ public class Obstacles : MonoBehaviour
     private int lastSpawnZ = 30; // posicion z del ultimo obstaculo generado
     private int SpawnAmount = 4; // cantidad de obstaculos a generar
     private float keepBehind = 8f; // se borran apenas quedan esta distancia detras de la camara
+    private bool lastWasEmpty = false;
+    private int lastIndex = -1;
     private float spawnAhead = 340f; // generar hasta esta distancia delante del jugador (dentro de la niebla, asi no se ven aparecer)
 
     public List<GameObject> obstacles; // lista de prefabs de obstaculos
@@ -40,9 +42,16 @@ public class Obstacles : MonoBehaviour
         {
             guard++;
             lastSpawnZ += spawnInterval;
-            if (Random.Range(0, 2) == 0)
+            // Mitad de chances de dejar el lugar vacio, pero nunca dos seguidos: antes, por azar, salian
+            // tramos de 40-60 m sin nada. Ahora el hueco maximo es de 22 m.
+            bool spawn = lastWasEmpty || Random.Range(0, 2) == 0;
+            lastWasEmpty = !spawn;
+            if (spawn)
             {
-                GameObject obstacle = obstacles[Random.Range(0, obstacles.Count)];
+                int idx = Random.Range(0, obstacles.Count);
+                if (idx == lastIndex && obstacles.Count > 1) idx = (idx + 1 + Random.Range(0, obstacles.Count - 1)) % obstacles.Count; // no repetir el mismo seguido
+                lastIndex = idx;
+                GameObject obstacle = obstacles[idx];
                 GameObject instance = Instantiate(obstacle, new Vector3(0, 0.25f, lastSpawnZ), obstacle.transform.rotation);
 
                 spawnedObstacles.Add(instance); // se borran en Update cuando quedan atras

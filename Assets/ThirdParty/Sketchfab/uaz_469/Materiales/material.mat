@@ -51,27 +51,27 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - clearcoatRoughnessTexture:
-        m_Texture: {fileID: -8333767756695452246, guid: 680503dfea4be5d4f81d50d36a5befe5, type: 3}
+        m_Texture: {fileID: 2800000, guid: d7819b651ad05614ab262cfb03a043e7, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - clearcoatTexture:
-        m_Texture: {fileID: -7418166437116789001, guid: 680503dfea4be5d4f81d50d36a5befe5, type: 3}
+        m_Texture: {fileID: 2800000, guid: a38ed7f602d71944094b008b470856a8, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - emissiveTexture:
-        m_Texture: {fileID: -3260640993307099278, guid: 680503dfea4be5d4f81d50d36a5befe5, type: 3}
+        m_Texture: {fileID: 2800000, guid: a851ac2b62485194ea6c3000a1dcacd1, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - metallicRoughnessTexture:
-        m_Texture: {fileID: -8333767756695452246, guid: 680503dfea4be5d4f81d50d36a5befe5, type: 3}
+        m_Texture: {fileID: 2800000, guid: d7819b651ad05614ab262cfb03a043e7, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - normalTexture:
-        m_Texture: {fileID: -7656184459702003963, guid: 680503dfea4be5d4f81d50d36a5befe5, type: 3}
+        m_Texture: {fileID: 2800000, guid: a3355db907c6fb24e9c56eefb3c0c726, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - occlusionTexture:
-        m_Texture: {fileID: -8333767756695452246, guid: 680503dfea4be5d4f81d50d36a5befe5, type: 3}
+        m_Texture: {fileID: 2800000, guid: d7819b651ad05614ab262cfb03a043e7, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - transmissionTexture:

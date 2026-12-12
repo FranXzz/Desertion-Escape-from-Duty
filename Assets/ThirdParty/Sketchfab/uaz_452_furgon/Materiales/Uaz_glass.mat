@@ -70,15 +70,15 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - metallicRoughnessTexture:
-        m_Texture: {fileID: -7418166437116789001, guid: 709ba9082d963384a86976714d3b1dcb, type: 3}
+        m_Texture: {fileID: 2800000, guid: 76f2a6e31ebbd6441b0b858820082129, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - normalTexture:
-        m_Texture: {fileID: -6511799899745677353, guid: 709ba9082d963384a86976714d3b1dcb, type: 3}
+        m_Texture: {fileID: 2800000, guid: 779525feb55e3d04f81b400848c777a7, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - occlusionTexture:
-        m_Texture: {fileID: -7418166437116789001, guid: 709ba9082d963384a86976714d3b1dcb, type: 3}
+        m_Texture: {fileID: 2800000, guid: 76f2a6e31ebbd6441b0b858820082129, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - transmissionTexture:
