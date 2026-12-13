@@ -42,7 +42,9 @@ public class PowerUps : MonoBehaviour
 
     [Header("Botiquin")]
     public GameObject prefabBotiquin;
-    [Range(0f, 1f)] public float chanceBotiquin = 0.06f; // en cada power-up que sale; como mucho 1 por partida
+    public float botiquinMinMetros = 3000f;      // sale uno en cada partida, en un punto al azar entre estos metros
+    public float botiquinMaxMetros = 8000f;
+    float botiquinZ;
     public Color colorBotiquin = new Color(0.95f, 0.25f, 0.22f);
     bool tieneBotiquin = false, botiquinSalio = false;
     float botiquinDesde;
@@ -92,6 +94,7 @@ public class PowerUps : MonoBehaviour
         if (jugador == null) jugador = FindFirstObjectByType<MovementControlls>();
         if (gameManager == null) gameManager = FindFirstObjectByType<GameManager>();
         proximoZ = jugador.transform.position.z + primeraDistancia;
+        botiquinZ = jugador.transform.position.z + Random.Range(botiquinMinMetros, botiquinMaxMetros);
         ArmarContorno();
         ArmarHUD();
     }
@@ -104,6 +107,12 @@ public class PowerUps : MonoBehaviour
         {
             Generar(proximoZ);
             proximoZ += Random.Range(distanciaMin, distanciaMax);
+        }
+        // el botiquin: uno por partida, en su punto (si justo hay obstaculos, unos metros mas adelante)
+        if (!botiquinSalio && prefabBotiquin != null && botiquinZ < jugador.transform.position.z + generarAdelante)
+        {
+            if (Generar(botiquinZ, Tipo.Botiquin)) botiquinSalio = true;
+            else botiquinZ += 11f;
         }
         // borrar los que quedaron atras
         for (int i = vivos.Count - 1; i >= 0; i--)
@@ -219,10 +228,13 @@ public class PowerUps : MonoBehaviour
     {
         Tipo tipo = Random.value < chanceKevlar ? Tipo.Kevlar : Tipo.DobleMetros;
         if (prefabEMP != null && Random.value < chanceEMP) tipo = Tipo.EMP;
-        if (!botiquinSalio && prefabBotiquin != null && Random.value < chanceBotiquin) tipo = Tipo.Botiquin; // muy raro: uno por partida como mucho
+        Generar(z, tipo);
+    }
+
+    bool Generar(float z, Tipo tipo)
+    {
         GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : tipo == Tipo.Botiquin ? prefabBotiquin : tipo == Tipo.EMP ? prefabEMP : prefabDoble;
-        if (prefab == null) return;
-        if (tipo == Tipo.Botiquin) botiquinSalio = true;
+        if (prefab == null) return false;
         // buscar un carril y una posicion sin obstaculos cerca (los obstaculos estan cada 11 m)
         int[] carriles = { -1, 0, 1 };
         for (int k = 0; k < 3; k++) { int j = Random.Range(k, 3); int tmp = carriles[k]; carriles[k] = carriles[j]; carriles[j] = tmp; }
@@ -235,8 +247,9 @@ public class PowerUps : MonoBehaviour
                 var go = Instantiate(prefab, p, Quaternion.identity);
                 go.GetComponent<PowerUpPickup>().tipo = tipo;
                 vivos.Add(go);
-                return;
+                return true;
             }
+        return false;
     }
 
     bool HayObstaculo(Vector3 p)

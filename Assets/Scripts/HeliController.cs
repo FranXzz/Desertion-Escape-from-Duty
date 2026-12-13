@@ -41,6 +41,8 @@ public class HeliController : MonoBehaviour
         if (sonido != null) sonido.pitch = pitchNormal * 0.6f;
     }
 
+    private float offZ = float.NaN; // distancia adelante del jugador, suavizada
+
     private void Start()
     {
         ground = GameObject.Find("Ground"); // antes se buscaba en cada frame
@@ -57,6 +59,7 @@ public class HeliController : MonoBehaviour
             {
                 float k = Mathf.Clamp01((Time.time - apagadoDesde) / 1.2f);
                 float t = Time.time * 7f;
+                offZ = float.NaN;
                 transform.position = posApagado + Vector3.down * caidaEMP * k * (2f - k) + new Vector3(Mathf.Sin(t * 1.3f), Mathf.Sin(t * 1.7f) * 0.5f, 0f) * 0.35f;
                 transform.rotation = rotNormal * Quaternion.Euler(Mathf.Sin(t * 0.9f) * 9f, Mathf.Sin(t * 0.5f) * 14f, Mathf.Sin(t * 1.1f) * 12f);
                 return;
@@ -80,8 +83,15 @@ public class HeliController : MonoBehaviour
             float alt = capturando ? alturaCaptura : (cerca ? alturaCerca : heightAboveGround);
             Vector3 targetPosition = player.position + player.forward * dist + Vector3.up * (groundHeight + alt);
 
-            // Mueve suavemente el helicoptero hacia la nueva posicion
-            transform.position = Vector3.Lerp(transform.position, targetPosition, (cerca ? followSpeedCerca : followSpeed) * (capturando ? Time.unscaledDeltaTime : Time.deltaTime));
+            // Mueve suavemente el helicoptero hacia la nueva posicion. El suavizado en z se hace relativo al
+            // jugador: antes, con el Lerp absoluto, el helicoptero se atrasaba (velocidad / followSpeed) metros,
+            // y a partir de los ~5000 m quedaba tan cerca y tan alto que se salia de la pantalla por arriba.
+            float f = Mathf.Clamp01((cerca ? followSpeedCerca : followSpeed) * (capturando ? Time.unscaledDeltaTime : Time.deltaTime));
+            Vector3 pos = transform.position;
+            if (float.IsNaN(offZ)) offZ = pos.z - player.position.z;
+            offZ = Mathf.Lerp(offZ, targetPosition.z - player.position.z, f); // guardado aparte: no lo achica lo que avanzo el jugador
+            float dz = offZ;
+            transform.position = new Vector3(Mathf.Lerp(pos.x, targetPosition.x, f), Mathf.Lerp(pos.y, targetPosition.y, f), player.position.z + dz);
         }
     }
 }
