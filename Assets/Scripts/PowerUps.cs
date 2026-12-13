@@ -254,7 +254,7 @@ public class PowerUps : MonoBehaviour
         if (p.tipo == Tipo.DobleMetros)
         {
             finDoble = Time.time + duracionDoble;
-            Cartel("x2 METROS", col);
+            Cartel("x2 METERS", col);
         }
         else if (p.tipo == Tipo.Kevlar)
         {
@@ -265,7 +265,7 @@ public class PowerUps : MonoBehaviour
         {
             tieneBotiquin = true;
             botiquinDesde = Time.unscaledTime;
-            Cartel("BOTIQUIN", col);
+            Cartel("MEDKIT", col);
         }
         if (sonidoAgarrar != null) { sonidoAgarrar.pitch = p.tipo == Tipo.Kevlar ? 0.85f : p.tipo == Tipo.Botiquin ? 0.75f : 1.05f; sonidoAgarrar.Play(); }
         Chispas(p.transform.position, col, 24, 4f);
@@ -283,13 +283,13 @@ public class PowerUps : MonoBehaviour
         {
             finKevlar = -1f;
             col = colorKevlar;
-            Cartel("KEVLAR ROTO", col);
+            Cartel("KEVLAR BROKEN", col);
         }
         else if (tieneBotiquin)
         {
             tieneBotiquin = false;
             col = colorBotiquin;
-            Cartel("BOTIQUIN USADO", col);
+            Cartel("MEDKIT USED", col);
         }
         else return false;
         invulnerableHasta = Time.time + invulnerableTrasChoque;

@@ -51,7 +51,7 @@ public class LeaderboardManager : MonoBehaviour
         // Si el nombre no está configurado, lo configuramos ahora.
         if (string.IsNullOrEmpty(playerName))
         {
-            playerName = "Jugador_" + AuthenticationService.Instance.PlayerId; // Nombre predeterminado
+            playerName = "Player_" + AuthenticationService.Instance.PlayerId; // Nombre predeterminado
             await AuthenticationService.Instance.UpdatePlayerNameAsync(playerName);
         }
 
