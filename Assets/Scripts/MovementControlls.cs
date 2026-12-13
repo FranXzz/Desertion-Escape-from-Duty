@@ -32,6 +32,15 @@ public class MovementControlls : MonoBehaviour
     private Animator animator;
     private bool hasJumpParam;
 
+    [Header("Deslizarse")]
+    public float slideDuration = 0.7f;  // tiempo agachado (la animacion dura 0.8 y se levanta al final)
+    public float slideHeight = 0.9f;    // altura del collider mientras se desliza (parado mide 1.8)
+    public float fastFallSpeed = 14f;   // si apretas abajo en el aire, baja asi de rapido y se desliza al tocar el piso
+    private bool isSliding = false;
+    private float slideTime = 0f;
+    private bool fastFall = false;
+    private bool hasSlideParam;
+
     void Start()
     {
         targetPosition = transform.position;
@@ -41,7 +50,10 @@ public class MovementControlls : MonoBehaviour
         animator = GetComponent<Animator>();
         if (animator != null)
             foreach (var p in animator.parameters)
+            {
                 if (p.name == "Jump" && p.type == AnimatorControllerParameterType.Trigger) hasJumpParam = true;
+                if (p.name == "Slide" && p.type == AnimatorControllerParameterType.Trigger) hasSlideParam = true;
+            }
         // Ojo: el Rigidbody tiene que seguir siendo dinamico. El Animator usa root motion y, con un Rigidbody
         // dinamico, la animacion de correr le suma unos 4.4 m/s a forwardSpeed. Si se lo hace kinematico,
         // el personaje arranca a casi la mitad de velocidad. Los obstaculos ya no tienen colliders solidos.
@@ -54,7 +66,16 @@ public class MovementControlls : MonoBehaviour
 
         // Vehiculos y pilas altas tienen un "MuroAlto" invisible (en el prefab): no se saltan nunca.
         if (!isGameOver && !isJumping && (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space)))
+        {
+            if (isSliding) EndSlide(); // saltar corta el deslizamiento
             StartJump();
+        }
+        // Las barreras altas (vigas, carteles, cintas) solo se pasan deslizandose.
+        if (!isGameOver && !isSliding && (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)))
+        {
+            if (isJumping) fastFall = true; // baja de golpe y se desliza al aterrizar
+            else StartSlide();
+        }
 
         if (!isGameOver) // COMPRUEBA SI TERMINO LA PARTIDA PARA NO REPRODUCIR EL SONIDO
         {
@@ -77,6 +98,7 @@ public class MovementControlls : MonoBehaviour
         transform.position = Vector3.Lerp(transform.position, targetPosition, laneChangeSpeed * Time.deltaTime);
 
         UpdateJump();
+        UpdateSlide();
     }
 
     void StartJump()
@@ -98,6 +120,13 @@ public class MovementControlls : MonoBehaviour
         jumpTime += Time.deltaTime;
         float t = Mathf.Clamp01(jumpTime / jumpDuration);
         Vector3 pos = transform.position;
+        if (fastFall)
+        {
+            pos.y = Mathf.Max(groundY, pos.y - fastFallSpeed * Time.deltaTime);
+            transform.position = pos;
+            if (pos.y <= groundY) { isJumping = false; fastFall = false; StartSlide(); }
+            return;
+        }
         // subida seca (llega arriba en el primer 35%) y bajada mas larga
         float a = 0.35f;
         float k = t < a ? 1f - (1f - t / a) * (1f - t / a) : 1f - ((t - a) / (1f - a)) * ((t - a) / (1f - a));
@@ -109,6 +138,31 @@ public class MovementControlls : MonoBehaviour
             isJumping = false;
             if (capsule != null) { capsule.height = capsuleHeight; capsule.center = capsuleCenter; }
         }
+    }
+
+    void StartSlide()
+    {
+        isSliding = true;
+        slideTime = 0f;
+        if (hasSlideParam) animator.SetTrigger("Slide");
+        if (capsule != null) // collider bajo, apoyado en el piso
+        {
+            capsule.height = slideHeight;
+            capsule.center = new Vector3(capsuleCenter.x, capsuleCenter.y - (capsuleHeight - slideHeight) * 0.5f, capsuleCenter.z);
+        }
+    }
+
+    void UpdateSlide()
+    {
+        if (!isSliding) return;
+        slideTime += Time.deltaTime;
+        if (slideTime >= slideDuration) EndSlide();
+    }
+
+    void EndSlide()
+    {
+        isSliding = false;
+        if (capsule != null) { capsule.height = capsuleHeight; capsule.center = capsuleCenter; }
     }
 
     private void OnTriggerEnter(Collider other)
