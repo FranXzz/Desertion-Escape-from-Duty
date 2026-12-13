@@ -16,6 +16,7 @@ public class MovementControlls : MonoBehaviour
     public AudioSource swipeSound; // para el sonido del swipe
     public AudioSource deathSound; // para el sonido del swipe
     public AudioSource jumpSound;  // whoosh al saltar
+    public AudioClip[] jumpClips;  // variantes; se elige una al azar en cada salto
     public AudioSource slideSound; // roce al deslizarse
     public GameManager gameManager;
 
@@ -108,7 +109,7 @@ public class MovementControlls : MonoBehaviour
         isJumping = true;
         jumpTime = 0f;
         if (hasJumpParam) animator.SetTrigger("Jump");
-        if (jumpSound != null) { if (slideSound != null) slideSound.Stop(); jumpSound.pitch = Random.Range(0.95f, 1.05f); jumpSound.Play(); }
+        if (jumpSound != null) { if (slideSound != null) slideSound.Stop(); if (jumpClips != null && jumpClips.Length > 0) { AudioClip c = jumpClips[Random.Range(0, jumpClips.Length)]; if (c != null) jumpSound.clip = c; } jumpSound.pitch = Random.Range(0.95f, 1.05f); jumpSound.Play(); }
         if (capsule != null) // piernas encogidas: el collider pierde altura por abajo
         {
             capsule.height = capsuleHeight - tuckAmount;
