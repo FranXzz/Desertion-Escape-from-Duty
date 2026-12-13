@@ -114,6 +114,7 @@ public class MovementControlls : MonoBehaviour
 
         if (other.gameObject.CompareTag("Obstacle")) // los prefabs tienen que tener este Tag
         {
+            if (!ChoqueDeVerdad(other)) return; // si solo lo rozas, se perdona (OnTriggerStay vuelve a mirar)
             isGameOver = true; // para q no funcione el swipe
             StopAllSounds(); // Detiene todos los sonidos
             deathSound.Play();
@@ -128,6 +129,26 @@ public class MovementControlls : MonoBehaviour
         {
             spawnManager.SpawnTriggerEntered();
         }
+    }
+
+    // Margen de perdon: rozar el borde de un obstaculo no mata, hay que meterse mas de esto.
+    [Header("Hitbox")]
+    public float margenRoce = 0.2f;
+
+    private void OnTriggerStay(Collider other)
+    {
+        if (isGameOver || !other.CompareTag("Obstacle")) return;
+        OnTriggerEnter(other);
+    }
+
+    bool ChoqueDeVerdad(Collider other)
+    {
+        if (capsule == null) return true;
+        Vector3 dir; float dist;
+        if (!Physics.ComputePenetration(capsule, capsule.transform.position, capsule.transform.rotation,
+                other, other.transform.position, other.transform.rotation, out dir, out dist))
+            return false;
+        return dist > margenRoce;
     }
 
     public void RestartGame()
