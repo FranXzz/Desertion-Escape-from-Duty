@@ -64,6 +64,7 @@ public class MovementControlls : MonoBehaviour
     }
     void Update()
     {
+        if (capturado) return; // atrapado en la red: no avanza ni responde
         // Mover hacia adelante constantemente
         forwardSpeed += acceleration * Time.deltaTime;
         transform.position += Vector3.forward * forwardSpeed * Time.deltaTime;
@@ -188,12 +189,7 @@ public class MovementControlls : MonoBehaviour
             isGameOver = true; // para q no funcione el swipe
             StopAllSounds(); // Detiene todos los sonidos
             deathSound.Play();
-            gameManager.GameOver();
-            //SceneManager.LoadScene("Menu"); // voy al menu si pierdo
-            Time.timeScale = 0f;
-
-           
-
+            StartCoroutine(Captura()); // la red del helicoptero y despues el Game Over
         }
         else if (other.gameObject.CompareTag("SpawnTrigger")) // solo los triggers de las calles generan el tramo siguiente
         {
@@ -248,6 +244,46 @@ public class MovementControlls : MonoBehaviour
         if (heli != null) heli.Acercar(ventanaTropiezo);
     }
 
+    // Al perder: el soldado queda quieto, desde el helicoptero le tiran una red y recien despues
+    // aparece el Game Over (que es el que manda el puntaje, igual que antes).
+    [Header("Captura al perder")]
+    public Material materialRed;            // si queda vacio se usa un gris oscuro
+    public float vueloRed = 0.75f;          // segundos que tarda la red en llegar
+    public float esperaGameOver = 0.9f;     // segundos con la red puesta antes del cartel
+    public float altoRed = 2.3f;
+    public float radioRed = 1.5f;
+    private bool capturado = false;
+
+    System.Collections.IEnumerator Captura()
+    {
+        capturado = true;
+        var rb = GetComponent<Rigidbody>();
+        if (rb != null) { rb.linearVelocity = Vector3.zero; rb.isKinematic = true; }
+        if (animator != null) animator.speed = 0f;
+        if (isSliding) EndSlide();
+        if (isJumping) { isJumping = false; var pos = transform.position; pos.y = groundY; transform.position = pos; }
+
+        Material mat = materialRed;
+        if (mat == null)
+        {
+            var sh = Shader.Find("Universal Render Pipeline/Unlit");
+            mat = new Material(sh != null ? sh : Shader.Find("Sprites/Default"));
+            mat.color = new Color(0.12f, 0.11f, 0.09f);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", new Color(0.12f, 0.11f, 0.09f));
+        }
+        Vector3 desde = heli != null ? heli.transform.position : transform.position + new Vector3(0, 15, 20);
+        if (heli != null) heli.Capturar();
+        RedCaptura.Lanzar(desde, heli != null ? heli.transform : null, transform, mat, vueloRed, altoRed, radioRed);
+
+        yield return new WaitForSecondsRealtime(vueloRed);
+        if (tropiezoSound != null) { tropiezoSound.pitch = 0.8f; tropiezoSound.Play(); }
+        if (camara != null) camara.Sacudir(sacudidaCamara * 0.8f, duracionSacudida);
+        yield return new WaitForSecondsRealtime(esperaGameOver);
+
+        gameManager.GameOver();
+        Time.timeScale = 0f;
+    }
+
     // El obstaculo entero (Obstacles los instancia sin padre): asi se ignoran todos sus colliders.
     Transform RaizObstaculo(Transform t)
     {
@@ -261,6 +297,13 @@ public class MovementControlls : MonoBehaviour
         RestartAllSounds(); // Reinicia todos los sonidos
         isGameOver = false; // para el swipe funcione
         ultimoTropiezo = -999f; ignorados.Clear();
+        if (capturado)
+        {
+            capturado = false;
+            if (animator != null) animator.speed = 1f;
+            var rb = GetComponent<Rigidbody>(); if (rb != null) rb.isKinematic = false;
+            foreach (var r in FindObjectsByType<RedCaptura>(FindObjectsSortMode.None)) Destroy(r.gameObject);
+        }
     }
 
     void StopAllSounds() //metodo para quitar todos los sonidos

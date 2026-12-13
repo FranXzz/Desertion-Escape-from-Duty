@@ -18,6 +18,12 @@ public class HeliController : MonoBehaviour
     // El helicoptero se le viene encima al jugador durante 'segundos'.
     public void Acercar(float segundos) { cercaHasta = Time.time + segundos; }
 
+    // Cuando el jugador pierde: se pone casi encima para tirarle la red.
+    public float distanciaCaptura = 7f;
+    public float alturaCaptura = 9f;
+    private bool capturando = false;
+    public void Capturar() { capturando = true; }
+
     private void Start()
     {
         ground = GameObject.Find("Ground"); // antes se buscaba en cada frame
@@ -35,13 +41,13 @@ public class HeliController : MonoBehaviour
             }
 
             // Calcula la nueva posicion del helicoptero adelante y sobre el suelo
-            bool cerca = Time.time < cercaHasta;
-            float dist = cerca ? distanciaCerca : distanceAheadPlayer;
-            float alt = cerca ? alturaCerca : heightAboveGround;
+            bool cerca = capturando || Time.time < cercaHasta;
+            float dist = capturando ? distanciaCaptura : (cerca ? distanciaCerca : distanceAheadPlayer);
+            float alt = capturando ? alturaCaptura : (cerca ? alturaCerca : heightAboveGround);
             Vector3 targetPosition = player.position + player.forward * dist + Vector3.up * (groundHeight + alt);
 
             // Mueve suavemente el helicoptero hacia la nueva posicion
-            transform.position = Vector3.Lerp(transform.position, targetPosition, (cerca ? followSpeedCerca : followSpeed) * Time.deltaTime);
+            transform.position = Vector3.Lerp(transform.position, targetPosition, (cerca ? followSpeedCerca : followSpeed) * (capturando ? Time.unscaledDeltaTime : Time.deltaTime));
         }
     }
 }
