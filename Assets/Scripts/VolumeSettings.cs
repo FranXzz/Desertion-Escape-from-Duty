@@ -13,13 +13,13 @@ public static class VolumeSettings
 
     public static float Music
     {
-        get => PlayerPrefs.GetFloat(MusicKey, 0.8f);
+        get => PlayerPrefs.GetFloat(MusicKey, 0.5f);
         set { PlayerPrefs.SetFloat(MusicKey, Mathf.Clamp01(value)); Changed?.Invoke(); }
     }
 
     public static float Effects
     {
-        get => PlayerPrefs.GetFloat(EffectsKey, 0.8f);
+        get => PlayerPrefs.GetFloat(EffectsKey, 0.5f);
         set { PlayerPrefs.SetFloat(EffectsKey, Mathf.Clamp01(value)); Changed?.Invoke(); }
     }
 

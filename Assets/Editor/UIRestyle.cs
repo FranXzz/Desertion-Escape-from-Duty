@@ -374,7 +374,7 @@ public static class UIRestyle
         foreach (var s in new[] { musicSlider, sfxSlider })
         {
             for (int i = s.onValueChanged.GetPersistentEventCount() - 1; i >= 0; i--) UnityEventTools.RemovePersistentListener(s.onValueChanged, i);
-            s.minValue = 0; s.maxValue = 1; s.wholeNumbers = false; s.SetValueWithoutNotify(0.8f);
+            s.minValue = 0; s.maxValue = 1; s.wholeNumbers = false; s.SetValueWithoutNotify(0.5f);
             StyleSlider(s);
         }
         if (mo != null)

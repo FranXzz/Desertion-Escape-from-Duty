@@ -201,7 +201,7 @@ public class MovementControlls : MonoBehaviour
             }
             isGameOver = true; // para q no funcione el swipe
             StopAllSounds(); // Detiene todos los sonidos
-            deathSound.Play();
+            deathSound.PlayOneShot(deathSound.clip, 1.6f); // volumen >1 para que se escuche más fuerte
             StartCoroutine(Captura()); // la red del helicoptero y despues el Game Over
         }
         else if (other.gameObject.CompareTag("SpawnTrigger")) // solo los triggers de las calles generan el tramo siguiente
