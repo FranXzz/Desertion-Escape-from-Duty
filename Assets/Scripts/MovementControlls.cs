@@ -149,10 +149,11 @@ public class MovementControlls : MonoBehaviour
 
     void StartSlide()
     {
+        bool yaDeslizando = isSliding; // re-deslizar: sigue el sonido que ya estaba, no lo vuelve a disparar
         isSliding = true;
         slideTime = 0f;
         if (hasSlideParam) animator.SetTrigger("Slide");
-        if (slideSound != null) { slideSound.pitch = Random.Range(0.95f, 1.05f); slideSound.Play(); }
+        if (slideSound != null && !(yaDeslizando && slideSound.isPlaying)) { slideSound.pitch = Random.Range(0.95f, 1.05f); slideSound.Play(); }
         if (capsule != null) // collider bajo, apoyado en el piso
         {
             capsule.height = slideHeight;
