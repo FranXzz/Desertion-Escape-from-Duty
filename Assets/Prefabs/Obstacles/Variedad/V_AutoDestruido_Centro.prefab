@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &4803625925975609020
+--- !u!1 &2748706895208366883
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,37 +8,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7248272834361735586}
-  - component: {fileID: 7662899340929151552}
+  - component: {fileID: 5145705633334490761}
+  - component: {fileID: 2736977328167189287}
   m_Layer: 0
-  m_Name: MuroAlto
+  m_Name: HitboxSalto
   m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7248272834361735586
+--- !u!4 &5145705633334490761
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4803625925975609020}
+  m_GameObject: {fileID: 2748706895208366883}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.97, z: 0}
+  m_LocalPosition: {x: 0, y: 0.97, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4955494598466986071}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &7662899340929151552
+--- !u!65 &2736977328167189287
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4803625925975609020}
+  m_GameObject: {fileID: 2748706895208366883}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -51,7 +51,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.063705, y: 5.56, z: 5.750268}
+  m_Size: {x: 2.7573345, y: 1.56, z: 3}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5690257886850872759
 GameObject:
@@ -103,7 +103,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 2.6812167, y: 1.5802183, z: 5.57682}
   m_Center: {x: 0, y: 0.7901091, z: 0}
@@ -156,7 +156,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 1.7, y: 1.5, z: 1.2}
   m_Center: {x: 0, y: 0, z: 0}
@@ -192,7 +192,7 @@ Transform:
   m_Children:
   - {fileID: 2568024069041577731}
   - {fileID: 3595591629173835753}
-  - {fileID: 7248272834361735586}
+  - {fileID: 5145705633334490761}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &6027307720795582105

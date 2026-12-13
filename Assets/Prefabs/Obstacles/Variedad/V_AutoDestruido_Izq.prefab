@@ -49,11 +49,11 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 1.7, y: 1.5, z: 1.2}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &4575663993074562973
+--- !u!1 &4150985425930395924
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -61,37 +61,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5918120690153822583}
-  - component: {fileID: 4399170525836757930}
+  - component: {fileID: 4736655665791252024}
+  - component: {fileID: 988251913896101442}
   m_Layer: 0
-  m_Name: MuroAlto
+  m_Name: HitboxSalto
   m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5918120690153822583
+--- !u!4 &4736655665791252024
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4575663993074562973}
+  m_GameObject: {fileID: 4150985425930395924}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.680528, y: 2.97, z: -1.6341767}
+  m_LocalPosition: {x: -2.680528, y: 0.97, z: -1.6341767}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4039771780585150494}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &4399170525836757930
+--- !u!65 &988251913896101442
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4575663993074562973}
+  m_GameObject: {fileID: 4150985425930395924}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -104,7 +104,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.621056, y: 5.56, z: 8.644557}
+  m_Size: {x: 3.2589505, y: 1.56, z: 3}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5653691675357779543
 GameObject:
@@ -155,7 +155,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 3.621056, y: 1.5802184, z: 5.376204}
   m_Center: {x: 0, y: 0, z: 0}
@@ -194,7 +194,7 @@ Transform:
   - {fileID: 9205819216535445054}
   - {fileID: 7235075030134318790}
   - {fileID: 820689567698391331}
-  - {fileID: 5918120690153822583}
+  - {fileID: 4736655665791252024}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &6258913255444896827
@@ -266,7 +266,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 3.365778, y: 0.8763435, z: 4.7129107}
   m_Center: {x: 0, y: 0, z: 0}
