@@ -1,0 +1,344 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+// Power-ups que aparecen cada tanto en un carril al azar (en un hueco sin obstaculo) y se recogen al tocarlos.
+//  - Doble de metros: mientras dura, los metros suman el doble.
+//  - Kevlar: aguanta el proximo choque (de frente o de costado) mientras dura.
+// Cada uno muestra un indicador con barra de tiempo debajo de la distancia.
+public class PowerUps : MonoBehaviour
+{
+    public enum Tipo { DobleMetros, Kevlar }
+    public static PowerUps I;
+
+    public MovementControlls jugador;
+    public GameManager gameManager;
+
+    [Header("Aparicion")]
+    public GameObject prefabDoble;
+    public GameObject prefabKevlar;
+    public float distanciaMin = 130f;       // metros entre un power-up y el siguiente
+    public float distanciaMax = 230f;
+    [Range(0f, 1f)] public float chanceKevlar = 0.5f;
+    public float alturaPickup = 1.15f;      // se agarra corriendo, saltando o deslizandote
+    public float generarAdelante = 150f;    // se generan esta distancia delante del jugador (dentro de la niebla)
+    public float primeraDistancia = 90f;
+
+    [Header("Doble de metros")]
+    public float duracionDoble = 12f;
+    public float multiplicador = 2f;
+    public Color colorDoble = new Color(1f, 0.78f, 0.25f);
+
+    [Header("Kevlar")]
+    public float duracionKevlar = 15f;
+    public float invulnerableTrasChoque = 0.7f; // despues de aguantar un choque, un ratito sin poder morir
+    public Color colorKevlar = new Color(0.45f, 0.8f, 1f);
+    public GameObject burbujaKevlar;            // se muestra alrededor del soldado mientras lo tiene
+
+    [Header("Feedback")]
+    public AudioSource sonidoAgarrar;
+    public AudioSource sonidoKevlarRoto;
+    public Material materialChispas;
+    public CameraController camara;
+
+    float finDoble = -1f, finKevlar = -1f, invulnerableHasta = -1f;
+    float proximoZ;
+    readonly List<GameObject> vivos = new List<GameObject>();
+
+    // HUD
+    RectTransform panelDoble, panelKevlar;
+    Image barraDoble, barraKevlar, flash;
+    TextMeshProUGUI cartel;
+    float cartelHasta = -1f, cartelDesde;
+    Color colorMetros;
+
+    public bool DobleActivo { get { return Time.time < finDoble; } }
+    public bool KevlarActivo { get { return Time.time < finKevlar; } }
+    public bool Invulnerable { get { return Time.time < invulnerableHasta; } }
+
+    void Awake() { I = this; }
+
+    void Start()
+    {
+        if (jugador == null) jugador = FindFirstObjectByType<MovementControlls>();
+        if (gameManager == null) gameManager = FindFirstObjectByType<GameManager>();
+        proximoZ = jugador.transform.position.z + primeraDistancia;
+        if (burbujaKevlar != null) burbujaKevlar.SetActive(false);
+        ArmarHUD();
+    }
+
+    void Update()
+    {
+        // generar los que tocan
+        int guard = 0;
+        while (proximoZ < jugador.transform.position.z + generarAdelante && guard++ < 10)
+        {
+            Generar(proximoZ);
+            proximoZ += Random.Range(distanciaMin, distanciaMax);
+        }
+        // borrar los que quedaron atras
+        for (int i = vivos.Count - 1; i >= 0; i--)
+            if (vivos[i] == null || vivos[i].transform.position.z < jugador.transform.position.z - 10f)
+            {
+                if (vivos[i] != null) Destroy(vivos[i]);
+                vivos.RemoveAt(i);
+            }
+
+        if (gameManager != null) gameManager.multiplicadorMetros = DobleActivo && !jugador.isGameOver ? multiplicador : 1f;
+        if (burbujaKevlar != null)
+        {
+            bool on = KevlarActivo && !jugador.isGameOver;
+            if (burbujaKevlar.activeSelf != on) burbujaKevlar.SetActive(on);
+            if (on) // late, y parpadea los ultimos 3 segundos
+            {
+                float resto = finKevlar - Time.time;
+                bool visible = resto > 3f || Mathf.Repeat(Time.time * 6f, 1f) > 0.35f;
+                burbujaKevlar.transform.localScale = Vector3.one * (visible ? 1f + Mathf.Sin(Time.time * 4f) * 0.03f : 0.001f);
+            }
+        }
+        ActualizarHUD();
+    }
+
+    void Generar(float z)
+    {
+        Tipo tipo = Random.value < chanceKevlar ? Tipo.Kevlar : Tipo.DobleMetros;
+        GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : prefabDoble;
+        if (prefab == null) return;
+        // buscar un carril y una posicion sin obstaculos cerca (los obstaculos estan cada 11 m)
+        int[] carriles = { -1, 0, 1 };
+        for (int k = 0; k < 3; k++) { int j = Random.Range(k, 3); int tmp = carriles[k]; carriles[k] = carriles[j]; carriles[j] = tmp; }
+        float[] corrimientos = { 0f, 3f, -3f, 5.5f, -5.5f };
+        foreach (float dz in corrimientos)
+            foreach (int c in carriles)
+            {
+                Vector3 p = new Vector3(c * jugador.laneDistance, alturaPickup, z + dz);
+                if (HayObstaculo(p)) continue;
+                var go = Instantiate(prefab, p, Quaternion.identity);
+                go.GetComponent<PowerUpPickup>().tipo = tipo;
+                vivos.Add(go);
+                return;
+            }
+    }
+
+    bool HayObstaculo(Vector3 p)
+    {
+        // un tramo de 7 m de largo en el carril: que no haya nada con tag Obstacle, ni encima ni justo antes
+        var cols = Physics.OverlapBox(p + new Vector3(0, 1f, -1.5f), new Vector3(1.1f, 2.5f, 3.5f), Quaternion.identity, ~0, QueryTriggerInteraction.Collide);
+        foreach (var c in cols) if (c.CompareTag("Obstacle")) return true;
+        return false;
+    }
+
+    public void Recoger(PowerUpPickup p)
+    {
+        Color col = p.tipo == Tipo.Kevlar ? colorKevlar : colorDoble;
+        if (p.tipo == Tipo.DobleMetros)
+        {
+            finDoble = Time.time + duracionDoble;
+            Cartel("x2 METROS", col);
+        }
+        else
+        {
+            finKevlar = Time.time + duracionKevlar;
+            Cartel("KEVLAR", col);
+        }
+        if (sonidoAgarrar != null) { sonidoAgarrar.pitch = p.tipo == Tipo.Kevlar ? 0.85f : 1.05f; sonidoAgarrar.Play(); }
+        Chispas(p.transform.position, col, 24, 4f);
+        vivos.Remove(p.gameObject);
+        Destroy(p.gameObject);
+    }
+
+    // Lo llama el jugador cuando choca. Devuelve true si el kevlar (o la invulnerabilidad de recien) lo salva.
+    public bool AguantarChoque(Transform obstaculo)
+    {
+        if (Invulnerable) { Apartar(obstaculo); return true; }
+        if (!KevlarActivo) return false;
+        finKevlar = -1f;
+        invulnerableHasta = Time.time + invulnerableTrasChoque;
+        if (sonidoKevlarRoto != null) { sonidoKevlarRoto.pitch = Random.Range(0.95f, 1.05f); sonidoKevlarRoto.Play(); }
+        if (camara != null) camara.Sacudir(0.35f, 0.35f);
+        Chispas(jugador.transform.position + Vector3.up * 1.2f, colorKevlar, 30, 6f);
+        if (flash != null) StartCoroutine(Destello());
+        Cartel("KEVLAR ROTO", colorKevlar);
+        Apartar(obstaculo);
+        return true;
+    }
+
+    // El obstaculo que te llevaste puesto sale volando para un costado y desaparece.
+    void Apartar(Transform obstaculo)
+    {
+        if (obstaculo == null) return;
+        foreach (var c in obstaculo.GetComponentsInChildren<Collider>()) c.enabled = false;
+        StartCoroutine(Volar(obstaculo));
+    }
+
+    IEnumerator Volar(Transform t)
+    {
+        float lado = t.position.x - jugador.transform.position.x;
+        float dir = Mathf.Abs(lado) > 0.5f ? Mathf.Sign(lado) : (Random.value < 0.5f ? -1f : 1f);
+        Vector3 v = new Vector3(dir * 9f, 7f, 14f);
+        Vector3 giro = new Vector3(Random.Range(-200f, 200f), Random.Range(-200f, 200f), dir * -300f);
+        float tt = 0f;
+        Vector3 escala = t.localScale;
+        while (t != null && tt < 0.8f)
+        {
+            tt += Time.deltaTime;
+            v += Physics.gravity * Time.deltaTime;
+            t.position += v * Time.deltaTime;
+            t.Rotate(giro * Time.deltaTime, Space.World);
+            if (tt > 0.5f) t.localScale = escala * Mathf.Clamp01((0.8f - tt) / 0.3f);
+            yield return null;
+        }
+        if (t != null) t.gameObject.SetActive(false);
+    }
+
+    void Chispas(Vector3 pos, Color col, int cantidad, float velocidad)
+    {
+        var go = new GameObject("Chispas");
+        go.transform.position = pos;
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.duration = 0.5f; main.loop = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(velocidad * 0.5f, velocidad);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.2f);
+        main.startColor = col;
+        main.gravityModifier = 0.6f;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        var em = ps.emission; em.rateOverTime = 0f; em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)cantidad) });
+        var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.3f;
+        var col2 = ps.colorOverLifetime; col2.enabled = true;
+        var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+        col2.color = g;
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        if (materialChispas != null) r.sharedMaterial = materialChispas;
+        ps.Play();
+        Destroy(go, 1.5f);
+    }
+
+    IEnumerator Destello()
+    {
+        float t = 0f;
+        while (t < 0.35f)
+        {
+            t += Time.unscaledDeltaTime;
+            var c = colorKevlar; c.a = 0.35f * (1f - t / 0.35f);
+            flash.color = c;
+            yield return null;
+        }
+        flash.color = Color.clear;
+    }
+
+    // ---------- HUD ----------
+
+    void ArmarHUD()
+    {
+        if (gameManager == null || gameManager.uiDistance == null) return;
+        var hud = gameManager.uiDistance.transform.parent as RectTransform; // HUD_Distance
+        var canvas = hud.parent;
+        colorMetros = gameManager.uiDistance.color;
+        var fondo = hud.GetComponent<Image>();
+        panelDoble = Indicador(canvas, hud, fondo, "x2", colorDoble, 0, out barraDoble);
+        panelKevlar = Indicador(canvas, hud, fondo, "KEVLAR", colorKevlar, 1, out barraKevlar);
+
+        var f = new GameObject("PU_Destello", typeof(RectTransform), typeof(Image));
+        f.transform.SetParent(canvas, false);
+        var fr = (RectTransform)f.transform; fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one; fr.offsetMin = fr.offsetMax = Vector2.zero;
+        flash = f.GetComponent<Image>(); flash.color = Color.clear; flash.raycastTarget = false;
+        f.transform.SetSiblingIndex(hud.GetSiblingIndex());
+
+        var c = new GameObject("PU_Cartel", typeof(RectTransform));
+        c.transform.SetParent(canvas, false);
+        var cr = (RectTransform)c.transform; cr.anchorMin = cr.anchorMax = new Vector2(0.5f, 0.72f); cr.sizeDelta = new Vector2(1200, 160);
+        cartel = c.AddComponent<TextMeshProUGUI>();
+        cartel.font = gameManager.uiDistance.font; cartel.fontSize = 96; cartel.alignment = TextAlignmentOptions.Center;
+        cartel.raycastTarget = false; cartel.text = ""; cartel.outlineWidth = 0.2f; cartel.outlineColor = new Color32(20, 20, 20, 200);
+    }
+
+    RectTransform Indicador(Transform canvas, RectTransform hud, Image fondo, string texto, Color col, int fila, out Image barra)
+    {
+        var go = new GameObject("PU_" + texto, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(canvas, false);
+        var r = (RectTransform)go.transform;
+        r.anchorMin = r.anchorMax = hud.anchorMin; r.pivot = new Vector2(0, 1);
+        r.sizeDelta = new Vector2(hud.sizeDelta.x, 54);
+        r.anchoredPosition = hud.anchoredPosition + new Vector2(0, -hud.sizeDelta.y - 12 - fila * 64);
+        var img = go.GetComponent<Image>();
+        if (fondo != null) { img.sprite = fondo.sprite; img.type = fondo.type; img.color = fondo.color; img.pixelsPerUnitMultiplier = fondo.pixelsPerUnitMultiplier; }
+        else img.color = new Color(0.1f, 0.11f, 0.12f, 0.78f);
+        img.raycastTarget = false;
+
+        var t = new GameObject("Texto", typeof(RectTransform));
+        t.transform.SetParent(go.transform, false);
+        var tr = (RectTransform)t.transform; tr.anchorMin = new Vector2(0, 0); tr.anchorMax = new Vector2(0, 1); tr.pivot = new Vector2(0, 0.5f);
+        tr.sizeDelta = new Vector2(110, 0); tr.anchoredPosition = new Vector2(18, 0);
+        var tm = t.AddComponent<TextMeshProUGUI>();
+        tm.font = gameManager.uiDistance.font; tm.fontSize = texto.Length > 3 ? 26 : 38; tm.color = col; tm.text = texto;
+        tm.alignment = TextAlignmentOptions.MidlineLeft; tm.raycastTarget = false;
+
+        var bg = new GameObject("Barra", typeof(RectTransform), typeof(Image));
+        bg.transform.SetParent(go.transform, false);
+        var br = (RectTransform)bg.transform; br.anchorMin = new Vector2(0, 0.5f); br.anchorMax = new Vector2(1, 0.5f);
+        br.offsetMin = new Vector2(130, -7); br.offsetMax = new Vector2(-20, 7);
+        var bgi = bg.GetComponent<Image>(); bgi.color = new Color(1, 1, 1, 0.12f); bgi.raycastTarget = false;
+
+        var fill = new GameObject("Relleno", typeof(RectTransform), typeof(Image));
+        fill.transform.SetParent(bg.transform, false);
+        var fr = (RectTransform)fill.transform; fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one; fr.pivot = new Vector2(0, 0.5f);
+        fr.offsetMin = fr.offsetMax = Vector2.zero;
+        barra = fill.GetComponent<Image>(); barra.color = col; barra.raycastTarget = false;
+        go.SetActive(false);
+        return r;
+    }
+
+    void ActualizarHUD()
+    {
+        bool fin = jugador.isGameOver;
+        Barra(panelDoble, barraDoble, DobleActivo && !fin, finDoble - Time.time, duracionDoble);
+        Barra(panelKevlar, barraKevlar, KevlarActivo && !fin, finKevlar - Time.time, duracionKevlar);
+        // mientras esta el x2 el numero de metros se pone dorado y late
+        if (gameManager != null && gameManager.uiDistance != null)
+        {
+            var ui = gameManager.uiDistance;
+            if (DobleActivo && !fin)
+            {
+                ui.color = Color.Lerp(colorMetros, colorDoble, 0.6f + 0.4f * Mathf.Sin(Time.time * 8f));
+                ui.transform.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(Time.time * 8f));
+            }
+            else if (ui.transform.localScale != Vector3.one || ui.color != colorMetros)
+            {
+                ui.color = colorMetros; ui.transform.localScale = Vector3.one;
+            }
+        }
+        if (cartel != null)
+        {
+            if (Time.unscaledTime < cartelHasta)
+            {
+                float k = (Time.unscaledTime - cartelDesde) / (cartelHasta - cartelDesde);
+                float s = k < 0.15f ? Mathf.Lerp(0.4f, 1.15f, k / 0.15f) : Mathf.Lerp(1.15f, 1f, Mathf.Clamp01((k - 0.15f) / 0.15f));
+                cartel.transform.localScale = Vector3.one * s;
+                var c = cartel.color; c.a = k > 0.7f ? 1f - (k - 0.7f) / 0.3f : 1f; cartel.color = c;
+            }
+            else if (cartel.text != "") cartel.text = "";
+        }
+    }
+
+    void Barra(RectTransform panel, Image barra, bool activo, float resto, float total)
+    {
+        if (panel == null) return;
+        if (panel.gameObject.activeSelf != activo) panel.gameObject.SetActive(activo);
+        if (!activo) return;
+        barra.rectTransform.localScale = new Vector3(Mathf.Clamp01(resto / total), 1f, 1f);
+        // parpadea los ultimos 3 segundos
+        var c = barra.color; c.a = resto > 3f || Mathf.Repeat(Time.time * 6f, 1f) > 0.35f ? 1f : 0.25f; barra.color = c;
+    }
+
+    void Cartel(string texto, Color col)
+    {
+        if (cartel == null) return;
+        cartel.text = texto; cartel.color = col;
+        cartelDesde = Time.unscaledTime; cartelHasta = cartelDesde + 1.1f;
+    }
+}

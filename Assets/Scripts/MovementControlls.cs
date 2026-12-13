@@ -183,6 +183,11 @@ public class MovementControlls : MonoBehaviour
             if (ignorados.Contains(RaizObstaculo(other.transform))) return; // ya tropezo con este obstaculo
             Vector3 dirChoque;
             if (!ChoqueDeVerdad(other, out dirChoque)) return; // si solo lo rozas, se perdona (OnTriggerStay vuelve a mirar)
+            if (PowerUps.I != null && PowerUps.I.AguantarChoque(RaizObstaculo(other.transform))) // el kevlar aguanta el choque
+            {
+                ignorados.Add(RaizObstaculo(other.transform));
+                return;
+            }
             if (Mathf.Abs(dirChoque.x) > 0.7f && Time.time - ultimoTropiezo > ventanaTropiezo)
             {
                 Tropezar(other); // choque de costado: no muere, pero queda en la mira

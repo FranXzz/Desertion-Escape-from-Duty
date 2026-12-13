@@ -16,15 +16,25 @@ public class GameManager : MonoBehaviour
     // Referencia al script de PauseMenu
     [SerializeField] public PauseMenu pauseMenuScript;
 
+    // Los metros se acumulan (en vez de leer la posicion) para que el power-up de doble de metros pueda multiplicarlos.
+    [HideInInspector] public float multiplicadorMetros = 1f;
+    private float metros = 0f;
+    private float ultimoZ;
+    public int Metros { get { return Mathf.RoundToInt(metros); } }
+
     void Start()
     {
         player = GameObject.Find("Player");
+        ultimoZ = player.transform.position.z;
     }
 
     // Update is called once per frame
     void Update()
     {
-        int distance = Mathf.RoundToInt(player.transform.position.z); // para calcular la distancia para el coso de metros
+        float z = player.transform.position.z;
+        if (z > ultimoZ && Time.timeScale > 0f) metros += (z - ultimoZ) * multiplicadorMetros;
+        ultimoZ = z;
+        int distance = Metros;
 
         uiDistance.text = distance + "<size=55%> m</size>";
         uiPuntaje.text = distance + "<size=50%> m</size>";
@@ -48,7 +58,7 @@ public class GameManager : MonoBehaviour
 
     public void GameOver() //metodo para el game over
     {
-        int currentScore = Mathf.RoundToInt(player.transform.position.z);
+        int currentScore = Metros;
         int highScore = PlayerPrefs.GetInt("HighScore", 0);
         bool newRecord = currentScore > highScore;
 
