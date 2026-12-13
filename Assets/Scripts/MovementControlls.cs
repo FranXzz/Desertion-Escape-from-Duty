@@ -98,7 +98,10 @@ public class MovementControlls : MonoBehaviour
         jumpTime += Time.deltaTime;
         float t = Mathf.Clamp01(jumpTime / jumpDuration);
         Vector3 pos = transform.position;
-        pos.y = groundY + jumpHeight * 4f * t * (1f - t);
+        // subida seca (llega arriba en el primer 35%) y bajada mas larga
+        float a = 0.35f;
+        float k = t < a ? 1f - (1f - t / a) * (1f - t / a) : 1f - ((t - a) / (1f - a)) * ((t - a) / (1f - a));
+        pos.y = groundY + jumpHeight * k;
         // el avance lo pone la animacion de salto (root motion, ~5 m/s, como la de correr)
         transform.position = pos;
         if (t >= 1f)
