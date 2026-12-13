@@ -10,7 +10,7 @@ using TMPro;
 // Cada uno muestra un indicador con barra de tiempo debajo de la distancia.
 public class PowerUps : MonoBehaviour
 {
-    public enum Tipo { DobleMetros, Kevlar, Botiquin }
+    public enum Tipo { DobleMetros, Kevlar, Botiquin, EMP }
     public static PowerUps I;
 
     public MovementControlls jugador;
@@ -48,6 +48,19 @@ public class PowerUps : MonoBehaviour
     float botiquinDesde;
     RectTransform iconoBotiquin;
     public bool TieneBotiquin { get { return tieneBotiquin; } }
+
+    [Header("EMP")]
+    public GameObject prefabEMP;
+    [Range(0f, 1f)] public float chanceEMP = 0.15f;  // en cada power-up que sale
+    public float duracionEMP = 8f;                    // segundos que el helicoptero queda sin control
+    public Color colorEMP = new Color(0.35f, 0.62f, 1f);
+    public AudioSource sonidoEMP;
+    public Material materialOnda;                     // anillo de la onda expansiva
+    public HeliController heli;
+    float finEMP = -1f, proximaChispaHeli;
+    RectTransform panelEMP;
+    Image barraEMP;
+    public bool EMPActivo { get { return Time.time < finEMP; } }
     readonly List<Renderer> contornos = new List<Renderer>();
     MaterialPropertyBlock mpb;
 
@@ -154,11 +167,60 @@ public class PowerUps : MonoBehaviour
         }
     }
 
+    // EMP: onda expansiva electrica, destello, zumbido, y el helicoptero queda sin control.
+    void ExplotarEMP(PowerUpPickup p)
+    {
+        finEMP = Time.time + duracionEMP;
+        jugador.PerdonarTropiezo();
+        if (heli == null) heli = FindFirstObjectByType<HeliController>();
+        if (heli != null) heli.Apagar(duracionEMP);
+        if (sonidoEMP != null) sonidoEMP.Play();
+        if (camara != null) camara.Sacudir(0.45f, 0.5f);
+        Vector3 centro = jugador.transform.position + Vector3.up * 1.1f;
+        Chispas(centro, colorEMP, 45, 9f);
+        if (heli != null) Chispas(heli.transform.position, colorEMP, 40, 7f);
+        if (flash != null) StartCoroutine(Destello(colorEMP));
+        if (materialOnda != null)
+        {
+            StartCoroutine(Onda(centro, false, 14f));                                  // anillo de frente a la camara
+            StartCoroutine(Onda(jugador.transform.position + Vector3.up * 0.5f, true, 24f)); // anillo por el piso
+        }
+        Cartel("EMP", colorEMP);
+        vivos.Remove(p.gameObject);
+        Destroy(p.gameObject);
+    }
+
+    IEnumerator Onda(Vector3 pos, bool acostada, float tamFinal)
+    {
+        var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Destroy(q.GetComponent<Collider>());
+        q.name = "OndaEMP";
+        var r = q.GetComponent<Renderer>();
+        r.sharedMaterial = materialOnda;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var mpbO = new MaterialPropertyBlock();
+        q.transform.rotation = acostada ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.identity;
+        float t = 0f, dur = 0.55f;
+        while (t < dur)
+        {
+            t += Time.deltaTime;
+            float k = t / dur;
+            q.transform.position = pos + (acostada ? Vector3.zero : Vector3.forward * jugador.forwardSpeed * t);
+            q.transform.localScale = Vector3.one * Mathf.Lerp(0.5f, tamFinal, 1f - (1f - k) * (1f - k));
+            var c = colorEMP; c.a = 1f - k;
+            mpbO.SetColor("_BaseColor", c);
+            r.SetPropertyBlock(mpbO);
+            yield return null;
+        }
+        Destroy(q);
+    }
+
     void Generar(float z)
     {
         Tipo tipo = Random.value < chanceKevlar ? Tipo.Kevlar : Tipo.DobleMetros;
+        if (prefabEMP != null && Random.value < chanceEMP) tipo = Tipo.EMP;
         if (!botiquinSalio && prefabBotiquin != null && Random.value < chanceBotiquin) tipo = Tipo.Botiquin; // muy raro: uno por partida como mucho
-        GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : tipo == Tipo.Botiquin ? prefabBotiquin : prefabDoble;
+        GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : tipo == Tipo.Botiquin ? prefabBotiquin : tipo == Tipo.EMP ? prefabEMP : prefabDoble;
         if (prefab == null) return;
         if (tipo == Tipo.Botiquin) botiquinSalio = true;
         // buscar un carril y una posicion sin obstaculos cerca (los obstaculos estan cada 11 m)
@@ -187,6 +249,7 @@ public class PowerUps : MonoBehaviour
 
     public void Recoger(PowerUpPickup p)
     {
+        if (p.tipo == Tipo.EMP) { ExplotarEMP(p); return; }
         Color col = p.tipo == Tipo.Kevlar ? colorKevlar : p.tipo == Tipo.Botiquin ? colorBotiquin : colorDoble;
         if (p.tipo == Tipo.DobleMetros)
         {
@@ -316,6 +379,7 @@ public class PowerUps : MonoBehaviour
         panelDoble = Indicador(canvas, hud, fondo, "x2", colorDoble, 0, out barraDoble);
         panelKevlar = Indicador(canvas, hud, fondo, "KEVLAR", colorKevlar, 1, out barraKevlar);
         iconoBotiquin = IconoBotiquin(canvas, hud, fondo);
+        panelEMP = Indicador(canvas, hud, fondo, "EMP", colorEMP, 2, out barraEMP);
 
         var f = new GameObject("PU_Destello", typeof(RectTransform), typeof(Image));
         f.transform.SetParent(canvas, false);
@@ -402,6 +466,12 @@ public class PowerUps : MonoBehaviour
         bool fin = jugador.isGameOver;
         Barra(panelDoble, barraDoble, DobleActivo && !fin, finDoble - Time.time, duracionDoble);
         Barra(panelKevlar, barraKevlar, KevlarActivo && !fin, finKevlar - Time.time, duracionKevlar);
+        Barra(panelEMP, barraEMP, EMPActivo && !fin, finEMP - Time.time, duracionEMP);
+        if (EMPActivo && !fin && heli != null && Time.time > proximaChispaHeli) // el helicoptero chisporrotea mientras esta apagado
+        {
+            proximaChispaHeli = Time.time + Random.Range(0.25f, 0.6f);
+            Chispas(heli.transform.position + Random.insideUnitSphere * 1.5f, colorEMP, 10, 4f);
+        }
         if (iconoBotiquin != null)
         {
             bool on = tieneBotiquin && !fin;

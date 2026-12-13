@@ -183,14 +183,20 @@ public class MovementControlls : MonoBehaviour
             if (ignorados.Contains(RaizObstaculo(other.transform))) return; // ya tropezo con este obstaculo
             Vector3 dirChoque;
             if (!ChoqueDeVerdad(other, out dirChoque)) return; // si solo lo rozas, se perdona (OnTriggerStay vuelve a mirar)
+            bool lateral = Mathf.Abs(dirChoque.x) > 0.7f;
+            if (lateral && PowerUps.I != null && PowerUps.I.EMPActivo) // con el EMP el helicoptero no ve: el choque de costado no cuenta
+            {
+                Tropezar(other, false);
+                return;
+            }
             if (PowerUps.I != null && PowerUps.I.AguantarChoque(RaizObstaculo(other.transform))) // el kevlar aguanta el choque
             {
                 ignorados.Add(RaizObstaculo(other.transform));
                 return;
             }
-            if (Mathf.Abs(dirChoque.x) > 0.7f && Time.time - ultimoTropiezo > ventanaTropiezo)
+            if (lateral && Time.time - ultimoTropiezo > ventanaTropiezo)
             {
-                Tropezar(other); // choque de costado: no muere, pero queda en la mira
+                Tropezar(other, true); // choque de costado: no muere, pero queda en la mira
                 return;
             }
             isGameOver = true; // para q no funcione el swipe
@@ -240,15 +246,18 @@ public class MovementControlls : MonoBehaviour
 
     public bool EnPeligro { get { return Time.time - ultimoTropiezo < ventanaTropiezo; } }
 
-    void Tropezar(Collider other)
+    // El EMP borra la ventana de tropiezo que hubiera.
+    public void PerdonarTropiezo() { ultimoTropiezo = -999f; }
+
+    void Tropezar(Collider other, bool cuenta)
     {
-        ultimoTropiezo = Time.time;
+        if (cuenta) ultimoTropiezo = Time.time;
         ignorados.Clear();
         ignorados.Add(RaizObstaculo(other.transform));
         lane = laneAnterior; // rebota al carril de donde venia
         if (tropiezoSound != null) { tropiezoSound.pitch = Random.Range(0.95f, 1.05f); tropiezoSound.Play(); }
         if (camara != null) camara.Sacudir(sacudidaCamara, duracionSacudida);
-        if (heli != null) heli.Acercar(ventanaTropiezo);
+        if (cuenta && heli != null) heli.Acercar(ventanaTropiezo);
     }
 
     // Al perder: el soldado queda quieto, desde el helicoptero le tiran una red y recien despues
