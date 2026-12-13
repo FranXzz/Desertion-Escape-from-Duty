@@ -20,8 +20,8 @@ public class MovementControlls : MonoBehaviour
     private AudioSource[] allAudioSources;  // Array para almacenar todos los AudioSources
 
     [Header("Salto")]
-    public float jumpHeight = 1.45f;   // altura del salto: pasa por encima de barriles, cajas, jerseys y autos destruidos, no de autos enteros
-    public float jumpDuration = 0.75f; // tiempo en el aire (no depende de la velocidad, como en los runners)
+    public float jumpHeight = 1.8f;    // altura del salto: pasa por encima de lo bajo y suelto (barriles, cajas, jerseys, pallets, vallas de checkpoint)
+    public float jumpDuration = 0.85f; // tiempo en el aire (no depende de la velocidad, como en los runners)
     public float tuckAmount = 0.3f;    // en el aire el personaje encoge las piernas: el collider sube este tanto desde abajo
     private bool isJumping = false;
     private float jumpTime = 0f;
@@ -52,6 +52,7 @@ public class MovementControlls : MonoBehaviour
         forwardSpeed += acceleration * Time.deltaTime;
         transform.position += Vector3.forward * forwardSpeed * Time.deltaTime;
 
+        // Vehiculos y pilas altas tienen un "MuroAlto" invisible (en el prefab): no se saltan nunca.
         if (!isGameOver && !isJumping && (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space)))
             StartJump();
 
