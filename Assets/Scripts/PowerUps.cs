@@ -35,7 +35,10 @@ public class PowerUps : MonoBehaviour
     public float duracionKevlar = 15f;
     public float invulnerableTrasChoque = 0.7f; // despues de aguantar un choque, un ratito sin poder morir
     public Color colorKevlar = new Color(0.45f, 0.8f, 1f);
-    public GameObject burbujaKevlar;            // se muestra alrededor del soldado mientras lo tiene
+    public Material materialContorno;           // borde blanco que titila alrededor del soldado mientras lo tiene
+    public float anchoContorno = 0.012f;
+    readonly List<Renderer> contornos = new List<Renderer>();
+    MaterialPropertyBlock mpb;
 
     [Header("Feedback")]
     public AudioSource sonidoAgarrar;
@@ -65,7 +68,7 @@ public class PowerUps : MonoBehaviour
         if (jugador == null) jugador = FindFirstObjectByType<MovementControlls>();
         if (gameManager == null) gameManager = FindFirstObjectByType<GameManager>();
         proximoZ = jugador.transform.position.z + primeraDistancia;
-        if (burbujaKevlar != null) burbujaKevlar.SetActive(false);
+        ArmarContorno();
         ArmarHUD();
     }
 
@@ -87,18 +90,55 @@ public class PowerUps : MonoBehaviour
             }
 
         if (gameManager != null) gameManager.multiplicadorMetros = DobleActivo && !jugador.isGameOver ? multiplicador : 1f;
-        if (burbujaKevlar != null)
-        {
-            bool on = KevlarActivo && !jugador.isGameOver;
-            if (burbujaKevlar.activeSelf != on) burbujaKevlar.SetActive(on);
-            if (on) // late, y parpadea los ultimos 3 segundos
-            {
-                float resto = finKevlar - Time.time;
-                bool visible = resto > 3f || Mathf.Repeat(Time.time * 6f, 1f) > 0.35f;
-                burbujaKevlar.transform.localScale = Vector3.one * (visible ? 1f + Mathf.Sin(Time.time * 4f) * 0.03f : 0.001f);
-            }
-        }
+        ActualizarContorno();
         ActualizarHUD();
+    }
+
+    // Copia de las mallas del soldado (mismos huesos) dibujadas con el material de contorno.
+    void ArmarContorno()
+    {
+        if (materialContorno == null) return;
+        mpb = new MaterialPropertyBlock();
+        foreach (var smr in jugador.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            if (smr.sharedMesh == null || smr.name.ToLower().Contains("eyelash")) continue;
+            var go = new GameObject(smr.name + "_Contorno");
+            go.transform.SetParent(smr.transform.parent, false);
+            go.transform.localPosition = smr.transform.localPosition;
+            go.transform.localRotation = smr.transform.localRotation;
+            go.transform.localScale = smr.transform.localScale;
+            var c = go.AddComponent<SkinnedMeshRenderer>();
+            c.sharedMesh = smr.sharedMesh; c.bones = smr.bones; c.rootBone = smr.rootBone; c.localBounds = smr.localBounds;
+            var mats = new Material[smr.sharedMesh.subMeshCount];
+            for (int i = 0; i < mats.Length; i++) mats[i] = materialContorno;
+            c.sharedMaterials = mats;
+            c.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; c.receiveShadows = false;
+            c.updateWhenOffscreen = smr.updateWhenOffscreen;
+            c.enabled = false;
+            contornos.Add(c);
+        }
+    }
+
+    void ActualizarContorno()
+    {
+        bool on = KevlarActivo && !jugador.isGameOver;
+        float a = 0f;
+        if (on)
+        {
+            float resto = finKevlar - Time.time;
+            a = 0.45f + 0.4f * Mathf.Sin(Time.time * 6f);         // titila suave
+            if (resto < 3f && Mathf.Repeat(Time.time * 6f, 1f) < 0.35f) a = 0f; // y parpadea al final
+        }
+        foreach (var r in contornos)
+        {
+            if (r == null) continue;
+            if (r.enabled != on) r.enabled = on;
+            if (!on) continue;
+            r.GetPropertyBlock(mpb);
+            mpb.SetColor("_Color", new Color(1f, 1f, 1f, a));
+            mpb.SetFloat("_Ancho", anchoContorno);
+            r.SetPropertyBlock(mpb);
+        }
     }
 
     void Generar(float z)
