@@ -10,7 +10,7 @@ using TMPro;
 // Cada uno muestra un indicador con barra de tiempo debajo de la distancia.
 public class PowerUps : MonoBehaviour
 {
-    public enum Tipo { DobleMetros, Kevlar }
+    public enum Tipo { DobleMetros, Kevlar, Botiquin }
     public static PowerUps I;
 
     public MovementControlls jugador;
@@ -36,7 +36,18 @@ public class PowerUps : MonoBehaviour
     public float invulnerableTrasChoque = 0.7f; // despues de aguantar un choque, un ratito sin poder morir
     public Color colorKevlar = new Color(0.45f, 0.8f, 1f);
     public Material materialContorno;           // borde blanco que titila alrededor del soldado mientras lo tiene
-    public float anchoContorno = 0.012f;
+    public float anchoContorno = 0.008f;
+    public float pausaTitileo = 1.6f;           // segundos entre un titileo y el siguiente
+    public float duracionTitileo = 0.45f;
+
+    [Header("Botiquin")]
+    public GameObject prefabBotiquin;
+    [Range(0f, 1f)] public float chanceBotiquin = 0.06f; // en cada power-up que sale; como mucho 1 por partida
+    public Color colorBotiquin = new Color(0.95f, 0.25f, 0.22f);
+    bool tieneBotiquin = false, botiquinSalio = false;
+    float botiquinDesde;
+    RectTransform iconoBotiquin;
+    public bool TieneBotiquin { get { return tieneBotiquin; } }
     readonly List<Renderer> contornos = new List<Renderer>();
     MaterialPropertyBlock mpb;
 
@@ -126,8 +137,10 @@ public class PowerUps : MonoBehaviour
         if (on)
         {
             float resto = finKevlar - Time.time;
-            a = 0.45f + 0.4f * Mathf.Sin(Time.time * 6f);         // titila suave
-            if (resto < 3f && Mathf.Repeat(Time.time * 6f, 1f) < 0.35f) a = 0f; // y parpadea al final
+            // un titileo suave cada tanto, con pausa entre uno y otro
+            float fase = Mathf.Repeat(Time.time, duracionTitileo + pausaTitileo);
+            a = 0.15f + (fase < duracionTitileo ? 0.7f * Mathf.Sin(Mathf.PI * fase / duracionTitileo) : 0f);
+            if (resto < 3f) a = Mathf.Repeat(Time.time * 3f, 1f) < 0.5f ? 0.75f : 0f; // y parpadea al final
         }
         foreach (var r in contornos)
         {
@@ -144,8 +157,10 @@ public class PowerUps : MonoBehaviour
     void Generar(float z)
     {
         Tipo tipo = Random.value < chanceKevlar ? Tipo.Kevlar : Tipo.DobleMetros;
-        GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : prefabDoble;
+        if (!botiquinSalio && prefabBotiquin != null && Random.value < chanceBotiquin) tipo = Tipo.Botiquin; // muy raro: uno por partida como mucho
+        GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : tipo == Tipo.Botiquin ? prefabBotiquin : prefabDoble;
         if (prefab == null) return;
+        if (tipo == Tipo.Botiquin) botiquinSalio = true;
         // buscar un carril y una posicion sin obstaculos cerca (los obstaculos estan cada 11 m)
         int[] carriles = { -1, 0, 1 };
         for (int k = 0; k < 3; k++) { int j = Random.Range(k, 3); int tmp = carriles[k]; carriles[k] = carriles[j]; carriles[j] = tmp; }
@@ -172,35 +187,53 @@ public class PowerUps : MonoBehaviour
 
     public void Recoger(PowerUpPickup p)
     {
-        Color col = p.tipo == Tipo.Kevlar ? colorKevlar : colorDoble;
+        Color col = p.tipo == Tipo.Kevlar ? colorKevlar : p.tipo == Tipo.Botiquin ? colorBotiquin : colorDoble;
         if (p.tipo == Tipo.DobleMetros)
         {
             finDoble = Time.time + duracionDoble;
             Cartel("x2 METROS", col);
         }
-        else
+        else if (p.tipo == Tipo.Kevlar)
         {
             finKevlar = Time.time + duracionKevlar;
             Cartel("KEVLAR", col);
         }
-        if (sonidoAgarrar != null) { sonidoAgarrar.pitch = p.tipo == Tipo.Kevlar ? 0.85f : 1.05f; sonidoAgarrar.Play(); }
+        else
+        {
+            tieneBotiquin = true;
+            botiquinDesde = Time.unscaledTime;
+            Cartel("BOTIQUIN", col);
+        }
+        if (sonidoAgarrar != null) { sonidoAgarrar.pitch = p.tipo == Tipo.Kevlar ? 0.85f : p.tipo == Tipo.Botiquin ? 0.75f : 1.05f; sonidoAgarrar.Play(); }
         Chispas(p.transform.position, col, 24, 4f);
         vivos.Remove(p.gameObject);
         Destroy(p.gameObject);
     }
 
     // Lo llama el jugador cuando choca. Devuelve true si el kevlar (o la invulnerabilidad de recien) lo salva.
+    // Primero se gasta el kevlar; si no hay, el botiquin.
     public bool AguantarChoque(Transform obstaculo)
     {
         if (Invulnerable) { Apartar(obstaculo); return true; }
-        if (!KevlarActivo) return false;
-        finKevlar = -1f;
+        Color col;
+        if (KevlarActivo)
+        {
+            finKevlar = -1f;
+            col = colorKevlar;
+            Cartel("KEVLAR ROTO", col);
+        }
+        else if (tieneBotiquin)
+        {
+            tieneBotiquin = false;
+            col = colorBotiquin;
+            Cartel("BOTIQUIN USADO", col);
+        }
+        else return false;
         invulnerableHasta = Time.time + invulnerableTrasChoque;
         if (sonidoKevlarRoto != null) { sonidoKevlarRoto.pitch = Random.Range(0.95f, 1.05f); sonidoKevlarRoto.Play(); }
         if (camara != null) camara.Sacudir(0.35f, 0.35f);
-        Chispas(jugador.transform.position + Vector3.up * 1.2f, colorKevlar, 30, 6f);
-        if (flash != null) StartCoroutine(Destello());
-        Cartel("KEVLAR ROTO", colorKevlar);
+        Chispas(jugador.transform.position + Vector3.up * 1.2f, col, 30, 6f);
+        if (flash != null) StartCoroutine(Destello(col));
         Apartar(obstaculo);
         return true;
     }
@@ -258,13 +291,13 @@ public class PowerUps : MonoBehaviour
         Destroy(go, 1.5f);
     }
 
-    IEnumerator Destello()
+    IEnumerator Destello(Color col)
     {
         float t = 0f;
         while (t < 0.35f)
         {
             t += Time.unscaledDeltaTime;
-            var c = colorKevlar; c.a = 0.35f * (1f - t / 0.35f);
+            var c = col; c.a = 0.35f * (1f - t / 0.35f);
             flash.color = c;
             yield return null;
         }
@@ -282,6 +315,7 @@ public class PowerUps : MonoBehaviour
         var fondo = hud.GetComponent<Image>();
         panelDoble = Indicador(canvas, hud, fondo, "x2", colorDoble, 0, out barraDoble);
         panelKevlar = Indicador(canvas, hud, fondo, "KEVLAR", colorKevlar, 1, out barraKevlar);
+        iconoBotiquin = IconoBotiquin(canvas, hud, fondo);
 
         var f = new GameObject("PU_Destello", typeof(RectTransform), typeof(Image));
         f.transform.SetParent(canvas, false);
@@ -333,11 +367,51 @@ public class PowerUps : MonoBehaviour
         return r;
     }
 
+    // Icono del botiquin, a la derecha del cuadro de distancia: cuadrado blanco con cruz roja.
+    RectTransform IconoBotiquin(Transform canvas, RectTransform hud, Image fondo)
+    {
+        var go = new GameObject("PU_Botiquin", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(canvas, false);
+        var r = (RectTransform)go.transform;
+        r.anchorMin = r.anchorMax = hud.anchorMin; r.pivot = new Vector2(0, 1);
+        float lado = hud.sizeDelta.y;
+        r.sizeDelta = new Vector2(lado, lado);
+        r.anchoredPosition = hud.anchoredPosition + new Vector2(hud.sizeDelta.x + 12, 0);
+        var img = go.GetComponent<Image>();
+        if (fondo != null) { img.sprite = fondo.sprite; img.type = fondo.type; img.color = fondo.color; img.pixelsPerUnitMultiplier = fondo.pixelsPerUnitMultiplier; }
+        else img.color = new Color(0.1f, 0.11f, 0.12f, 0.78f);
+        img.raycastTarget = false;
+        System.Func<string, Vector2, Color, Image> Cuadro = (n, tam, col) =>
+        {
+            var g = new GameObject(n, typeof(RectTransform), typeof(Image));
+            g.transform.SetParent(go.transform, false);
+            var gr = (RectTransform)g.transform; gr.anchorMin = gr.anchorMax = new Vector2(0.5f, 0.5f); gr.sizeDelta = tam;
+            var gi = g.GetComponent<Image>(); gi.color = col; gi.raycastTarget = false;
+            if (fondo != null) { gi.sprite = fondo.sprite; gi.type = fondo.type; gi.pixelsPerUnitMultiplier = fondo.pixelsPerUnitMultiplier * 3f; }
+            return gi;
+        };
+        Cuadro("Caja", new Vector2(lado * 0.62f, lado * 0.62f), new Color(0.93f, 0.91f, 0.87f));
+        Cuadro("CruzH", new Vector2(lado * 0.44f, lado * 0.14f), colorBotiquin).sprite = null;
+        Cuadro("CruzV", new Vector2(lado * 0.14f, lado * 0.44f), colorBotiquin).sprite = null;
+        go.SetActive(false);
+        return r;
+    }
+
     void ActualizarHUD()
     {
         bool fin = jugador.isGameOver;
         Barra(panelDoble, barraDoble, DobleActivo && !fin, finDoble - Time.time, duracionDoble);
         Barra(panelKevlar, barraKevlar, KevlarActivo && !fin, finKevlar - Time.time, duracionKevlar);
+        if (iconoBotiquin != null)
+        {
+            bool on = tieneBotiquin && !fin;
+            if (iconoBotiquin.gameObject.activeSelf != on) iconoBotiquin.gameObject.SetActive(on);
+            if (on) // entra con un rebote
+            {
+                float k = Mathf.Clamp01((Time.unscaledTime - botiquinDesde) / 0.35f);
+                iconoBotiquin.localScale = Vector3.one * (k < 1f ? Mathf.Lerp(0.3f, 1f, k) + Mathf.Sin(k * Mathf.PI) * 0.25f : 1f);
+            }
+        }
         // mientras esta el x2 el numero de metros se pone dorado y late
         if (gameManager != null && gameManager.uiDistance != null)
         {
