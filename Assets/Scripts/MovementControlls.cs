@@ -11,6 +11,7 @@ public class MovementControlls : MonoBehaviour
 
 
     private int lane = 0; // Carril actual del jugador
+    private int laneAnterior = 0; // carril de donde venia (para rebotar si choca de costado)
     private Vector3 targetPosition; // Posicion objetivo para el cambio de carril
     public SpawnManager spawnManager;
     public AudioSource swipeSound; // para el sonido del swipe
@@ -84,12 +85,12 @@ public class MovementControlls : MonoBehaviour
         {
             if ((Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) && lane < 1)
             {
-                lane++;
+                laneAnterior = lane; lane++;
                 swipeSound.Play();
             }
             else if ((Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) && lane > -1)
             {
-                lane--;
+                laneAnterior = lane; lane--;
                 swipeSound.Play();
             }
         }
@@ -176,7 +177,14 @@ public class MovementControlls : MonoBehaviour
 
         if (other.gameObject.CompareTag("Obstacle")) // los prefabs tienen que tener este Tag
         {
-            if (!ChoqueDeVerdad(other)) return; // si solo lo rozas, se perdona (OnTriggerStay vuelve a mirar)
+            if (ignorados.Contains(RaizObstaculo(other.transform))) return; // ya tropezo con este obstaculo
+            Vector3 dirChoque;
+            if (!ChoqueDeVerdad(other, out dirChoque)) return; // si solo lo rozas, se perdona (OnTriggerStay vuelve a mirar)
+            if (Mathf.Abs(dirChoque.x) > 0.7f && Time.time - ultimoTropiezo > ventanaTropiezo)
+            {
+                Tropezar(other); // choque de costado: no muere, pero queda en la mira
+                return;
+            }
             isGameOver = true; // para q no funcione el swipe
             StopAllSounds(); // Detiene todos los sonidos
             deathSound.Play();
@@ -203,14 +211,47 @@ public class MovementControlls : MonoBehaviour
         OnTriggerEnter(other);
     }
 
-    bool ChoqueDeVerdad(Collider other)
+    bool ChoqueDeVerdad(Collider other, out Vector3 dir)
     {
+        dir = Vector3.forward;
         if (capsule == null) return true;
-        Vector3 dir; float dist;
+        float dist;
         if (!Physics.ComputePenetration(capsule, capsule.transform.position, capsule.transform.rotation,
                 other, other.transform.position, other.transform.rotation, out dir, out dist))
             return false;
         return dist > margenRoce;
+    }
+
+    // Choque de costado (al cambiar de carril contra el lateral de algo): la primera vez rebota al carril
+    // de donde venia y el helicoptero se le viene encima. Si vuelve a chocar de costado mientras dura la
+    // ventana, pierde. Los choques de frente siguen matando directo.
+    [Header("Choque de costado")]
+    public float ventanaTropiezo = 6f;      // segundos en los que un segundo choque de costado te hace perder
+    public float sacudidaCamara = 0.25f;    // fuerza de la sacudida al tropezar
+    public float duracionSacudida = 0.35f;
+    public AudioSource tropiezoSound;       // golpe al tropezar
+    public HeliController heli;             // se acerca mientras dura la ventana
+    public CameraController camara;
+    private float ultimoTropiezo = -999f;
+    private readonly System.Collections.Generic.HashSet<Transform> ignorados = new System.Collections.Generic.HashSet<Transform>();
+
+    public bool EnPeligro { get { return Time.time - ultimoTropiezo < ventanaTropiezo; } }
+
+    void Tropezar(Collider other)
+    {
+        ultimoTropiezo = Time.time;
+        ignorados.Clear();
+        ignorados.Add(RaizObstaculo(other.transform));
+        lane = laneAnterior; // rebota al carril de donde venia
+        if (tropiezoSound != null) { tropiezoSound.pitch = Random.Range(0.95f, 1.05f); tropiezoSound.Play(); }
+        if (camara != null) camara.Sacudir(sacudidaCamara, duracionSacudida);
+        if (heli != null) heli.Acercar(ventanaTropiezo);
+    }
+
+    // El obstaculo entero (Obstacles los instancia sin padre): asi se ignoran todos sus colliders.
+    Transform RaizObstaculo(Transform t)
+    {
+        return t.root;
     }
 
     public void RestartGame()
@@ -218,7 +259,8 @@ public class MovementControlls : MonoBehaviour
         // Restablecer las variables y configuraciones
         Time.timeScale = 1f;  // Reanuda el tiempo
         RestartAllSounds(); // Reinicia todos los sonidos
-        isGameOver = false; // para el swipe funcione                       
+        isGameOver = false; // para el swipe funcione
+        ultimoTropiezo = -999f; ignorados.Clear();
     }
 
     void StopAllSounds() //metodo para quitar todos los sonidos
