@@ -40,6 +40,7 @@ public class MovementControlls : MonoBehaviour
     public float slideDuration = 0.7f;  // tiempo agachado (la animacion dura 0.8 y se levanta al final)
     public float slideHeight = 0.9f;    // altura del collider mientras se desliza (parado mide 1.8)
     public float fastFallSpeed = 14f;   // si apretas abajo en el aire, baja asi de rapido y se desliza al tocar el piso
+    public float reDeslizarDesde = 0.2f; // ya deslizandote, a partir de aca podes volver a apretar y se reinicia
     private bool isSliding = false;
     private float slideTime = 0f;
     private bool fastFall = false;
@@ -76,7 +77,7 @@ public class MovementControlls : MonoBehaviour
             StartJump();
         }
         // Las barreras altas (vigas, carteles, cintas) solo se pasan deslizandose.
-        if (!isGameOver && !isSliding && (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)))
+        if (!isGameOver && (!isSliding || slideTime >= reDeslizarDesde) && (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)))
         {
             if (isJumping) fastFall = true; // baja de golpe y se desliza al aterrizar
             else StartSlide();
