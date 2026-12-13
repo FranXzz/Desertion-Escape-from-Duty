@@ -69,6 +69,7 @@ public class PowerUps : MonoBehaviour
     [Header("Feedback")]
     public AudioSource sonidoAgarrar;
     public AudioSource sonidoKevlarRoto;
+    public AudioSource sonidoFin; // cuando se termina el tiempo de un power-up (tono distinto para cada uno)
     public Material materialChispas;
     public CameraController camara;
 
@@ -474,9 +475,22 @@ public class PowerUps : MonoBehaviour
         return r;
     }
 
+    void SonarFin(float pitch)
+    {
+        if (sonidoFin == null) return;
+        sonidoFin.pitch = pitch;
+        sonidoFin.Play();
+    }
+
     void ActualizarHUD()
     {
         bool fin = jugador.isGameOver;
+        if (!fin)
+        {
+            if (finDoble > 0f && Time.time >= finDoble) { finDoble = -1f; SonarFin(1.15f); }
+            if (finKevlar > 0f && Time.time >= finKevlar) { finKevlar = -1f; SonarFin(0.85f); } // si se rompe en un choque ya suena el golpe
+            if (finEMP > 0f && Time.time >= finEMP) { finEMP = -1f; SonarFin(0.7f); }
+        }
         Barra(panelDoble, barraDoble, DobleActivo && !fin, finDoble - Time.time, duracionDoble);
         Barra(panelKevlar, barraKevlar, KevlarActivo && !fin, finKevlar - Time.time, duracionKevlar);
         Barra(panelEMP, barraEMP, EMPActivo && !fin, finEMP - Time.time, duracionEMP);
