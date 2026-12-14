@@ -18,9 +18,12 @@ public class GameManager : MonoBehaviour
 
     // Los metros se acumulan (en vez de leer la posicion) para que el power-up de doble de metros pueda multiplicarlos.
     [HideInInspector] public float multiplicadorMetros = 1f;
-    private float metros = 0f;
+    const float MultiplicadorMax = 2f; // el doble de metros nunca puede pasar de x2
+    // double: un float deja de sumar de a poco pasados los millones y el contador se congela.
+    private double metros = 0d;
     private float ultimoZ;
-    public int Metros { get { return Mathf.RoundToInt(metros); } }
+    // Clamp antes de convertir: si no, pasado int.MaxValue el valor desborda.
+    public int Metros { get { return (int)System.Math.Round(System.Math.Min(System.Math.Max(metros, 0d), (double)int.MaxValue)); } }
 
     void Start()
     {
@@ -32,7 +35,7 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         float z = player.transform.position.z;
-        if (z > ultimoZ && Time.timeScale > 0f) metros += (z - ultimoZ) * multiplicadorMetros;
+        if (z > ultimoZ && Time.timeScale > 0f) metros += (double)(z - ultimoZ) * Mathf.Clamp(multiplicadorMetros, 1f, MultiplicadorMax);
         ultimoZ = z;
         int distance = Metros;
 

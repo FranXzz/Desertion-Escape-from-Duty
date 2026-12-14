@@ -9,6 +9,12 @@ public class MovementControlls : MonoBehaviour
     public float acceleration = 0.1f; // Aceleracion
     public bool isGameOver = false; // PARA COMPROBAR SI LA PARTIDA TERMINO
 
+    // Topes: aunque se cambien los campos de arriba en memoria, no pueden pasar de esto.
+    // Si se ajustan los valores en el inspector, subir tambien estos topes.
+    const float VelocidadMaxima = 100f;      // m/s (con aceleracion 0.3 se llega en ~5 min)
+    const float AceleracionMaxima = 0.3f;    // valor de la escena Game
+    const float VelocidadCarrilMaxima = 7f;  // valor de la escena Game
+
 
     private int lane = 0; // Carril actual del jugador
     private int laneAnterior = 0; // carril de donde venia (para rebotar si choca de costado)
@@ -67,7 +73,9 @@ public class MovementControlls : MonoBehaviour
     {
         if (capturado) return; // atrapado en la red: no avanza ni responde
         // Mover hacia adelante constantemente
-        forwardSpeed += acceleration * Time.deltaTime;
+        acceleration = Mathf.Clamp(acceleration, 0f, AceleracionMaxima);
+        laneChangeSpeed = Mathf.Clamp(laneChangeSpeed, 0f, VelocidadCarrilMaxima);
+        forwardSpeed = Mathf.Clamp(forwardSpeed + acceleration * Time.deltaTime, 0f, VelocidadMaxima);
         transform.position += Vector3.forward * forwardSpeed * Time.deltaTime;
 
         // Vehiculos y pilas altas tienen un "MuroAlto" invisible (en el prefab): no se saltan nunca.
@@ -100,8 +108,11 @@ public class MovementControlls : MonoBehaviour
         // Actualizar la posicion objetivo
         targetPosition = new Vector3(lane * laneDistance, transform.position.y, transform.position.z + forwardSpeed * Time.deltaTime);
 
-        // Interpola entre la posicion actual y la posicion objetivo
-        transform.position = Vector3.Lerp(transform.position, targetPosition, laneChangeSpeed * Time.deltaTime);
+        // Interpola solo en X: antes el Lerp tambien empujaba hacia adelante y con laneChangeSpeed alto
+        // el personaje corria al doble. El avance lo pone solo la linea de forwardSpeed de arriba.
+        Vector3 pos = transform.position;
+        pos.x = Mathf.Lerp(pos.x, targetPosition.x, Mathf.Clamp01(laneChangeSpeed * Time.deltaTime));
+        transform.position = pos;
 
         UpdateJump();
         UpdateSlide();
@@ -211,8 +222,8 @@ public class MovementControlls : MonoBehaviour
     }
 
     // Margen de perdon: rozar el borde de un obstaculo no mata, hay que meterse mas de esto.
-    [Header("Hitbox")]
-    public float margenRoce = 0.2f;
+    // Constante (antes era un campo del componente y se podia agrandar en memoria para atravesar todo).
+    const float MargenRoce = 0.05f; // valor que tenia en la escena Game
 
     private void OnTriggerStay(Collider other)
     {
@@ -228,7 +239,7 @@ public class MovementControlls : MonoBehaviour
         if (!Physics.ComputePenetration(capsule, capsule.transform.position, capsule.transform.rotation,
                 other, other.transform.position, other.transform.rotation, out dir, out dist))
             return false;
-        return dist > margenRoce;
+        return dist > MargenRoce;
     }
 
     // Choque de costado (al cambiar de carril contra el lateral de algo): la primera vez rebota al carril
@@ -300,10 +311,29 @@ public class MovementControlls : MonoBehaviour
         Time.timeScale = 0f;
     }
 
-    // El obstaculo entero (Obstacles los instancia sin padre): asi se ignoran todos sus colliders.
+    // El obstaculo entero, para ignorar todos sus colliders. Antes devolvia t.root: si el obstaculo
+    // colgaba de una calle, con el kevlar salia volando la calle entera (y sus SpawnTrigger).
+    // Ahora sube solo mientras el padre no sea un contenedor de calle.
+    private readonly System.Collections.Generic.Dictionary<Transform, Transform> raizCache =
+        new System.Collections.Generic.Dictionary<Transform, Transform>();
+
     Transform RaizObstaculo(Transform t)
     {
-        return t.root;
+        Transform r;
+        if (raizCache.TryGetValue(t, out r) && r != null) return r;
+        if (raizCache.Count > 256) raizCache.Clear(); // los obstaculos se destruyen al quedar atras
+        r = t;
+        while (r.parent != null && !EsContenedorDeCalle(r.parent)) r = r.parent;
+        raizCache[t] = r;
+        return r;
+    }
+
+    static bool EsContenedorDeCalle(Transform p)
+    {
+        if (p.GetComponent<StreetPropsSpawner>() != null || p.GetComponent<RoadSpawner>() != null) return true;
+        foreach (var c in p.GetComponentsInChildren<Collider>(true))
+            if (c.CompareTag("SpawnTrigger")) return true; // tiene la calle adentro
+        return false;
     }
 
     public void RestartGame()

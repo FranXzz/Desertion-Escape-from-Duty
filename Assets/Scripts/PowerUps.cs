@@ -123,7 +123,7 @@ public class PowerUps : MonoBehaviour
                 vivos.RemoveAt(i);
             }
 
-        if (gameManager != null) gameManager.multiplicadorMetros = DobleActivo && !jugador.isGameOver ? multiplicador : 1f;
+        if (gameManager != null) gameManager.multiplicadorMetros = DobleActivo && !jugador.isGameOver ? Mathf.Clamp(multiplicador, 1f, 2f) : 1f; // tope x2
         ActualizarContorno();
         ActualizarHUD();
     }
