@@ -11,7 +11,7 @@ public class MovementControlls : MonoBehaviour
 
     // Topes: aunque se cambien los campos de arriba en memoria, no pueden pasar de esto.
     // Si se ajustan los valores en el inspector, subir tambien estos topes.
-    const float VelocidadMaxima = 100f;      // m/s (con aceleracion 0.3 se llega en ~5 min)
+    const float VelocidadMaxima = 75f;       // m/s (con aceleracion 0.3 se llega en ~4 min)
     const float AceleracionMaxima = 0.3f;    // valor de la escena Game
     const float VelocidadCarrilMaxima = 7f;  // valor de la escena Game
 
