@@ -1,4 +1,3 @@
-using Unity.Services.Core;
 using Unity.Services.Authentication;
 using Unity.Services.Leaderboards;
 using System.Threading.Tasks;
@@ -6,26 +5,13 @@ using UnityEngine;
 
 public class LeaderboardManager : MonoBehaviour
 {
-    private string leaderboardID = "Leaderboard"; // ID de la tabla de clasificación
-
-    private Task initTask;
+    private string leaderboardID = "Leaderboard"; // ID de la tabla de clasificacion
 
     async void Start()
     {
         _ = PaisJugador.Obtener(); // se pide el pais al empezar, asi ya esta listo al mandar el puntaje
-        initTask = InitializeUGS();
-        try { await initTask; }
+        try { await CuentaJugador.Listo(); }
         catch (System.Exception ex) { Debug.LogWarning("Leaderboard sin conexion: " + ex.Message); }
-    }
-
-    async Task InitializeUGS()
-    {
-        await UnityServices.InitializeAsync();
-
-        if (!AuthenticationService.Instance.IsSignedIn)
-        {
-            await AuthenticationService.Instance.SignInAnonymouslyAsync();
-        }
     }
 
     public async Task SendScore(int score)
@@ -34,21 +20,21 @@ public class LeaderboardManager : MonoBehaviour
         // y el puntaje se perdia en silencio.
         try
         {
-            if (initTask == null) initTask = InitializeUGS();
-            await initTask;
+            await CuentaJugador.Listo(); // invitado o cuenta con usuario, la que este activa
             await SendScoreInternal(score);
         }
         catch (System.Exception ex)
         {
             Debug.LogWarning("No se pudo enviar el puntaje: " + ex.Message);
         }
+        await NubeJugador.Guardar(); // record y skin a la nube de la cuenta
     }
 
     async Task SendScoreInternal(int score)
     {
         string playerName = AuthenticationService.Instance.PlayerName;
 
-        // Si el nombre no está configurado, lo configuramos ahora.
+        // Si el nombre no esta configurado, lo configuramos ahora.
         if (string.IsNullOrEmpty(playerName))
         {
             playerName = "Player_" + AuthenticationService.Instance.PlayerId; // Nombre predeterminado
@@ -62,6 +48,6 @@ public class LeaderboardManager : MonoBehaviour
         if (!string.IsNullOrEmpty(pais)) metadata["pais"] = pais;
         var opciones = new AddPlayerScoreOptions { Metadata = metadata };
         await LeaderboardsService.Instance.AddPlayerScoreAsync(leaderboardID, score, opciones);
-         Debug.Log("Puntaje enviado: " + score);
+        Debug.Log("Puntaje enviado: " + score);
     }
 }

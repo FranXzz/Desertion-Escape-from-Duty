@@ -1,7 +1,5 @@
 ﻿using UnityEngine;
-using Unity.Services.Core;
 using Unity.Services.Authentication;
-using System.Threading.Tasks;
 
 public class PlayerNameManager : MonoBehaviour
 {
@@ -10,44 +8,10 @@ public class PlayerNameManager : MonoBehaviour
 
     private async void Start()
     {
-        await InitializeUGS();
-        await SignInAnonymously();
+        // La sesion la abre CuentaJugador (invitado o cuenta con usuario)
+        try { await CuentaJugador.Listo(); }
+        catch (System.Exception ex) { Debug.LogWarning("Sin conexion: " + ex.Message); return; }
         CheckForPlayerName();
-    }
-
-    // Inicializar UGS
-    private async Task InitializeUGS()
-    {
-        try
-        {
-            await UnityServices.InitializeAsync();
-            Debug.Log("UGS Initialized.");
-        }
-        catch (System.Exception ex)
-        {
-            Debug.LogError($"Error initializing UGS: {ex.Message}");
-        }
-    }
-
-    //  Iniciar sesión anónima
-    private async Task SignInAnonymously()
-    {
-        if (!AuthenticationService.Instance.IsSignedIn)
-        {
-            try
-            {
-                await AuthenticationService.Instance.SignInAnonymouslyAsync();
-                Debug.Log($"User signed in! Player ID: {AuthenticationService.Instance.PlayerId}");
-            }
-            catch (AuthenticationException ex)
-            {
-                Debug.LogError($"Authentication Error: {ex.Message}");
-            }
-            catch (RequestFailedException ex)
-            {
-                Debug.LogError($"Request Failed: {ex.Message}");
-            }
-        }
     }
 
     //  Revisar si el jugador ya tiene un nombre
