@@ -34,6 +34,13 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // F en la pantalla de Game Over: otra partida al toque, igual que el boton Retry
+        if (GameOverMenu != null && GameOverMenu.activeInHierarchy && Input.GetKeyDown(KeyCode.F) && pauseMenuScript != null)
+        {
+            pauseMenuScript.TryAgain();
+            return;
+        }
+
         float z = player.transform.position.z;
         if (z > ultimoZ && Time.timeScale > 0f) metros += (double)(z - ultimoZ) * Mathf.Clamp(multiplicadorMetros, 1f, MultiplicadorMax);
         ultimoZ = z;
