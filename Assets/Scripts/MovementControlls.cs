@@ -317,7 +317,7 @@ public class MovementControlls : MonoBehaviour
     private readonly System.Collections.Generic.Dictionary<Transform, Transform> raizCache =
         new System.Collections.Generic.Dictionary<Transform, Transform>();
 
-    Transform RaizObstaculo(Transform t)
+    public Transform RaizObstaculo(Transform t)
     {
         Transform r;
         if (raizCache.TryGetValue(t, out r) && r != null) return r;
@@ -328,7 +328,7 @@ public class MovementControlls : MonoBehaviour
         return r;
     }
 
-    static bool EsContenedorDeCalle(Transform p)
+    public static bool EsContenedorDeCalle(Transform p)
     {
         if (p.GetComponent<StreetPropsSpawner>() != null || p.GetComponent<RoadSpawner>() != null) return true;
         foreach (var c in p.GetComponentsInChildren<Collider>(true))

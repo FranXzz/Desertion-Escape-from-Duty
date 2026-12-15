@@ -10,7 +10,7 @@ using TMPro;
 // Cada uno muestra un indicador con barra de tiempo debajo de la distancia.
 public class PowerUps : MonoBehaviour
 {
-    public enum Tipo { DobleMetros, Kevlar, Botiquin, EMP }
+    public enum Tipo { DobleMetros, Kevlar, Botiquin, EMP, Granada }
     public static PowerUps I;
 
     public MovementControlls jugador;
@@ -63,6 +63,20 @@ public class PowerUps : MonoBehaviour
     RectTransform panelEMP;
     Image barraEMP;
     public bool EMPActivo { get { return Time.time < finEMP; } }
+    [Header("Granada")]
+    public GameObject prefabGranada;
+    [Range(0f, 1f)] public float chanceGranada = 0.12f; // en cada power-up que sale, si no tenes una guardada
+    public KeyCode teclaGranada = KeyCode.E;
+    public float rangoGranada = 32f;                    // metros por delante que limpia (los 3 carriles)
+    public AudioClip sonidoGranada;
+    public Color colorGranada = new Color(1f, 0.55f, 0.15f);
+    bool tieneGranada = false;
+    float granadaDesde;
+    RectTransform iconoGranada;
+    Vector2 posIconos;
+    AudioSource fuenteGranada;
+    public bool TieneGranada { get { return tieneGranada; } }
+
     readonly List<Renderer> contornos = new List<Renderer>();
     MaterialPropertyBlock mpb;
 
@@ -98,6 +112,15 @@ public class PowerUps : MonoBehaviour
         botiquinZ = jugador.transform.position.z + Random.Range(botiquinMinMetros, botiquinMaxMetros);
         ArmarContorno();
         ArmarHUD();
+        if (sonidoGranada != null)
+        {
+            var s = new GameObject("SonidoGranada");
+            s.transform.SetParent(transform, false);
+            fuenteGranada = s.AddComponent<AudioSource>();
+            fuenteGranada.playOnAwake = false; fuenteGranada.clip = sonidoGranada; fuenteGranada.spatialBlend = 0f; fuenteGranada.volume = 0.9f;
+            if (sonidoEMP != null) fuenteGranada.outputAudioMixerGroup = sonidoEMP.outputAudioMixerGroup;
+            s.AddComponent<AudioCategory>(); // respeta el volumen de efectos de Opciones
+        }
     }
 
     void Update()
@@ -115,6 +138,7 @@ public class PowerUps : MonoBehaviour
             if (Generar(botiquinZ, Tipo.Botiquin)) botiquinSalio = true;
             else botiquinZ += 11f;
         }
+        if (tieneGranada && !jugador.isGameOver && Time.timeScale > 0f && Input.GetKeyDown(teclaGranada)) LanzarGranada();
         // borrar los que quedaron atras
         for (int i = vivos.Count - 1; i >= 0; i--)
             if (vivos[i] == null || vivos[i].transform.position.z < jugador.transform.position.z - 10f)
@@ -192,15 +216,49 @@ public class PowerUps : MonoBehaviour
         if (flash != null) StartCoroutine(Destello(colorEMP));
         if (materialOnda != null)
         {
-            StartCoroutine(Onda(centro, false, 14f));                                  // anillo de frente a la camara
-            StartCoroutine(Onda(jugador.transform.position + Vector3.up * 0.5f, true, 24f)); // anillo por el piso
+            StartCoroutine(Onda(centro, false, 14f, colorEMP));                                  // anillo de frente a la camara
+            StartCoroutine(Onda(jugador.transform.position + Vector3.up * 0.5f, true, 24f, colorEMP)); // anillo por el piso
         }
         Cartel("EMP", colorEMP);
         vivos.Remove(p.gameObject);
         Destroy(p.gameObject);
     }
 
-    IEnumerator Onda(Vector3 pos, bool acostada, float tamFinal)
+    // Granada: explota adelante y saca volando los obstaculos que haya en el rango, en los 3 carriles.
+    // Usa RaizObstaculo como el kevlar, asi nunca vuela la calle ni sus SpawnTrigger.
+    void LanzarGranada()
+    {
+        tieneGranada = false;
+        Vector3 pj = jugador.transform.position;
+        Vector3 zona = new Vector3(0f, 1.5f, pj.z + 1.5f + rangoGranada * 0.5f);
+        var cols = Physics.OverlapBox(zona, new Vector3(jugador.laneDistance * 1.5f + 0.6f, 3f, rangoGranada * 0.5f), Quaternion.identity, ~0, QueryTriggerInteraction.Collide);
+        var raices = new HashSet<Transform>();
+        foreach (var c in cols)
+        {
+            if (!c.enabled || !c.CompareTag("Obstacle")) continue;
+            var r = jugador.RaizObstaculo(c.transform);
+            if (r == null || r == jugador.transform || MovementControlls.EsContenedorDeCalle(r)) continue;
+            raices.Add(r);
+        }
+        foreach (var r in raices)
+        {
+            Chispas(r.position + Vector3.up, colorGranada, 18, 7f);
+            Apartar(r);
+        }
+        Vector3 centro = new Vector3(pj.x, 1f, pj.z + 12f);
+        if (fuenteGranada != null) { fuenteGranada.pitch = Random.Range(0.93f, 1.05f); fuenteGranada.Play(); }
+        if (camara != null) camara.Sacudir(0.6f, 0.55f);
+        Chispas(centro, colorGranada, 50, 11f);
+        if (flash != null) StartCoroutine(Destello(colorGranada));
+        if (materialOnda != null)
+        {
+            StartCoroutine(Onda(centro, true, 20f, colorGranada));
+            StartCoroutine(Onda(centro + Vector3.up * 0.5f, false, 9f, colorGranada));
+        }
+        Cartel("BOOM!", colorGranada);
+    }
+
+    IEnumerator Onda(Vector3 pos, bool acostada, float tamFinal, Color colOnda)
     {
         var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
         Destroy(q.GetComponent<Collider>());
@@ -217,7 +275,7 @@ public class PowerUps : MonoBehaviour
             float k = t / dur;
             q.transform.position = pos + (acostada ? Vector3.zero : Vector3.forward * jugador.forwardSpeed * t);
             q.transform.localScale = Vector3.one * Mathf.Lerp(0.5f, tamFinal, 1f - (1f - k) * (1f - k));
-            var c = colorEMP; c.a = 1f - k;
+            var c = colOnda; c.a = 1f - k;
             mpbO.SetColor("_BaseColor", c);
             r.SetPropertyBlock(mpbO);
             yield return null;
@@ -229,12 +287,13 @@ public class PowerUps : MonoBehaviour
     {
         Tipo tipo = Random.value < chanceKevlar ? Tipo.Kevlar : Tipo.DobleMetros;
         if (prefabEMP != null && Random.value < chanceEMP) tipo = Tipo.EMP;
+        else if (prefabGranada != null && !tieneGranada && Random.value < chanceGranada) tipo = Tipo.Granada;
         Generar(z, tipo);
     }
 
     bool Generar(float z, Tipo tipo)
     {
-        GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : tipo == Tipo.Botiquin ? prefabBotiquin : tipo == Tipo.EMP ? prefabEMP : prefabDoble;
+        GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : tipo == Tipo.Botiquin ? prefabBotiquin : tipo == Tipo.EMP ? prefabEMP : tipo == Tipo.Granada ? prefabGranada : prefabDoble;
         if (prefab == null) return false;
         // buscar un carril y una posicion sin obstaculos cerca (los obstaculos estan cada 11 m)
         int[] carriles = { -1, 0, 1 };
@@ -264,7 +323,7 @@ public class PowerUps : MonoBehaviour
     public void Recoger(PowerUpPickup p)
     {
         if (p.tipo == Tipo.EMP) { ExplotarEMP(p); return; }
-        Color col = p.tipo == Tipo.Kevlar ? colorKevlar : p.tipo == Tipo.Botiquin ? colorBotiquin : colorDoble;
+        Color col = p.tipo == Tipo.Kevlar ? colorKevlar : p.tipo == Tipo.Botiquin ? colorBotiquin : p.tipo == Tipo.Granada ? colorGranada : colorDoble;
         if (p.tipo == Tipo.DobleMetros)
         {
             finDoble = Time.time + duracionDoble;
@@ -275,13 +334,19 @@ public class PowerUps : MonoBehaviour
             finKevlar = Time.time + duracionKevlar;
             Cartel("KEVLAR", col);
         }
+        else if (p.tipo == Tipo.Granada)
+        {
+            tieneGranada = true;
+            granadaDesde = Time.unscaledTime;
+            Cartel("GRENADE [" + teclaGranada + "]", col);
+        }
         else
         {
             tieneBotiquin = true;
             botiquinDesde = Time.unscaledTime;
             Cartel("MEDKIT", col);
         }
-        if (sonidoAgarrar != null) { sonidoAgarrar.pitch = p.tipo == Tipo.Kevlar ? 0.85f : p.tipo == Tipo.Botiquin ? 0.75f : 1.05f; sonidoAgarrar.Play(); }
+        if (sonidoAgarrar != null) { sonidoAgarrar.pitch = p.tipo == Tipo.Kevlar ? 0.85f : p.tipo == Tipo.Botiquin ? 0.75f : p.tipo == Tipo.Granada ? 0.65f : 1.05f; sonidoAgarrar.Play(); }
         Chispas(p.transform.position, col, 24, 4f);
         vivos.Remove(p.gameObject);
         Destroy(p.gameObject);
@@ -393,6 +458,7 @@ public class PowerUps : MonoBehaviour
         panelDoble = Indicador(canvas, hud, fondo, "x2", colorDoble, 0, out barraDoble);
         panelKevlar = Indicador(canvas, hud, fondo, "KEVLAR", colorKevlar, 1, out barraKevlar);
         iconoBotiquin = IconoBotiquin(canvas, hud, fondo);
+        iconoGranada = IconoGranada(canvas, hud, fondo);
         panelEMP = Indicador(canvas, hud, fondo, "EMP", colorEMP, 2, out barraEMP);
 
         var f = new GameObject("PU_Destello", typeof(RectTransform), typeof(Image));
@@ -475,6 +541,74 @@ public class PowerUps : MonoBehaviour
         return r;
     }
 
+    // Icono de la granada: caja oscura del HUD con una granada de mano y la tecla para usarla.
+    // Va al lado del botiquin (o en su lugar si no lo tenes).
+    RectTransform IconoGranada(Transform canvas, RectTransform hud, Image fondo)
+    {
+        var go = new GameObject("PU_Granada", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(canvas, false);
+        var r = (RectTransform)go.transform;
+        r.anchorMin = r.anchorMax = hud.anchorMin; r.pivot = new Vector2(0, 1);
+        float lado = hud.sizeDelta.y;
+        r.sizeDelta = new Vector2(lado, lado);
+        posIconos = hud.anchoredPosition + new Vector2(hud.sizeDelta.x + 12, 0);
+        r.anchoredPosition = posIconos;
+        var img = go.GetComponent<Image>();
+        if (fondo != null) { img.sprite = fondo.sprite; img.type = fondo.type; img.color = fondo.color; img.pixelsPerUnitMultiplier = fondo.pixelsPerUnitMultiplier; }
+        else img.color = new Color(0.1f, 0.11f, 0.12f, 0.78f);
+        img.raycastTarget = false;
+        Sprite circulo = SpriteCirculo(0f), aro = SpriteCirculo(0.62f);
+        System.Func<string, Vector2, Vector2, Color, Sprite, float, Image> Pieza = (n, tam, pos, col, spr, rot) =>
+        {
+            var g = new GameObject(n, typeof(RectTransform), typeof(Image));
+            g.transform.SetParent(go.transform, false);
+            var gr = (RectTransform)g.transform; gr.anchorMin = gr.anchorMax = new Vector2(0.5f, 0.5f);
+            gr.sizeDelta = tam * lado; gr.anchoredPosition = pos * lado; gr.localRotation = Quaternion.Euler(0, 0, rot);
+            var gi = g.GetComponent<Image>(); gi.color = col; gi.sprite = spr; gi.raycastTarget = false;
+            return gi;
+        };
+        var gris = new Color(0.68f, 0.68f, 0.66f);
+        Pieza("Aro", new Vector2(0.15f, 0.15f), new Vector2(-0.13f, 0.2f), gris, aro, 0f);
+        Pieza("Palanca", new Vector2(0.06f, 0.3f), new Vector2(0.1f, 0.08f), gris, null, -18f);
+        Pieza("Tapa", new Vector2(0.17f, 0.09f), new Vector2(0f, 0.19f), gris, null, 0f);
+        Pieza("Cuerpo", new Vector2(0.4f, 0.46f), new Vector2(0f, -0.07f), new Color(0.38f, 0.45f, 0.22f), circulo, 0f);
+        var raya = new Color(0.2f, 0.25f, 0.11f);
+        Pieza("RayaH", new Vector2(0.36f, 0.035f), new Vector2(0f, -0.07f), raya, null, 0f);
+        Pieza("RayaV", new Vector2(0.035f, 0.42f), new Vector2(0f, -0.07f), raya, null, 0f);
+        Pieza("Brillo", new Vector2(0.09f, 0.11f), new Vector2(-0.09f, 0.03f), new Color(1f, 1f, 1f, 0.35f), circulo, 0f);
+
+        var t = new GameObject("Tecla", typeof(RectTransform));
+        t.transform.SetParent(go.transform, false);
+        var tr = (RectTransform)t.transform; tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(1f, 0f);
+        tr.sizeDelta = new Vector2(lado * 0.6f, lado * 0.32f); tr.anchoredPosition = new Vector2(-lado * 0.07f, lado * 0.04f);
+        var tm = t.AddComponent<TextMeshProUGUI>();
+        string tecla = teclaGranada.ToString();
+        tm.font = gameManager.uiDistance.font; tm.fontSize = lado * (tecla.Length > 1 ? 0.16f : 0.26f); tm.color = Color.white; tm.text = tecla;
+        tm.alignment = TextAlignmentOptions.BottomRight; tm.raycastTarget = false;
+        go.SetActive(false);
+        return r;
+    }
+
+    // Circulo (o aro, si interior > 0) blanco con borde suave, para teñir con el color de la Image.
+    static Sprite SpriteCirculo(float interior)
+    {
+        const int n = 64;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        var px = new Color32[n * n];
+        float rad = n * 0.5f - 1f, rIn = rad * interior;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f));
+                float a = Mathf.Clamp01(rad - d + 0.5f);
+                if (interior > 0f) a *= Mathf.Clamp01(d - rIn + 0.5f);
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(a * 255));
+            }
+        tex.SetPixels32(px); tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+    }
+
     void SonarFin(float pitch)
     {
         if (sonidoFin == null) return;
@@ -507,6 +641,18 @@ public class PowerUps : MonoBehaviour
             {
                 float k = Mathf.Clamp01((Time.unscaledTime - botiquinDesde) / 0.35f);
                 iconoBotiquin.localScale = Vector3.one * (k < 1f ? Mathf.Lerp(0.3f, 1f, k) + Mathf.Sin(k * Mathf.PI) * 0.25f : 1f);
+            }
+        }
+        if (iconoGranada != null)
+        {
+            bool on = tieneGranada && !fin;
+            if (iconoGranada.gameObject.activeSelf != on) iconoGranada.gameObject.SetActive(on);
+            if (on)
+            {
+                bool conBotiquin = iconoBotiquin != null && iconoBotiquin.gameObject.activeSelf;
+                iconoGranada.anchoredPosition = posIconos + (conBotiquin ? new Vector2(iconoGranada.sizeDelta.x + 12, 0) : Vector2.zero);
+                float k = Mathf.Clamp01((Time.unscaledTime - granadaDesde) / 0.35f);
+                iconoGranada.localScale = Vector3.one * (k < 1f ? Mathf.Lerp(0.3f, 1f, k) + Mathf.Sin(k * Mathf.PI) * 0.25f : 1f);
             }
         }
         // mientras esta el x2 el numero de metros se pone dorado y late
