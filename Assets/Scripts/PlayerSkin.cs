@@ -14,7 +14,7 @@ public class PlayerSkin : MonoBehaviour
         public string nombre;
         public GameObject modelo;      // FBX del personaje. Vacío = modelo actual de la escena
         public Avatar avatar;          // avatar humanoide de ese FBX
-        public AudioClip sonidoMuerte; // vacío = se usa el actual
+        public AudioClip[] sonidosMuerte; // una al azar por partida; vacío = se usa el actual
         public AudioClip[] sonidosSalto; // vacío = se usan los actuales
     }
 
@@ -37,7 +37,11 @@ public class PlayerSkin : MonoBehaviour
         MovementControlls mc = GetComponent<MovementControlls>();
         if (mc != null)
         {
-            if (s.sonidoMuerte != null && mc.deathSound != null) mc.deathSound.clip = s.sonidoMuerte;
+            if (s.sonidosMuerte != null && s.sonidosMuerte.Length > 0 && mc.deathSound != null)
+            {
+                AudioClip m = s.sonidosMuerte[Random.Range(0, s.sonidosMuerte.Length)];
+                if (m != null) mc.deathSound.clip = m;
+            }
             if (s.sonidosSalto != null && s.sonidosSalto.Length > 0) mc.jumpClips = s.sonidosSalto;
         }
     }
