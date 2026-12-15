@@ -3,8 +3,8 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
-// Clima de la partida: al empezar cada run se sortea si llueve. Si toca lluvia:
-// gotas en pantalla (LluviaUI, un draw call), luz y cielo mas apagados, niebla mas cerrada, color mas frio,
+// Clima de la partida: al empezar cada run se sortea si llueve. Si toca lluvia (3D, en el mundo):
+// gotas y salpicaduras con Particle System que sigue a la camara, luz y cielo mas apagados, niebla mas cerrada, color mas frio,
 // sonido de lluvia y algun relampago con trueno. Los sonidos se sintetizan al arrancar (0 KB en el build).
 // Solo visual: no cambia la jugabilidad. Lo que se toca es estado de la escena, asi que al salir de Play vuelve solo.
 public class ClimaRun : MonoBehaviour
@@ -21,6 +21,14 @@ public class ClimaRun : MonoBehaviour
     public Color colorNiebla = new Color(0.36f, 0.39f, 0.43f);
     [Range(0f, 1f)] public float volumenLluvia = 0.35f;
     public Vector2 cadaRelampago = new Vector2(10f, 25f); // segundos entre relampagos
+
+    [Header("Lluvia 3D")]
+    public Material materialGota;          // Tools/Remaster/Clima/Materiales de lluvia los crea y asigna
+    public Material materialSalpicadura;
+    public int gotasPorSegundo = 1800;
+    public int maxGotas = 2500;
+    public int salpicadurasPorSegundo = 260;
+    public float alturaSuelo = 0.2f;        // altura de la calle (donde salpica)
 
     public bool Lloviendo { get; private set; }
 
@@ -70,10 +78,89 @@ public class ClimaRun : MonoBehaviour
         ca.colorFilter.Override(new Color(0.9f, 0.95f, 1f));
         vol.sharedProfile = perfil;
 
+        ArmarLluvia3D();
         ArmarPantalla();
         ArmarSonido();
         proximoRelampago = Time.time + Random.Range(cadaRelampago.x * 0.5f, cadaRelampago.y);
     }
+
+    // Lluvia en el mundo: un emisor de gotas estiradas arriba y adelante de la camara (simula en espacio de mundo,
+    // asi el soldado las atraviesa al correr) y otro de salpicaduras sobre la calle.
+    void ArmarLluvia3D()
+    {
+        var cam = Camera.main;
+        if (cam == null || materialGota == null) return;
+        var seguidor = new GameObject("Clima_Lluvia3D").transform;
+        seguidor.SetParent(transform, false);
+        this.seguidor = seguidor; camara = cam.transform;
+        SeguirCamara();
+
+        // gotas
+        var ps = Sistema("Gotas", seguidor, materialGota, maxGotas);
+        var main = ps.main;
+        main.startLifetime = 1.1f;
+        main.startSpeed = 0f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.018f, 0.03f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.8f, 0.85f, 0.92f, 0.35f), new Color(0.85f, 0.9f, 1f, 0.6f));
+        var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
+        vel.x = new ParticleSystem.MinMaxCurve(-1.5f, -0.8f); vel.y = new ParticleSystem.MinMaxCurve(-24f, -19f); vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+        var em = ps.emission; em.rateOverTime = gotasPorSegundo;
+        var sh = ps.shape; sh.enabled = true; sh.shapeType = ParticleSystemShapeType.Box;
+        sh.position = new Vector3(0f, 16f, 22f); sh.scale = new Vector3(30f, 2f, 50f);
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.035f; r.lengthScale = 1f;
+
+        // salpicaduras sobre la calle
+        var sp = Sistema("Salpicaduras", seguidor, materialSalpicadura, 400);
+        var m2 = sp.main;
+        m2.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.3f);
+        m2.startSpeed = 0f;
+        m2.startSize = new ParticleSystem.MinMaxCurve(0.15f, 0.3f);
+        m2.startColor = new Color(0.85f, 0.9f, 1f, 0.45f);
+        var em2 = sp.emission; em2.rateOverTime = salpicadurasPorSegundo;
+        var sh2 = sp.shape; sh2.enabled = true; sh2.shapeType = ParticleSystemShapeType.Box;
+        sh2.position = new Vector3(0f, alturaSuelo + 0.03f, 16f); sh2.scale = new Vector3(14f, 0f, 30f);
+        var tam = sp.sizeOverLifetime; tam.enabled = true; tam.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.3f, 1f, 1.2f));
+        var col = sp.colorOverLifetime; col.enabled = true;
+        var gr = new Gradient();
+        gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                   new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+        col.color = gr;
+        var r2 = sp.GetComponent<ParticleSystemRenderer>();
+        r2.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
+        sp.transform.localPosition = Vector3.zero;
+        salpicaduras = sp.transform;
+    }
+
+    ParticleSystem Sistema(string nombre, Transform padre, Material mat, int max)
+    {
+        var go = new GameObject(nombre);
+        go.transform.SetParent(padre, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = max; main.playOnAwake = false; main.loop = true;
+        main.scalingMode = ParticleSystemScalingMode.Shape;
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = mat;
+        r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+        ps.Play();
+        return ps;
+    }
+
+    Transform seguidor, camara, salpicaduras;
+
+    // el emisor va con la camara en X/Z, a la altura del suelo; las salpicaduras se quedan en la calle
+    void SeguirCamara()
+    {
+        if (seguidor == null || camara == null) return;
+        var p = camara.position;
+        seguidor.position = new Vector3(p.x, 0f, p.z);
+        seguidor.rotation = Quaternion.identity;
+    }
+
+    void LateUpdate() { SeguirCamara(); }
 
     void ArmarPantalla()
     {
@@ -91,12 +178,7 @@ public class ClimaRun : MonoBehaviour
         scaler.referenceResolution = scalerHud != null ? scalerHud.referenceResolution : new Vector2(2560, 1440);
         scaler.matchWidthOrHeight = scalerHud != null ? scalerHud.matchWidthOrHeight : 0.5f;
 
-        var g = new GameObject("Gotas", typeof(RectTransform));
-        g.transform.SetParent(go.transform, false);
-        Estirar((RectTransform)g.transform);
-        var lluvia = g.AddComponent<LluviaUI>();
-        lluvia.color = new Color(0.85f, 0.9f, 1f, 1f);
-
+        // solo el destello del relampago va en pantalla; la lluvia es 3D
         var d = new GameObject("Relampago", typeof(RectTransform), typeof(Image));
         d.transform.SetParent(go.transform, false);
         Estirar((RectTransform)d.transform);
