@@ -40,9 +40,13 @@ public class PlayerSkin : MonoBehaviour
             if (s.sonidosMuerte != null && s.sonidosMuerte.Length > 0 && mc.deathSound != null)
             {
                 AudioClip m = s.sonidosMuerte[Random.Range(0, s.sonidosMuerte.Length)];
-                if (m != null) mc.deathSound.clip = m;
+                if (m != null) { mc.deathSound.clip = m; m.LoadAudioData(); } // cargada desde ya, para que suene justo al morir
             }
-            if (s.sonidosSalto != null && s.sonidosSalto.Length > 0) mc.jumpClips = s.sonidosSalto;
+            if (s.sonidosSalto != null && s.sonidosSalto.Length > 0)
+            {
+                mc.jumpClips = s.sonidosSalto;
+                foreach (AudioClip c in s.sonidosSalto) if (c != null) c.LoadAudioData();
+            }
         }
     }
 
