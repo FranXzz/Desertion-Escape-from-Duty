@@ -46,7 +46,7 @@ public class PowerUps : MonoBehaviour
     [Header("Kevlar")]
     public float duracionKevlar = 15f;
     public float invulnerableTrasChoque = 0.7f; // despues de aguantar un choque, un ratito sin poder morir
-    public Color colorKevlar = new Color(0.45f, 0.8f, 1f);
+    public Color colorKevlarHud = new Color(0.96f, 0.97f, 1f); // estetica blanca (HUD, cartel y chispas)
     public Material materialContorno;           // borde blanco que titila alrededor del soldado mientras lo tiene
     public float anchoContorno = 0.008f;
     public float pausaTitileo = 1.6f;           // segundos entre un titileo y el siguiente
@@ -58,7 +58,8 @@ public class PowerUps : MonoBehaviour
     public float botiquinMaxMetros = 8000f;
     float botiquinZ;
     public Color colorBotiquin = new Color(0.95f, 0.25f, 0.22f);
-    bool tieneBotiquin = false, botiquinSalio = false;
+    public float intervaloBotiquin = 10000f;     // despues del primero, sale uno cada esta cantidad de metros
+    bool tieneBotiquin = false;
     float botiquinDesde;
     RectTransform iconoBotiquin;
     public bool TieneBotiquin { get { return tieneBotiquin; } }
@@ -145,10 +146,11 @@ public class PowerUps : MonoBehaviour
             Generar(proximoZ);
             proximoZ += Random.Range(distanciaMin, distanciaMax);
         }
-        // el botiquin: uno por partida, en su punto (si justo hay obstaculos, unos metros mas adelante)
-        if (!botiquinSalio && prefabBotiquin != null && botiquinZ < jugador.transform.position.z + generarAdelante)
+        // el botiquin: el primero en un punto al azar del rango, despues uno cada intervaloBotiquin metros
+        // (si justo hay obstaculos, unos metros mas adelante)
+        if (prefabBotiquin != null && botiquinZ < jugador.transform.position.z + generarAdelante)
         {
-            if (Generar(botiquinZ, Tipo.Botiquin)) botiquinSalio = true;
+            if (Generar(botiquinZ, Tipo.Botiquin)) botiquinZ += Mathf.Max(intervaloBotiquin, 1000f);
             else botiquinZ += 11f;
         }
         if (tieneGranada && !jugador.isGameOver && Time.timeScale > 0f && Input.GetKeyDown(teclaGranada)) LanzarGranada();
@@ -337,7 +339,7 @@ public class PowerUps : MonoBehaviour
     public void Recoger(PowerUpPickup p)
     {
         if (p.tipo == Tipo.EMP) { ExplotarEMP(p); return; }
-        Color col = p.tipo == Tipo.Kevlar ? colorKevlar : p.tipo == Tipo.Botiquin ? colorBotiquin : p.tipo == Tipo.Granada ? colorGranada : p.tipo == Tipo.CuadrupleMetros ? colorCuadruple : colorDoble;
+        Color col = p.tipo == Tipo.Kevlar ? colorKevlarHud : p.tipo == Tipo.Botiquin ? colorBotiquin : p.tipo == Tipo.Granada ? colorGranada : p.tipo == Tipo.CuadrupleMetros ? colorCuadruple : colorDoble;
         if (p.tipo == Tipo.DobleMetros)
         {
             finDoble = Time.time + duracionDoble;
@@ -380,7 +382,7 @@ public class PowerUps : MonoBehaviour
         if (KevlarActivo)
         {
             finKevlar = -1f;
-            col = colorKevlar;
+            col = colorKevlarHud;
             Cartel("KEVLAR BROKEN", col);
         }
         else if (tieneBotiquin)
@@ -475,7 +477,7 @@ public class PowerUps : MonoBehaviour
         colorMetros = gameManager.uiDistance.color;
         var fondo = hud.GetComponent<Image>();
         panelDoble = Indicador(canvas, hud, fondo, "x2", colorDoble, 0, out barraDoble, true);
-        panelKevlar = Indicador(canvas, hud, fondo, "KEVLAR", colorKevlar, 1, out barraKevlar);
+        panelKevlar = Indicador(canvas, hud, fondo, "KEVLAR", colorKevlarHud, 1, out barraKevlar);
         iconoBotiquin = IconoBotiquin(canvas, hud, fondo);
         iconoGranada = IconoGranada(canvas, hud, fondo);
         panelEMP = Indicador(canvas, hud, fondo, "EMP", colorEMP, 2, out barraEMP);
