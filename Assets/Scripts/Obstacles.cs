@@ -11,6 +11,9 @@ public class Obstacles : MonoBehaviour
     private float keepBehind = 8f; // se borran apenas quedan esta distancia detras de la camara
     private bool lastWasEmpty = false;
     private int lastIndex = -1;
+    private float lastWideZ = -9999f; // z del ultimo obstaculo que tapa 2 o mas carriles
+    public float minWideGap = 33f;      // distancia minima entre dos obstaculos anchos (m)
+    public float wideReaction = 0.7f;   // ademas, segundos de reaccion a la velocidad actual
     private float spawnAhead = 340f; // generar hasta esta distancia delante del jugador (dentro de la niebla, asi no se ven aparecer)
 
     public List<GameObject> obstacles; // lista de prefabs de obstaculos
@@ -33,6 +36,21 @@ public class Obstacles : MonoBehaviour
         }
     }
 
+    // Los prefabs anchos se reconocen por el nombre: IzqCentro, CentroDer, IzqDer o Todo.
+    static bool EsAncho(GameObject p)
+    {
+        if (p == null) return false;
+        string s = p.name;
+        return s.Contains("IzqCentro") || s.Contains("CentroDer") || s.Contains("IzqDer") || s.Contains("_Todo");
+    }
+
+    float DistanciaMinimaAncho()
+    {
+        MovementControlls mc = player != null ? player.GetComponent<MovementControlls>() : null;
+        float v = mc != null ? mc.forwardSpeed : 0f;
+        return Mathf.Max(minWideGap, v * wideReaction);
+    }
+
     public void SpawnObstacles()
     {
         // Antes se generaban 4 lugares por tramo y al principio aparecian a pocos metros.
@@ -50,6 +68,14 @@ public class Obstacles : MonoBehaviour
             {
                 int idx = Random.Range(0, obstacles.Count);
                 if (idx == lastIndex && obstacles.Count > 1) idx = (idx + 1 + Random.Range(0, obstacles.Count - 1)) % obstacles.Count; // no repetir el mismo seguido
+                // Dos obstaculos de 2+ carriles muy seguidos son casi imposibles de pasar: si toca uno ancho
+                // y el anterior ancho esta cerca, se elige uno de un solo carril.
+                if (EsAncho(obstacles[idx]) && lastSpawnZ - lastWideZ < DistanciaMinimaAncho())
+                {
+                    int intentos = 0;
+                    while (EsAncho(obstacles[idx]) && intentos < 30) { idx = Random.Range(0, obstacles.Count); intentos++; }
+                }
+                if (EsAncho(obstacles[idx])) lastWideZ = lastSpawnZ;
                 lastIndex = idx;
                 GameObject obstacle = obstacles[idx];
                 GameObject instance = Instantiate(obstacle, new Vector3(0, 0.25f, lastSpawnZ), obstacle.transform.rotation);
