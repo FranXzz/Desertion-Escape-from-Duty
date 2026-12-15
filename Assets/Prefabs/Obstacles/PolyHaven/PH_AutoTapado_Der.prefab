@@ -60,7 +60,7 @@ Transform:
   m_GameObject: {fileID: 8494238944734993670}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3.1, y: 2.97, z: 0.1353581}
+  m_LocalPosition: {x: 2.8906488, y: 2.97, z: 0.088129066}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -85,7 +85,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.4622717, y: 5.56, z: 7.993284}
+  m_Size: {x: 2.254221, y: 5.56, z: 5.2042794}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &5792561975480473370
 PrefabInstance:
@@ -97,27 +97,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: d8f719563ed6dba43a6580bf47e91bb9, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.6
+      value: 1.0417304
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d8f719563ed6dba43a6580bf47e91bb9, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.6
+      value: 1.0417304
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d8f719563ed6dba43a6580bf47e91bb9, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.6
+      value: 1.0417304
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d8f719563ed6dba43a6580bf47e91bb9, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.1728697
+      value: 2.938093
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d8f719563ed6dba43a6580bf47e91bb9, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.20000008
+      value: 0.20000003
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d8f719563ed6dba43a6580bf47e91bb9, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.044618845
+      value: -0.029050589
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d8f719563ed6dba43a6580bf47e91bb9, type: 3}
       propertyPath: m_LocalRotation.w

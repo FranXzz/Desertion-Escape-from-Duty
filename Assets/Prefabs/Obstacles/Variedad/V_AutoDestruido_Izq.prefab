@@ -79,7 +79,7 @@ Transform:
   m_GameObject: {fileID: 4150985425930395924}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.680528, y: 0.97, z: -1.6341767}
+  m_LocalPosition: {x: -2.6256666, y: 0.97, z: -1.1375608}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -104,7 +104,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.2589505, y: 1.56, z: 3}
+  m_Size: {x: 2.268576, y: 1.56, z: 2.0883188}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5653691675357779543
 GameObject:
@@ -132,7 +132,7 @@ Transform:
   m_GameObject: {fileID: 5653691675357779543}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.680528, y: 0.9801092, z: 0}
+  m_LocalPosition: {x: -2.6256666, y: 0.74, z: -0.0000000724539}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -157,7 +157,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 3
-  m_Size: {x: 3.621056, y: 1.5802184, z: 5.376204}
+  m_Size: {x: 2.52064, y: 1.1, z: 3.7424095}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7118776916189742333
 GameObject:
@@ -205,8 +205,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7118776916189742333}
   serializedVersion: 2
-  m_LocalReferencePoint: {x: -2.5, y: 0.9801092, z: -1.3091769}
-  m_Size: 7.9945564
+  m_LocalReferencePoint: {x: -2.5, y: 0.73999995, z: -1.7176255}
+  m_Size: 7.177659
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -295,8 +295,8 @@ Transform:
   m_GameObject: {fileID: 8059176120336934967}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.99939084, z: 0, w: 0.034899496}
-  m_LocalPosition: {x: -2.6, y: 0.19, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -2.5696106, y: 0.18999998, z: -0.0000000724539}
+  m_LocalScale: {x: 0.6961063, y: 0.6961063, z: 0.6961063}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8338451836955197111}

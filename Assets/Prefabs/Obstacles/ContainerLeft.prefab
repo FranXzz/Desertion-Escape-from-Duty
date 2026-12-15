@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 3178397640306800848}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -1, z: -0, w: 0}
-  m_LocalPosition: {x: 1.8848755, y: 2.97, z: 0.81891435}
+  m_LocalPosition: {x: 2.1240602, y: 2.97, z: 0.8189143}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -51,7 +51,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 6.293967, y: 5.56, z: 2.5251179}
+  m_Size: {x: 3.8466244, y: 5.56, z: 1.5432525}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &3353501808085126717
 GameObject:
@@ -107,16 +107,28 @@ PrefabInstance:
       value: Obstacle
       objectReference: {fileID: 0}
     - target: {fileID: 6838515600068371266, guid: 454f6603b02b2cc4d8200fd9c7f6d675, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.6111606
+      objectReference: {fileID: 0}
+    - target: {fileID: 6838515600068371266, guid: 454f6603b02b2cc4d8200fd9c7f6d675, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.6111606
+      objectReference: {fileID: 0}
+    - target: {fileID: 6838515600068371266, guid: 454f6603b02b2cc4d8200fd9c7f6d675, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.6111606
+      objectReference: {fileID: 0}
+    - target: {fileID: 6838515600068371266, guid: 454f6603b02b2cc4d8200fd9c7f6d675, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.53
+      value: 1.9071742
       objectReference: {fileID: 0}
     - target: {fileID: 6838515600068371266, guid: 454f6603b02b2cc4d8200fd9c7f6d675, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.2
+      value: 0.20000002
       objectReference: {fileID: 0}
     - target: {fileID: 6838515600068371266, guid: 454f6603b02b2cc4d8200fd9c7f6d675, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.7947941
+      value: 0.80417293
       objectReference: {fileID: 0}
     - target: {fileID: 6838515600068371266, guid: 454f6603b02b2cc4d8200fd9c7f6d675, type: 3}
       propertyPath: m_LocalRotation.w
