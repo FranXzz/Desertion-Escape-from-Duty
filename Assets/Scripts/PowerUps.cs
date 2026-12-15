@@ -5,12 +5,12 @@ using UnityEngine.UI;
 using TMPro;
 
 // Power-ups que aparecen cada tanto en un carril al azar (en un hueco sin obstaculo) y se recogen al tocarlos.
-//  - Doble de metros: mientras dura, los metros suman el doble.
+//  - Bebida energetica x2 (azul) / x4 (violeta, rara): mientras dura, los metros suman el doble / el cuadruple.
 //  - Kevlar: aguanta el proximo choque (de frente o de costado) mientras dura.
 // Cada uno muestra un indicador con barra de tiempo debajo de la distancia.
 public class PowerUps : MonoBehaviour
 {
-    public enum Tipo { DobleMetros, Kevlar, Botiquin, EMP, Granada }
+    public enum Tipo { DobleMetros, Kevlar, Botiquin, EMP, Granada, CuadrupleMetros }
     public static PowerUps I;
 
     public MovementControlls jugador;
@@ -26,10 +26,22 @@ public class PowerUps : MonoBehaviour
     public float generarAdelante = 150f;    // se generan esta distancia delante del jugador (dentro de la niebla)
     public float primeraDistancia = 90f;
 
-    [Header("Doble de metros")]
+    [Header("Bebida energetica x2 (azul)")]
     public float duracionDoble = 12f;
-    public float multiplicador = 2f;
-    public Color colorDoble = new Color(1f, 0.78f, 0.25f);
+    public Color colorDoble = new Color(0.22f, 0.58f, 1f);
+
+    [Header("Bebida energetica x4 (violeta, rara)")]
+    public GameObject prefabCuadruple;
+    [Range(0f, 0.2f)] public float chanceCuadruple = 0.04f; // en cada power-up que sale: mucho mas dificil que la x2
+    public float duracionCuadruple = 10f;
+    public Color colorCuadruple = new Color(0.72f, 0.38f, 1f);
+    float finCuadruple = -1f;
+    RectTransform panelCuadruple;
+    Image barraCuadruple;
+    public bool CuadrupleActivo { get { return Time.time < finCuadruple; } }
+
+    // Los multiplicadores son fijos (no editables): solo existen x1, x2 y x4. GameManager tambien los acota.
+    const float MultDoble = 2f, MultCuadruple = 4f;
 
     [Header("Kevlar")]
     public float duracionKevlar = 15f;
@@ -148,7 +160,7 @@ public class PowerUps : MonoBehaviour
                 vivos.RemoveAt(i);
             }
 
-        if (gameManager != null) gameManager.multiplicadorMetros = DobleActivo && !jugador.isGameOver ? Mathf.Clamp(multiplicador, 1f, 2f) : 1f; // tope x2
+        if (gameManager != null) gameManager.multiplicadorMetros = jugador.isGameOver ? 1f : CuadrupleActivo ? MultCuadruple : DobleActivo ? MultDoble : 1f; // tope x4
         ActualizarContorno();
         ActualizarHUD();
     }
@@ -288,13 +300,14 @@ public class PowerUps : MonoBehaviour
     {
         Tipo tipo = Random.value < chanceKevlar ? Tipo.Kevlar : Tipo.DobleMetros;
         if (prefabEMP != null && Random.value < chanceEMP) tipo = Tipo.EMP;
+        else if (prefabCuadruple != null && Random.value < chanceCuadruple) tipo = Tipo.CuadrupleMetros;
         else if (prefabGranada != null && !tieneGranada && Random.value < chanceGranada) tipo = Tipo.Granada;
         Generar(z, tipo);
     }
 
     bool Generar(float z, Tipo tipo)
     {
-        GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : tipo == Tipo.Botiquin ? prefabBotiquin : tipo == Tipo.EMP ? prefabEMP : tipo == Tipo.Granada ? prefabGranada : prefabDoble;
+        GameObject prefab = tipo == Tipo.Kevlar ? prefabKevlar : tipo == Tipo.Botiquin ? prefabBotiquin : tipo == Tipo.EMP ? prefabEMP : tipo == Tipo.Granada ? prefabGranada : tipo == Tipo.CuadrupleMetros ? prefabCuadruple : prefabDoble;
         if (prefab == null) return false;
         // buscar un carril y una posicion sin obstaculos cerca (los obstaculos estan cada 11 m)
         int[] carriles = { -1, 0, 1 };
@@ -324,11 +337,16 @@ public class PowerUps : MonoBehaviour
     public void Recoger(PowerUpPickup p)
     {
         if (p.tipo == Tipo.EMP) { ExplotarEMP(p); return; }
-        Color col = p.tipo == Tipo.Kevlar ? colorKevlar : p.tipo == Tipo.Botiquin ? colorBotiquin : p.tipo == Tipo.Granada ? colorGranada : colorDoble;
+        Color col = p.tipo == Tipo.Kevlar ? colorKevlar : p.tipo == Tipo.Botiquin ? colorBotiquin : p.tipo == Tipo.Granada ? colorGranada : p.tipo == Tipo.CuadrupleMetros ? colorCuadruple : colorDoble;
         if (p.tipo == Tipo.DobleMetros)
         {
             finDoble = Time.time + duracionDoble;
             Cartel("x2 METERS", col);
+        }
+        else if (p.tipo == Tipo.CuadrupleMetros)
+        {
+            finCuadruple = Time.time + duracionCuadruple;
+            Cartel("x4 METERS", col);
         }
         else if (p.tipo == Tipo.Kevlar)
         {
@@ -347,7 +365,7 @@ public class PowerUps : MonoBehaviour
             botiquinDesde = Time.unscaledTime;
             Cartel("MEDKIT", col);
         }
-        if (sonidoAgarrar != null) { sonidoAgarrar.pitch = p.tipo == Tipo.Kevlar ? 0.85f : p.tipo == Tipo.Botiquin ? 0.75f : p.tipo == Tipo.Granada ? 0.65f : 1.05f; sonidoAgarrar.Play(); }
+        if (sonidoAgarrar != null) { sonidoAgarrar.pitch = p.tipo == Tipo.Kevlar ? 0.85f : p.tipo == Tipo.Botiquin ? 0.75f : p.tipo == Tipo.Granada ? 0.65f : p.tipo == Tipo.CuadrupleMetros ? 1.25f : 1.05f; sonidoAgarrar.Play(); }
         Chispas(p.transform.position, col, 24, 4f);
         vivos.Remove(p.gameObject);
         Destroy(p.gameObject);
@@ -456,11 +474,12 @@ public class PowerUps : MonoBehaviour
         var canvas = hud.parent;
         colorMetros = gameManager.uiDistance.color;
         var fondo = hud.GetComponent<Image>();
-        panelDoble = Indicador(canvas, hud, fondo, "x2", colorDoble, 0, out barraDoble);
+        panelDoble = Indicador(canvas, hud, fondo, "x2", colorDoble, 0, out barraDoble, true);
         panelKevlar = Indicador(canvas, hud, fondo, "KEVLAR", colorKevlar, 1, out barraKevlar);
         iconoBotiquin = IconoBotiquin(canvas, hud, fondo);
         iconoGranada = IconoGranada(canvas, hud, fondo);
         panelEMP = Indicador(canvas, hud, fondo, "EMP", colorEMP, 2, out barraEMP);
+        panelCuadruple = Indicador(canvas, hud, fondo, "x4", colorCuadruple, 3, out barraCuadruple, true);
 
         var f = new GameObject("PU_Destello", typeof(RectTransform), typeof(Image));
         f.transform.SetParent(canvas, false);
@@ -476,7 +495,7 @@ public class PowerUps : MonoBehaviour
         cartel.raycastTarget = false; cartel.text = ""; cartel.outlineWidth = 0.2f; cartel.outlineColor = new Color32(20, 20, 20, 200);
     }
 
-    RectTransform Indicador(Transform canvas, RectTransform hud, Image fondo, string texto, Color col, int fila, out Image barra)
+    RectTransform Indicador(Transform canvas, RectTransform hud, Image fondo, string texto, Color col, int fila, out Image barra, bool lata = false)
     {
         var go = new GameObject("PU_" + texto, typeof(RectTransform), typeof(Image));
         go.transform.SetParent(canvas, false);
@@ -492,7 +511,8 @@ public class PowerUps : MonoBehaviour
         var t = new GameObject("Texto", typeof(RectTransform));
         t.transform.SetParent(go.transform, false);
         var tr = (RectTransform)t.transform; tr.anchorMin = new Vector2(0, 0); tr.anchorMax = new Vector2(0, 1); tr.pivot = new Vector2(0, 0.5f);
-        tr.sizeDelta = new Vector2(110, 0); tr.anchoredPosition = new Vector2(18, 0);
+        tr.sizeDelta = new Vector2(110, 0); tr.anchoredPosition = new Vector2(lata ? 48 : 18, 0);
+        if (lata) Lata(go.transform, col);
         var tm = t.AddComponent<TextMeshProUGUI>();
         tm.font = gameManager.uiDistance.font; tm.fontSize = texto.Length > 3 ? 26 : 38; tm.color = col; tm.text = texto;
         tm.alignment = TextAlignmentOptions.MidlineLeft; tm.raycastTarget = false;
@@ -510,6 +530,26 @@ public class PowerUps : MonoBehaviour
         barra = fill.GetComponent<Image>(); barra.color = col; barra.raycastTarget = false;
         go.SetActive(false);
         return r;
+    }
+
+    // Latita de bebida energetica para el indicador: cuerpo del color del power-up, aros de metal y un rayo.
+    void Lata(Transform panel, Color col)
+    {
+        System.Action<string, Vector2, Vector2, Color, float> Pieza = (n, tam, pos, c, rot) =>
+        {
+            var g = new GameObject(n, typeof(RectTransform), typeof(Image));
+            g.transform.SetParent(panel, false);
+            var gr = (RectTransform)g.transform; gr.anchorMin = gr.anchorMax = new Vector2(0, 0.5f);
+            gr.sizeDelta = tam; gr.anchoredPosition = pos; gr.localRotation = Quaternion.Euler(0, 0, rot);
+            var gi = g.GetComponent<Image>(); gi.color = c; gi.raycastTarget = false;
+        };
+        var metal = new Color(0.82f, 0.84f, 0.86f);
+        Pieza("Lata", new Vector2(20, 32), new Vector2(29, 0), col, 0f);
+        Pieza("Brillo", new Vector2(3, 26), new Vector2(23, 0), new Color(1f, 1f, 1f, 0.35f), 0f);
+        Pieza("AroArriba", new Vector2(18, 4), new Vector2(29, 17), metal, 0f);
+        Pieza("AroAbajo", new Vector2(18, 3), new Vector2(29, -17), metal, 0f);
+        Pieza("Rayo1", new Vector2(4, 11), new Vector2(30, 3.5f), Color.white, -25f);
+        Pieza("Rayo2", new Vector2(4, 11), new Vector2(28, -3.5f), Color.white, -25f);
     }
 
     // Icono del botiquin, a la derecha del cuadro de distancia: cuadrado blanco con cruz roja.
@@ -623,10 +663,12 @@ public class PowerUps : MonoBehaviour
         if (!fin)
         {
             if (finDoble > 0f && Time.time >= finDoble) { finDoble = -1f; SonarFin(1.15f); }
+            if (finCuadruple > 0f && Time.time >= finCuadruple) { finCuadruple = -1f; SonarFin(1.3f); }
             if (finKevlar > 0f && Time.time >= finKevlar) { finKevlar = -1f; SonarFin(0.85f); } // si se rompe en un choque ya suena el golpe
             if (finEMP > 0f && Time.time >= finEMP) { finEMP = -1f; SonarFin(0.7f); }
         }
         Barra(panelDoble, barraDoble, DobleActivo && !fin, finDoble - Time.time, duracionDoble);
+        Barra(panelCuadruple, barraCuadruple, CuadrupleActivo && !fin, finCuadruple - Time.time, duracionCuadruple);
         Barra(panelKevlar, barraKevlar, KevlarActivo && !fin, finKevlar - Time.time, duracionKevlar);
         Barra(panelEMP, barraEMP, EMPActivo && !fin, finEMP - Time.time, duracionEMP);
         if (EMPActivo && !fin && heli != null && Time.time > proximaChispaHeli) // el helicoptero chisporrotea mientras esta apagado
@@ -656,13 +698,13 @@ public class PowerUps : MonoBehaviour
                 iconoGranada.localScale = Vector3.one * (k < 1f ? Mathf.Lerp(0.3f, 1f, k) + Mathf.Sin(k * Mathf.PI) * 0.25f : 1f);
             }
         }
-        // mientras esta el x2 el numero de metros se pone dorado y late
+        // mientras esta la x2 o la x4 el numero de metros toma el color de la bebida y late
         if (gameManager != null && gameManager.uiDistance != null)
         {
             var ui = gameManager.uiDistance;
-            if (DobleActivo && !fin)
+            if ((DobleActivo || CuadrupleActivo) && !fin)
             {
-                ui.color = Color.Lerp(colorMetros, colorDoble, 0.6f + 0.4f * Mathf.Sin(Time.time * 8f));
+                ui.color = Color.Lerp(colorMetros, CuadrupleActivo ? colorCuadruple : colorDoble, 0.6f + 0.4f * Mathf.Sin(Time.time * 8f));
                 ui.transform.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(Time.time * 8f));
             }
             else if (ui.transform.localScale != Vector3.one || ui.color != colorMetros)
