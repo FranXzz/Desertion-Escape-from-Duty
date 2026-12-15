@@ -79,7 +79,8 @@ public class PowerUps : MonoBehaviour
     [Header("Granada")]
     public GameObject prefabGranada;
     [Range(0f, 1f)] public float chanceGranada = 0.12f; // en cada power-up que sale, si no tenes una guardada
-    public KeyCode teclaGranada = KeyCode.E;
+    // La tecla de la granada ahora se configura en Settings > KEYBINDS (Keybinds.cs).
+    static string TeclaGranada => Keybinds.Nombre(Keybinds.Get(AccionJuego.Grenade, 0) != KeyCode.None ? Keybinds.Get(AccionJuego.Grenade, 0) : Keybinds.Get(AccionJuego.Grenade, 1));
     public float rangoGranada = 32f;                    // metros por delante que limpia (los 3 carriles)
     public AudioClip sonidoGranada;
     [Range(0f, 1f)] public float volumenGranada = 0.9f; // se puede ajustar en Play
@@ -153,7 +154,7 @@ public class PowerUps : MonoBehaviour
             if (Generar(botiquinZ, Tipo.Botiquin)) botiquinZ += Mathf.Max(intervaloBotiquin, 1000f);
             else botiquinZ += 11f;
         }
-        if (tieneGranada && !jugador.isGameOver && Time.timeScale > 0f && Input.GetKeyDown(teclaGranada)) LanzarGranada();
+        if (tieneGranada && !jugador.isGameOver && Time.timeScale > 0f && Keybinds.Down(AccionJuego.Grenade)) LanzarGranada();
         // borrar los que quedaron atras
         for (int i = vivos.Count - 1; i >= 0; i--)
             if (vivos[i] == null || vivos[i].transform.position.z < jugador.transform.position.z - 10f)
@@ -359,7 +360,7 @@ public class PowerUps : MonoBehaviour
         {
             tieneGranada = true;
             granadaDesde = Time.unscaledTime;
-            Cartel("GRENADE [" + teclaGranada + "]", col);
+            Cartel("GRENADE [" + TeclaGranada + "]", col);
         }
         else
         {
@@ -625,7 +626,7 @@ public class PowerUps : MonoBehaviour
         var tr = (RectTransform)t.transform; tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(1f, 0f);
         tr.sizeDelta = new Vector2(lado * 0.6f, lado * 0.32f); tr.anchoredPosition = new Vector2(-lado * 0.07f, lado * 0.04f);
         var tm = t.AddComponent<TextMeshProUGUI>();
-        string tecla = teclaGranada.ToString();
+        string tecla = TeclaGranada;
         tm.font = gameManager.uiDistance.font; tm.fontSize = lado * (tecla.Length > 1 ? 0.16f : 0.26f); tm.color = Color.white; tm.text = tecla;
         tm.alignment = TextAlignmentOptions.BottomRight; tm.raycastTarget = false;
         go.SetActive(false);

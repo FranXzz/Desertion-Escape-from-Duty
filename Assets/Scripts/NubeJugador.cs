@@ -13,6 +13,43 @@ public static class NubeJugador
     const string ClaveRecord = "record";
     const string ClaveSkin = "skin";
     const string ClaveBilletera = "billetera";
+    const string ClaveAjustes = "ajustes"; // volumen y keybinds, para que el jugador los tenga en cualquier PC
+
+    [Serializable] class Ajustes { public float musica; public float efectos; public string keybinds; }
+
+    // Se marca al cambiar volumen o teclas; el menu de settings sube los ajustes al cerrarse si hay algo pendiente.
+    public static bool AjustesPendientes;
+    static bool aplicandoAjustes;
+    static bool escuchandoAjustes;
+    public static void EscucharAjustes()
+    {
+        if (escuchandoAjustes) return;
+        escuchandoAjustes = true;
+        Keybinds.Cambio += () => { if (!aplicandoAjustes) AjustesPendientes = true; };
+        VolumeSettings.Changed += () => { if (!aplicandoAjustes) AjustesPendientes = true; };
+    }
+
+    static string AjustesParaNube() => JsonUtility.ToJson(new Ajustes { musica = VolumeSettings.Music, efectos = VolumeSettings.Effects, keybinds = Keybinds.Exportar() });
+
+    static void AplicarAjustes(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return;
+        var a = JsonUtility.FromJson<Ajustes>(json);
+        if (a == null) return;
+        aplicandoAjustes = true;
+        try { VolumeSettings.Music = a.musica; VolumeSettings.Effects = a.efectos; Keybinds.Importar(a.keybinds); }
+        finally { aplicandoAjustes = false; }
+    }
+
+    // Sube solo los ajustes (al cerrar el menu de settings).
+    public static async Task GuardarAjustes()
+    {
+        if (!AjustesPendientes || !CuentaJugador.Conectado) return; // sin servicios (o invitado sin conexion) queda en PlayerPrefs
+        AjustesPendientes = false;
+        try { await CloudSaveService.Instance.Data.Player.SaveAsync(new Dictionary<string, object> { { ClaveAjustes, AjustesParaNube() } }); }
+        catch (Exception e) { AjustesPendientes = true; Debug.LogWarning("Cloud Save (ajustes): " + e.Message); }
+    }
+
 
     // Trae los datos de la nube. El record queda en el mayor entre la nube y lo local.
     public static async Task Cargar()
@@ -21,7 +58,7 @@ public static class NubeJugador
         try
         {
             var datos = await CloudSaveService.Instance.Data.Player.LoadAsync(
-                new HashSet<string> { ClaveRecord, ClaveSkin, ClaveBilletera });
+                new HashSet<string> { ClaveRecord, ClaveSkin, ClaveBilletera, ClaveAjustes });
 
             if (datos.TryGetValue(ClaveRecord, out var r))
             {
@@ -30,6 +67,9 @@ public static class NubeJugador
             }
             if (datos.TryGetValue(ClaveSkin, out var s))
                 PlayerPrefs.SetInt(PlayerSkin.PrefKey, s.Value.GetAs<int>());
+            // Los ajustes de la cuenta mandan sobre los locales (si la cuenta todavia no tiene, se suben en el proximo Guardar).
+            if (datos.TryGetValue(ClaveAjustes, out var aj)) AplicarAjustes(aj.Value.GetAsString());
+
             PlayerPrefs.Save();
             string billetera = datos.TryGetValue(ClaveBilletera, out var b) ? b.Value.GetAsString() : null;
             DogTags.Sincronizar(AuthenticationService.Instance.PlayerId, billetera);
@@ -50,6 +90,9 @@ public static class NubeJugador
             };
             string billetera = DogTags.ParaNube(AuthenticationService.Instance.PlayerId);
             if (billetera != null) guardar[ClaveBilletera] = billetera;
+            guardar[ClaveAjustes] = AjustesParaNube();
+            AjustesPendientes = false;
+
             await CloudSaveService.Instance.Data.Player.SaveAsync(guardar);
         }
         catch (Exception e) { Debug.LogWarning("Cloud Save (guardar): " + e.Message); }

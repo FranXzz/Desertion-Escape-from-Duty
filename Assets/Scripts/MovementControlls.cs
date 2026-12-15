@@ -79,13 +79,13 @@ public class MovementControlls : MonoBehaviour
         transform.position += Vector3.forward * forwardSpeed * Time.deltaTime;
 
         // Vehiculos y pilas altas tienen un "MuroAlto" invisible (en el prefab): no se saltan nunca.
-        if (!isGameOver && !isJumping && (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space)))
+        if (!isGameOver && !isJumping && (Keybinds.Down(AccionJuego.Jump) || Keybinds.Down(AccionJuego.Forward)))
         {
             if (isSliding) EndSlide(); // saltar corta el deslizamiento
             StartJump();
         }
         // Las barreras altas (vigas, carteles, cintas) solo se pasan deslizandose.
-        if (!isGameOver && (!isSliding || slideTime >= reDeslizarDesde) && (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)))
+        if (!isGameOver && (!isSliding || slideTime >= reDeslizarDesde) && Keybinds.Down(AccionJuego.Slide))
         {
             if (isJumping) fastFall = true; // baja de golpe y se desliza al aterrizar
             else StartSlide();
@@ -93,12 +93,12 @@ public class MovementControlls : MonoBehaviour
 
         if (!isGameOver) // COMPRUEBA SI TERMINO LA PARTIDA PARA NO REPRODUCIR EL SONIDO
         {
-            if ((Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) && lane < 1)
+            if (Keybinds.Down(AccionJuego.Right) && lane < 1)
             {
                 laneAnterior = lane; lane++;
                 swipeSound.Play();
             }
-            else if ((Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) && lane > -1)
+            else if (Keybinds.Down(AccionJuego.Left) && lane > -1)
             {
                 laneAnterior = lane; lane--;
                 swipeSound.Play();

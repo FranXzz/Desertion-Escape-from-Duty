@@ -15,7 +15,7 @@ public class MenuOpciones : MonoBehaviour
     public Slider musicSlider; // slider de musica
     public Slider sfxSlider;   // slider de efectos de sonido
 
-    private List<Resolution> uniqueResolutions = new List<Resolution>(); // Lista de resoluciones únicas
+    private List<Resolution> uniqueResolutions = new List<Resolution>(); // Lista de resoluciones ï¿½nicas
 
     public TMP_Dropdown fpsDropdown; // Dropdown para el limitador de FPS
     private List<int> fpsOptions = new List<int> { 60, 144, 240, 360, 0 }; // Opciones de FPS
@@ -26,6 +26,8 @@ public class MenuOpciones : MonoBehaviour
         LoadFPSLimit(); // 
         LoadResolutionSettings();
         LoadVolumeSettings();
+        KeybindsMenu.Instalar(this); // boton KEYBINDS + su submenu, armados por codigo con el estilo de este panel
+
     }
 
    
@@ -102,7 +104,7 @@ public class MenuOpciones : MonoBehaviour
     }
 
 
-    // Método para inicializar el selector de FPS
+    // Mï¿½todo para inicializar el selector de FPS
     private void SetupFPSOptions()
     {
         // Llenar el Dropdown de FPS con las opciones
@@ -121,14 +123,14 @@ public class MenuOpciones : MonoBehaviour
             fpsDropdown.value = index;
         }
 
-        // Asignar evento al cambiar la opción del Dropdown
+        // Asignar evento al cambiar la opciï¿½n del Dropdown
         fpsDropdown.onValueChanged.AddListener(SetFPSLimit);
     }
 
     public void SetFPSLimit(int index)
     {
         int selectedFPS = fpsOptions[index];
-        QualitySettings.vSyncCount = 0;  // Desactiva VSync para que el límite de FPS funcione correctamente.
+        QualitySettings.vSyncCount = 0;  // Desactiva VSync para que el lï¿½mite de FPS funcione correctamente.
         Application.targetFrameRate = ToTargetFrameRate(selectedFPS);
 
         PlayerPrefs.SetInt("FPSLimit", selectedFPS);
@@ -142,13 +144,13 @@ public class MenuOpciones : MonoBehaviour
         if (PlayerPrefs.HasKey("FPSLimit"))
         {
             int savedFPS = PlayerPrefs.GetInt("FPSLimit");
-            QualitySettings.vSyncCount = 0;  // Asegurar que VSync está desactivado
+            QualitySettings.vSyncCount = 0;  // Asegurar que VSync estï¿½ desactivado
             Application.targetFrameRate = ToTargetFrameRate(savedFPS);
 
             // Convertir la lista fpsOptions a un array para usar Array.IndexOf
             int[] fpsArray = fpsOptions.ToArray();
 
-            // Asegurar que el Dropdown muestre la opción correcta
+            // Asegurar que el Dropdown muestre la opciï¿½n correcta
             int dropdownIndex = System.Array.IndexOf(fpsArray, savedFPS);
             if (dropdownIndex != -1)
             {

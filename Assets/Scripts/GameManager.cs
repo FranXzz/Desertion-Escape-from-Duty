@@ -62,14 +62,14 @@ public class GameManager : MonoBehaviour
 
         //uiPuntaje.text = (distance * 3.14).ToString("0.00") + " points"; // Multiplica la distancia por 100 y lo convierte a string
 
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Escape) && !Keybinds.Ocupado) // Esc cancela la captura en KEYBINDS: que no pause/despause
         {
             // Si el juego no no esta pausado, pausar el juego, sino, reanudarlo
             if (Time.timeScale == 1f) // Si el juego esta en marcha
             {
                 pauseMenuScript.Pause(); // Llama al metodo de pausa desde el script de PauseMenu
             }
-            else // Si el juego está pausado
+            else // Si el juego estï¿½ pausado
             {
                 pauseMenuScript.ResumeGame(); // Llama al metodo de reanudar el juego
             }
