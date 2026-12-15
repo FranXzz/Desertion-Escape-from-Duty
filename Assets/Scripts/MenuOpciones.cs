@@ -75,8 +75,8 @@ public class MenuOpciones : MonoBehaviour
 
     void LoadVolumeSettings()
     {
-        // El volumen ahora va por categoria (VolumeSettings); el master del mixer queda en 0 dB.
-        audioMixer.SetFloat("Volumen", 0f);
+        // El volumen ahora va por categoria (VolumeSettings); el master del mixer lleva la ganancia de los efectos.
+        VolumeSettings.AplicarGananciaMixer(audioMixer); // ganancia extra para los efectos (la musica se compensa en AudioCategory)
         if (musicSlider != null) musicSlider.SetValueWithoutNotify(VolumeSettings.Music);
         if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(VolumeSettings.Effects);
     }

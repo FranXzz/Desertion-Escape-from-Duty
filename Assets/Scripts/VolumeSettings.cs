@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Audio;
 
 public enum AudioCategoryType { Music, Effects }
 
@@ -9,19 +10,36 @@ public static class VolumeSettings
     const string MusicKey = "VolMusica";
     const string EffectsKey = "VolEfectos";
 
+    // Ganancia extra de TODO el mixer (en dB) para que los efectos suenen fuertes aun con el slider al 100%
+    // (un AudioSource no puede pasar de volumen 1, el mixer si). La musica se compensa con el mismo valor
+    // en AudioCategory, asi que su nivel no cambia: solo suben los efectos. Subir este numero = efectos mas fuertes
+    // (con mas de ~9 dB los efectos mas fuertes pueden distorsionar).
+    public const float EffectsBoostDb = 7f;
+    public static float MusicCompensation => Mathf.Pow(10f, -EffectsBoostDb / 20f);
+
+    // Musica arranca en 30% la primera vez; los efectos al 100%.
+    public const float DefaultMusic = 0.3f;
+    public const float DefaultEffects = 1f;
+
     public static event Action Changed;
 
     public static float Music
     {
-        get => PlayerPrefs.GetFloat(MusicKey, 0.5f);
+        get => PlayerPrefs.GetFloat(MusicKey, DefaultMusic);
         set { PlayerPrefs.SetFloat(MusicKey, Mathf.Clamp01(value)); Changed?.Invoke(); }
     }
 
     public static float Effects
     {
-        get => PlayerPrefs.GetFloat(EffectsKey, 0.5f);
+        get => PlayerPrefs.GetFloat(EffectsKey, DefaultEffects);
         set { PlayerPrefs.SetFloat(EffectsKey, Mathf.Clamp01(value)); Changed?.Invoke(); }
     }
 
     public static float Get(AudioCategoryType type) => type == AudioCategoryType.Music ? Music : Effects;
+
+    // Parametro expuesto "Volumen" del master del mixer
+    public static void AplicarGananciaMixer(AudioMixer mixer)
+    {
+        if (mixer != null) mixer.SetFloat("Volumen", EffectsBoostDb);
+    }
 }
