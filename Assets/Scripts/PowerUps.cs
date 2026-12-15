@@ -69,6 +69,7 @@ public class PowerUps : MonoBehaviour
     public KeyCode teclaGranada = KeyCode.E;
     public float rangoGranada = 32f;                    // metros por delante que limpia (los 3 carriles)
     public AudioClip sonidoGranada;
+    [Range(0f, 1f)] public float volumenGranada = 0.9f; // se puede ajustar en Play
     public Color colorGranada = new Color(1f, 0.55f, 0.15f);
     bool tieneGranada = false;
     float granadaDesde;
@@ -117,7 +118,7 @@ public class PowerUps : MonoBehaviour
             var s = new GameObject("SonidoGranada");
             s.transform.SetParent(transform, false);
             fuenteGranada = s.AddComponent<AudioSource>();
-            fuenteGranada.playOnAwake = false; fuenteGranada.clip = sonidoGranada; fuenteGranada.spatialBlend = 0f; fuenteGranada.volume = 0.9f;
+            fuenteGranada.playOnAwake = false; fuenteGranada.clip = sonidoGranada; fuenteGranada.spatialBlend = 0f; fuenteGranada.volume = 1f;
             if (sonidoEMP != null) fuenteGranada.outputAudioMixerGroup = sonidoEMP.outputAudioMixerGroup;
             s.AddComponent<AudioCategory>(); // respeta el volumen de efectos de Opciones
         }
@@ -246,7 +247,7 @@ public class PowerUps : MonoBehaviour
             Apartar(r);
         }
         Vector3 centro = new Vector3(pj.x, 1f, pj.z + 12f);
-        if (fuenteGranada != null) { fuenteGranada.pitch = Random.Range(0.93f, 1.05f); fuenteGranada.Play(); }
+        if (fuenteGranada != null) { fuenteGranada.pitch = Random.Range(0.93f, 1.05f); fuenteGranada.PlayOneShot(sonidoGranada, volumenGranada); }
         if (camara != null) camara.Sacudir(0.6f, 0.55f);
         Chispas(centro, colorGranada, 50, 11f);
         if (flash != null) StartCoroutine(Destello(colorGranada));
