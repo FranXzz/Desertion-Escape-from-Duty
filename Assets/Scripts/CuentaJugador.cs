@@ -68,6 +68,7 @@ public static class CuentaJugador
         await auth.GetPlayerInfoAsync();          // para saber si tiene usuario
         await CargarNombre();
         await NubeJugador.Cargar();
+        if (!EsInvitado) _ = LeaderboardManager.MarcarCuenta();
         CuentaCambiada?.Invoke();
     }
 
@@ -166,6 +167,7 @@ public static class CuentaJugador
 
         await NubeJugador.Cargar();
         await NubeJugador.Guardar(); // sube lo que tenia como invitado (record y skin)
+        _ = LeaderboardManager.MarcarCuenta();
         CuentaCambiada?.Invoke();
     }
 

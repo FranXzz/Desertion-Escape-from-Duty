@@ -54,6 +54,20 @@ public class LeaderboardManager : MonoBehaviour
         catch (System.Exception ex) { Debug.LogWarning("No se pudo enviar el puntaje pendiente: " + ex.Message); }
     }
 
+    // Los puntajes viejos de una cuenta no llevan la marca "cuenta" y se verian con el #. Si el puntaje propio
+    // no la tiene, se vuelve a mandar el mismo puntaje con la marca (best-effort).
+    public static async Task MarcarCuenta()
+    {
+        try
+        {
+            if (CuentaJugador.EsInvitado) return;
+            var actual = await LeaderboardsService.Instance.GetPlayerScoreAsync(leaderboardID, new GetPlayerScoreOptions { IncludeMetadata = true });
+            if (actual == null || (actual.Metadata != null && actual.Metadata.Contains("\"cuenta\""))) return;
+            await SendScoreInternal((int)actual.Score);
+        }
+        catch (System.Exception) { } // sin puntaje todavia o sin conexion: nada que marcar
+    }
+
     static async Task SendScoreInternal(int score)
     {
         if (InvitadoSinNick())
