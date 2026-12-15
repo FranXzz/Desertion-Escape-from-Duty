@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // al pasar el mouse el fondo se pone blanco, el texto y el icono oscuros, y suena el tic agudo.
 // Con pintarFondo = false solo hace el tic y aclara el texto (para botones que ya cambian su color por codigo).
 [RequireComponent(typeof(Selectable))]
-public class BotonMenu : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
+public class BotonMenu : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
 {
     public Image fondo;
     public Graphic[] contenido;     // textos e iconos que se oscurecen al resaltar
@@ -23,7 +23,19 @@ public class BotonMenu : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     bool resaltadoActual;
     bool interactuableAntes = true;
 
-    void Awake() { sel = GetComponent<Selectable>(); }
+    // AudioListener.pause (la pausa del juego) silencia todo; ignoreListenerPause no se guarda en la escena,
+    // asi que se activa aca para el tic y para los sonidos de clic que dispare este boton.
+    void Awake()
+    {
+        sel = GetComponent<Selectable>();
+        if (sonidoHover) sonidoHover.ignoreListenerPause = true;
+        var b = GetComponent<Button>();
+        if (b == null) return;
+        for (int i = 0; i < b.onClick.GetPersistentEventCount(); i++)
+            if (b.onClick.GetPersistentTarget(i) is AudioSource a) a.ignoreListenerPause = true;
+    }
+
+
     void OnEnable() { Pintar(false); }
 
     // Sin transicion de color del Button: el estado deshabilitado se muestra aca, atenuando el contenido.
@@ -33,6 +45,22 @@ public class BotonMenu : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         if (ahora != interactuableAntes) { interactuableAntes = ahora; Pintar(resaltadoActual && ahora); }
     }
     void OnDisable() { Pintar(false); }
+
+    // Los menus se usan con el mouse. Si el boton queda "seleccionado" despues del clic, el EventSystem
+    // lo vuelve a apretar con Espacio/Enter y las flechas lo mueven entre opciones; en el juego eso son
+    // las teclas de saltar y deslizarse (por ejemplo: reanudar y al saltar volver al menu principal).
+    // Por eso: sin navegacion por teclado y se suelta la seleccion apenas se hace clic.
+    void Start()
+    {
+        var s = GetComponent<Selectable>();
+        if (s != null) { var n = s.navigation; n.mode = Navigation.Mode.None; s.navigation = n; }
+    }
+
+    public void OnPointerClick(PointerEventData e)
+    {
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject)
+            EventSystem.current.SetSelectedGameObject(null);
+    }
 
     public void OnPointerEnter(PointerEventData e) => Entrar();
     public void OnSelect(BaseEventData e) { if (!(e is PointerEventData)) Entrar(); }

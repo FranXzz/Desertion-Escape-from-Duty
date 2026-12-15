@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // se pinta de blanco con el texto oscuro, suena un "tic" agudo y abajo se muestra su descripcion.
 // Queda resaltada la ultima opcion elegida, como en los menus de consola.
 [RequireComponent(typeof(Button))]
-public class OpcionMenu : MonoBehaviour, IPointerEnterHandler, ISelectHandler
+public class OpcionMenu : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler, ISelectHandler
 {
     [TextArea] public string descripcion;
     public Image fondo;
@@ -21,12 +21,41 @@ public class OpcionMenu : MonoBehaviour, IPointerEnterHandler, ISelectHandler
     static OpcionMenu actual;
 
     public bool porDefecto; // la que arranca resaltada
+    public float margen = 18f; // espacio a cada lado del texto dentro del recuadro blanco
+
+    // AudioListener.pause (la pausa del juego) silencia todo; ignoreListenerPause no se guarda en la escena,
+    // asi que se activa aca para el tic y para los sonidos de clic que dispare este boton.
+    void Awake()
+    {
+        if (sonidoHover) sonidoHover.ignoreListenerPause = true;
+        var b = GetComponent<Button>();
+        if (b == null) return;
+        for (int i = 0; i < b.onClick.GetPersistentEventCount(); i++)
+            if (b.onClick.GetPersistentTarget(i) is AudioSource a) a.ignoreListenerPause = true;
+    }
 
     void OnEnable()
     {
+        AjustarAncho();
         Pintar(false);
         if (porDefecto && (actual == null || !actual.isActiveAndEnabled)) Resaltar(false);
         else if (actual == this) Pintar(true);
+    }
+
+    // Los menus se usan con el mouse. Si el boton queda "seleccionado" despues del clic, el EventSystem
+    // lo vuelve a apretar con Espacio/Enter y las flechas lo mueven entre opciones; en el juego eso son
+    // las teclas de saltar y deslizarse (por ejemplo: reanudar y al saltar volver al menu principal).
+    // Por eso: sin navegacion por teclado y se suelta la seleccion apenas se hace clic.
+    void Start()
+    {
+        var s = GetComponent<Selectable>();
+        if (s != null) { var n = s.navigation; n.mode = Navigation.Mode.None; s.navigation = n; }
+    }
+
+    public void OnPointerClick(PointerEventData e)
+    {
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject)
+            EventSystem.current.SetSelectedGameObject(null);
     }
 
     public void OnPointerEnter(PointerEventData e) => Resaltar(true);
@@ -40,6 +69,17 @@ public class OpcionMenu : MonoBehaviour, IPointerEnterHandler, ISelectHandler
         Pintar(true);
         if (textoDescripcion) textoDescripcion.text = descripcion;
         if (conSonido && sonidoHover) sonidoHover.PlayOneShot(sonidoHover.clip);
+    }
+
+    // El ancho del recuadro (y del area que detecta el mouse) se calcula con el texto ya cargado,
+    // asi no depende de un valor guardado en la escena que puede quedar mal si el panel estaba oculto.
+    void AjustarAncho()
+    {
+        if (!texto) return;
+        texto.ForceMeshUpdate();
+        float ancho = texto.GetPreferredValues(texto.text, 10000f, 10000f).x + margen * 2f;
+        var rt = (RectTransform)transform;
+        rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, ancho);
     }
 
     void Pintar(bool resaltada)

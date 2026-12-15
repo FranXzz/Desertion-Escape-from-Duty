@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 public class PauseMenu : MonoBehaviour
 {
@@ -19,6 +20,7 @@ public class PauseMenu : MonoBehaviour
         if (movementControlls.isGameOver==false) //compruebo si el jugador esta muerto para que no pueda pausar
         {
             pauseMenu.SetActive(true);
+            SoltarSeleccion();
             Time.timeScale = 0f;
             AudioListener.pause = true; //pausa todo el audio
         }
@@ -33,6 +35,7 @@ public class PauseMenu : MonoBehaviour
         {
 
         pauseMenu.SetActive(false);
+        SoltarSeleccion(); // si RESUME queda seleccionado, Espacio (saltar) lo vuelve a apretar
         Time.timeScale = 1f;
         AudioListener.pause = false; //reanuda todo el audio
 
@@ -61,4 +64,8 @@ public class PauseMenu : MonoBehaviour
 }
 
 
+    static void SoltarSeleccion()
+    {
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+    }
 }
