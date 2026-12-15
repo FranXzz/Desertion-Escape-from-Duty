@@ -36,7 +36,7 @@ public class BotonMenu : MonoBehaviour, IPointerEnterHandler, IPointerClickHandl
     }
 
 
-    void OnEnable() { Pintar(false); }
+    void OnEnable() { interactuableAntes = sel == null || sel.IsInteractable(); Pintar(false); }
 
     // Sin transicion de color del Button: el estado deshabilitado se muestra aca, atenuando el contenido.
     void Update()
