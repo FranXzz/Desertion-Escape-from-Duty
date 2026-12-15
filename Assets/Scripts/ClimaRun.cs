@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // Clima de la partida: al empezar cada run se sortea si llueve. Si toca lluvia (3D, en el mundo):
 // gotas y salpicaduras con Particle System que sigue a la camara, luz y cielo mas apagados, niebla mas cerrada, color mas frio,
-// sonido de lluvia y algun relampago con trueno. Los sonidos se sintetizan al arrancar (0 KB en el build).
+// sonido de lluvia (grabacion CC0) y algun relampago con trueno sintetizado.
 // Solo visual: no cambia la jugabilidad. Lo que se toca es estado de la escena, asi que al salir de Play vuelve solo.
 public class ClimaRun : MonoBehaviour
 {
@@ -19,7 +19,9 @@ public class ClimaRun : MonoBehaviour
     [Range(0f, 1f)] public float luzAmbiente = 0.6f;    // multiplica el ambiente y la exposicion del cielo
     public float nieblaExtra = 1.8f;                    // multiplica la densidad de la niebla
     public Color colorNiebla = new Color(0.36f, 0.39f, 0.43f);
-    [Range(0f, 1f)] public float volumenLluvia = 0.35f;
+    [Range(0f, 1f)] public float volumenLluvia = 0.5f;
+    [Tooltip("Loop de lluvia. Vacio = Resources/Clima/Lluvia_Loop.ogg (CC0, Ylmir en OpenGameArt).")]
+    public AudioClip sonidoLluvia;
     public Vector2 cadaRelampago = new Vector2(10f, 25f); // segundos entre relampagos
 
     [Header("Lluvia 3D")]
@@ -201,8 +203,10 @@ public class ClimaRun : MonoBehaviour
             var s = c.GetComponent<AudioSource>();
             if (c.category == AudioCategoryType.Effects && s.outputAudioMixerGroup != null) { grupo = s.outputAudioMixerGroup; break; }
         }
-        fuenteLluvia = Fuente("Clima_SonidoLluvia", SintetizarLluvia(), true, volumenLluvia, grupo);
+        if (sonidoLluvia == null) sonidoLluvia = Resources.Load<AudioClip>("Clima/Lluvia_Loop");
+        fuenteLluvia = Fuente("Clima_SonidoLluvia", sonidoLluvia != null ? sonidoLluvia : SintetizarLluvia(), true, volumenLluvia, grupo);
         fuenteLluvia.Play();
+        if (sonidoLluvia != null) fuenteLluvia.time = Random.Range(0f, sonidoLluvia.length * 0.9f); // cada run arranca en otro punto del loop
         fuenteTrueno = Fuente("Clima_SonidoTrueno", SintetizarTrueno(), false, 0.8f, grupo);
     }
 
