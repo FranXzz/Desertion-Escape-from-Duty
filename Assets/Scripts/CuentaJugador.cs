@@ -16,6 +16,30 @@ public static class CuentaJugador
 {
     static Task inicio;
 
+    // Nombre que se muestra: con cuenta, el usuario; como invitado, el nick que eligio con el # de Unity
+    // (Nick#4821), para que no pueda quedarse con un nombre "final" sin registrarse. Sin nick todavia: "GUEST".
+    public static string NombreVisible
+    {
+        get
+        {
+            if (!Conectado) return "GUEST";
+            if (!EsInvitado) return Usuario;
+            string n = AuthenticationService.Instance.PlayerName;
+            if (string.IsNullOrEmpty(n) || n.StartsWith("Player")) return "GUEST";
+            return n;
+        }
+    }
+
+    // Avisa a la UI que el nombre cambio (por ejemplo, al guardar el nick)
+    public static void NotificarCambio() => CuentaCambiada?.Invoke();
+
+    static async Task CargarNombre()
+    {
+        // false: no inventar un nombre al azar si no tiene (el juego le pide uno)
+        try { await AuthenticationService.Instance.GetPlayerNameAsync(false); }
+        catch (Exception e) { Debug.LogWarning("Nombre: " + e.Message); }
+    }
+
     // Se dispara al cambiar de cuenta (login, registro, cerrar sesion), para refrescar la UI.
     public static event Action CuentaCambiada;
 
@@ -42,6 +66,7 @@ public static class CuentaJugador
         if (!auth.IsSignedIn)
             await auth.SignInAnonymouslyAsync(); // usa la sesion guardada si existe
         await auth.GetPlayerInfoAsync();          // para saber si tiene usuario
+        await CargarNombre();
         await NubeJugador.Cargar();
         CuentaCambiada?.Invoke();
     }
@@ -121,6 +146,7 @@ public static class CuentaJugador
             var auth = AuthenticationService.Instance;
             if (!auth.IsSignedIn) await auth.SignInAnonymouslyAsync();
             await auth.GetPlayerInfoAsync();
+            await CargarNombre();
         }
         catch (Exception e) { Debug.LogWarning("Invitado: " + e.Message); }
     }
@@ -130,15 +156,12 @@ public static class CuentaJugador
         var auth = AuthenticationService.Instance;
         await auth.GetPlayerInfoAsync();
 
-        // Cuenta recien creada sin nombre para el leaderboard: usa el usuario
+        // Al registrarse, el nombre pasa a ser el de la cuenta (sin el # de invitado)
         if (usuarioNuevo != null)
         {
-            string nombre = auth.PlayerName;
-            if (string.IsNullOrEmpty(nombre) || nombre.StartsWith("Player"))
-            {
-                try { await auth.UpdatePlayerNameAsync(usuarioNuevo); } catch (Exception) { }
-            }
+            try { await auth.UpdatePlayerNameAsync(usuarioNuevo); } catch (Exception e) { Debug.LogWarning("Nombre: " + e.Message); }
         }
+        else await CargarNombre();
 
         await NubeJugador.Cargar();
         await NubeJugador.Guardar(); // sube lo que tenia como invitado (record y skin)

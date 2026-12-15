@@ -44,6 +44,8 @@ public class LeaderboardManager : MonoBehaviour
         // metadata del puntaje para el leaderboard: fecha y hora (UTC, segundos unix; el servicio no la devuelve en la
         // lista) y pais (codigo de 2 letras, para la bandera; si no se sabe, va sin pais)
         var metadata = new System.Collections.Generic.Dictionary<string, string> { { "t", System.DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString() } };
+        // "cuenta": el leaderboard muestra el nombre limpio; los invitados llevan el # (ver MenuLeaderboard.Row)
+        if (!CuentaJugador.EsInvitado) metadata["cuenta"] = "1";
         string pais = await PaisJugador.Obtener();
         if (!string.IsNullOrEmpty(pais)) metadata["pais"] = pais;
         var opciones = new AddPlayerScoreOptions { Metadata = metadata };

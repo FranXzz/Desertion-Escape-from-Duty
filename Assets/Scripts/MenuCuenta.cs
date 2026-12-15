@@ -308,7 +308,7 @@ public class MenuCuenta : MonoBehaviour
 
     void RefrescarMenu()
     {
-        if (textoCuentaMenu) textoCuentaMenu.text = TieneCuenta ? CuentaJugador.Usuario.ToUpper() : "GUEST";
+        if (textoCuentaMenu) textoCuentaMenu.text = CuentaJugador.NombreVisible.ToUpper();
     }
 
     static TMP_Text Label(Button b)

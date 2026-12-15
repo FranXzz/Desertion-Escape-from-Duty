@@ -91,6 +91,7 @@ public class MenuLeaderboard : MonoBehaviour
             try
             {
                 await AuthenticationService.Instance.UpdatePlayerNameAsync(playerName); // Actualizar el nombre en Unity Services
+                CuentaJugador.NotificarCambio(); // refresca el nombre del menu
                 namePromptPanel.SetActive(false); // Ocultar el panel después de guardar el nombre
                 Debug.Log($"Nombre guardado: {playerName}");
 
@@ -116,7 +117,7 @@ public class MenuLeaderboard : MonoBehaviour
             int rank = 1;
             foreach (var entry in scores.Results)
             {
-                sb.Append(Row(rank, entry.PlayerName, entry.Score, FechaDe(entry), Dato(entry.Metadata, "pais", "[A-Za-z]{2}").ToLowerInvariant()));
+                sb.Append(Row(rank, entry.PlayerName, entry.Score, FechaDe(entry), Dato(entry.Metadata, "pais", "[A-Za-z]{2}").ToLowerInvariant(), Dato(entry.Metadata, "cuenta", "1") == "1"));
                 rank++;
             }
             leaderboardText.text = rank == 1 ? "<color=#9AA0A6>No scores yet.</color>" : sb.ToString();
@@ -133,18 +134,27 @@ public class MenuLeaderboard : MonoBehaviour
     const float NameMaxWidth = 270f;
 
     // Una fila de la tabla. El top 3 va en ámbar; la fecha en gris y un poco más chica; sin país, una raya.
-    public string Row(int rank, string playerName, double score, System.DateTime? time, string pais)
+    public string Row(int rank, string playerName, double score, System.DateTime? time, string pais, bool cuenta = false)
     {
-        int hash = playerName.IndexOf('#'); // Unity agrega "#1234" al nombre
-        if (hash > 0) playerName = playerName.Substring(0, hash);
-        playerName = playerName.Replace("<", "").Replace(">", ""); // que un nombre no rompa el formato
-        // nombres largos: se recortan por ancho real (no por letras) para que nunca pisen la columna de metros
-        if (leaderboardText.GetPreferredValues(playerName).x > NameMaxWidth)
+        // Unity agrega "#1234" a todos los nombres. Quien tiene cuenta se muestra limpio; los invitados llevan el #
+        // para que nadie se quede con un nombre "final" sin registrarse.
+        string sufijo = "";
+        int hash = playerName.IndexOf('#');
+        if (hash > 0)
         {
-            while (playerName.Length > 1 && leaderboardText.GetPreferredValues(playerName + "…").x > NameMaxWidth)
+            if (!cuenta) sufijo = playerName.Substring(hash);
+            playerName = playerName.Substring(0, hash);
+        }
+        playerName = playerName.Replace("<", "").Replace(">", ""); // que un nombre no rompa el formato
+        sufijo = sufijo.Replace("<", "").Replace(">", "");
+        // nombres largos: se recorta la parte del nombre (no el #) por ancho real para que nunca pisen la columna de metros
+        if (leaderboardText.GetPreferredValues(playerName + sufijo).x > NameMaxWidth)
+        {
+            while (playerName.Length > 1 && leaderboardText.GetPreferredValues(playerName + "…" + sufijo).x > NameMaxWidth)
                 playerName = playerName.Substring(0, playerName.Length - 1);
             playerName = playerName.TrimEnd() + "…";
         }
+        if (sufijo.Length > 0) playerName += "<color=#9AA0A6>" + sufijo + "</color>";
         string color = rank <= 3 ? "#F2A33A" : "#EDE8DF";
         string fecha = time.HasValue ? time.Value.ToLocalTime().ToString("dd/MM/yy  HH:mm") : "<pos=73%><color=#5F6368>—</color>"; // puntajes viejos: sin fecha (raya centrada en la columna)
         string bandera = string.IsNullOrEmpty(pais) ? "<pos=91.5%><color=#5F6368>—</color>" : $"<sprite=\"Banderas\" name=\"{pais}\">";

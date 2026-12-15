@@ -54,6 +54,7 @@ public class PlayerNameManager : MonoBehaviour
             {
                 await AuthenticationService.Instance.UpdatePlayerNameAsync(playerName);
                 Debug.Log($"Nombre guardado en UGS: {playerName}");
+                CuentaJugador.NotificarCambio(); // refresca el nombre del menu
             }
             catch (System.Exception ex)
             {
