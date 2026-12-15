@@ -112,18 +112,18 @@ public class MenuCuenta : MonoBehaviour
                 titulo.text = "LOG IN";
                 textoInfo.text = "";
                 labelCambiarModo.text = "Don't have an account? <color=#F2A33A><u>SIGN UP</u></color>";
-                Layout(720, -150, -245, 0, -335, 0);
+                Layout(760, -150, -245, 0, -335, 0);
                 break;
             case Vista.Registro:
                 titulo.text = "CREATE ACCOUNT";
                 textoInfo.text = "";
                 labelCambiarModo.text = "Already have an account? <color=#F2A33A><u>LOG IN</u></color>";
-                Layout(880, -150, -245, -340, -445, 0);
+                Layout(920, -150, -245, -340, -445, 0);
                 break;
             case Vista.Cuenta:
                 titulo.text = "ACCOUNT";
                 textoInfo.text = "Logged in as\n<size=150%><color=#F2A33A>" + CuentaJugador.Usuario + "</color></size>\n\n<size=80%>Your best score and skin are saved to your account.</size>";
-                Layout(600, 0, 0, 0, -330, -190);
+                Layout(660, 0, 0, 0, -365, -145);
                 break;
         }
 
