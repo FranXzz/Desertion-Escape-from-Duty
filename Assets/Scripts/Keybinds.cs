@@ -6,7 +6,6 @@ using UnityEngine;
 // Keybinds.Definiciones (nombre en pantalla + teclas por defecto). El menu KEYBINDS la muestra solo.
 public enum AccionJuego
 {
-    Forward,
     Left,
     Right,
     Jump,
@@ -28,13 +27,12 @@ public static class Keybinds
         public Definicion(AccionJuego a, string n, KeyCode p, KeyCode s) { accion = a; nombre = n; primaria = p; secundaria = s; }
     }
 
-    // Orden = orden en el menu. Forward y Jump saltan los dos (el runner avanza solo), asi se conservan W, flecha arriba y Espacio.
+    // Orden = orden en el menu. No hay accion de avanzar: el runner va solo hacia adelante.
     public static readonly Definicion[] Definiciones =
     {
-        new Definicion(AccionJuego.Forward, "FORWARD",        KeyCode.W,         KeyCode.UpArrow),
         new Definicion(AccionJuego.Left,    "LEFT",           KeyCode.A,         KeyCode.LeftArrow),
         new Definicion(AccionJuego.Right,   "RIGHT",          KeyCode.D,         KeyCode.RightArrow),
-        new Definicion(AccionJuego.Jump,    "JUMP",           KeyCode.Space,     KeyCode.None),
+        new Definicion(AccionJuego.Jump,    "JUMP",           KeyCode.W,         KeyCode.Space),
         new Definicion(AccionJuego.Slide,   "SLIDE",          KeyCode.S,         KeyCode.DownArrow),
         new Definicion(AccionJuego.Grenade, "THROW GRENADE",  KeyCode.E,         KeyCode.None),
     };
@@ -131,7 +129,7 @@ public static class Keybinds
         Cambio?.Invoke();
     }
 
-    // Formato para la nube: "Forward=W,UpArrow;Left=A,LeftArrow;..."
+    // Formato para la nube: "Left=A,LeftArrow;Right=D,RightArrow;..."
     public static string Exportar()
     {
         Asegurar();

@@ -79,7 +79,7 @@ public class MovementControlls : MonoBehaviour
         transform.position += Vector3.forward * forwardSpeed * Time.deltaTime;
 
         // Vehiculos y pilas altas tienen un "MuroAlto" invisible (en el prefab): no se saltan nunca.
-        if (!isGameOver && !isJumping && (Keybinds.Down(AccionJuego.Jump) || Keybinds.Down(AccionJuego.Forward)))
+        if (!isGameOver && !isJumping && Keybinds.Down(AccionJuego.Jump))
         {
             if (isSliding) EndSlide(); // saltar corta el deslizamiento
             StartJump();

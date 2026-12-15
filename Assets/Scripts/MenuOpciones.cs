@@ -24,7 +24,11 @@ public class MenuOpciones : MonoBehaviour
     {
         SetupFPSOptions();
         LoadFPSLimit(); // 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        OcultarResolucion(); // en web el canvas sigue al tamaño de la pagina: elegir resolucion no hace nada
+#else
         LoadResolutionSettings();
+#endif
         LoadVolumeSettings();
         KeybindsMenu.Instalar(this); // boton KEYBINDS + su submenu, armados por codigo con el estilo de este panel
 
@@ -81,6 +85,27 @@ public class MenuOpciones : MonoBehaviour
         VolumeSettings.AplicarGananciaMixer(audioMixer); // ganancia extra para los efectos (la musica se compensa en AudioCategory)
         if (musicSlider != null) musicSlider.SetValueWithoutNotify(VolumeSettings.Music);
         if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(VolumeSettings.Effects);
+    }
+
+    // Saca el titulo y el dropdown de resolucion, sube el limitador de FPS a su lugar y achica la tarjeta lo mismo.
+    void OcultarResolucion()
+    {
+        if (resolutionDropdown == null) return;
+        var rtRes = (RectTransform)resolutionDropdown.transform;
+        var card = rtRes.parent;
+        var titulo = card.Find("TextRes");
+        float yTitulo = titulo != null ? ((RectTransform)titulo).anchoredPosition.y : rtRes.anchoredPosition.y + 40f;
+        var fpsTitulo = card.Find("TextFpsLimit");
+        float salto = fpsTitulo != null ? yTitulo - ((RectTransform)fpsTitulo).anchoredPosition.y : 116f;
+        if (titulo != null) titulo.gameObject.SetActive(false);
+        rtRes.gameObject.SetActive(false);
+        foreach (RectTransform hijo in card)
+        {
+            if (!hijo.gameObject.activeSelf || hijo.anchorMax.y < 0.5f) continue; // los botones van anclados abajo
+            if (hijo.anchoredPosition.y < yTitulo - 1f) hijo.anchoredPosition += new Vector2(0f, salto);
+        }
+        var rtCard = (RectTransform)card;
+        rtCard.sizeDelta -= new Vector2(0f, salto);
     }
 
     public void SetResolution(int resolutionIndex)

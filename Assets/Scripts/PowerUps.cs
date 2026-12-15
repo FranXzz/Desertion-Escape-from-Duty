@@ -89,6 +89,8 @@ public class PowerUps : MonoBehaviour
     float granadaDesde;
     RectTransform iconoGranada;
     Vector2 posIconos;
+    Vector2 posPila;                                                   // debajo del cuadro de distancia
+    readonly List<RectTransform> pila = new List<RectTransform>();     // power-ups con tiempo, en orden de recogida
     AudioSource fuenteGranada;
     public bool TieneGranada { get { return tieneGranada; } }
 
@@ -505,11 +507,23 @@ public class PowerUps : MonoBehaviour
         var r = (RectTransform)go.transform;
         r.anchorMin = r.anchorMax = hud.anchorMin; r.pivot = new Vector2(0, 1);
         r.sizeDelta = new Vector2(hud.sizeDelta.x, 54);
-        r.anchoredPosition = hud.anchoredPosition + new Vector2(0, -hud.sizeDelta.y - 12 - fila * 64);
+        posPila = hud.anchoredPosition + new Vector2(0, -hud.sizeDelta.y - 12); // la fila de cada uno la decide el orden de recogida
+        r.anchoredPosition = posPila;
         var img = go.GetComponent<Image>();
         if (fondo != null) { img.sprite = fondo.sprite; img.type = fondo.type; img.color = fondo.color; img.pixelsPerUnitMultiplier = fondo.pixelsPerUnitMultiplier; }
         else img.color = new Color(0.1f, 0.11f, 0.12f, 0.78f);
         img.raycastTarget = false;
+
+        // marco redondeado claro, teñido apenas con el color del power-up
+        var bordeHud = hud.Find("Border") ? hud.Find("Border").GetComponent<Image>() : null;
+        if (bordeHud != null && bordeHud.sprite != null)
+        {
+            var b = new GameObject("Marco", typeof(RectTransform), typeof(Image));
+            b.transform.SetParent(go.transform, false);
+            var brt = (RectTransform)b.transform; brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one; brt.offsetMin = brt.offsetMax = Vector2.zero;
+            var bi = b.GetComponent<Image>(); bi.sprite = bordeHud.sprite; bi.type = Image.Type.Sliced; bi.pixelsPerUnitMultiplier = bordeHud.pixelsPerUnitMultiplier;
+            var cm = Color.Lerp(Color.white, col, 0.35f); cm.a = 0.7f; bi.color = cm; bi.raycastTarget = false;
+        }
 
         var t = new GameObject("Texto", typeof(RectTransform));
         t.transform.SetParent(go.transform, false);
@@ -523,16 +537,26 @@ public class PowerUps : MonoBehaviour
         var bg = new GameObject("Barra", typeof(RectTransform), typeof(Image));
         bg.transform.SetParent(go.transform, false);
         var br = (RectTransform)bg.transform; br.anchorMin = new Vector2(0, 0.5f); br.anchorMax = new Vector2(1, 0.5f);
-        br.offsetMin = new Vector2(130, -7); br.offsetMax = new Vector2(-20, 7);
+        br.offsetMin = new Vector2(130, -6); br.offsetMax = new Vector2(-22, 6);
         var bgi = bg.GetComponent<Image>(); bgi.color = new Color(1, 1, 1, 0.12f); bgi.raycastTarget = false;
+        Pildora(bgi, fondo);
 
         var fill = new GameObject("Relleno", typeof(RectTransform), typeof(Image));
         fill.transform.SetParent(bg.transform, false);
         var fr = (RectTransform)fill.transform; fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one; fr.pivot = new Vector2(0, 0.5f);
         fr.offsetMin = fr.offsetMax = Vector2.zero;
         barra = fill.GetComponent<Image>(); barra.color = col; barra.raycastTarget = false;
+        Pildora(barra, fondo);
         go.SetActive(false);
         return r;
+    }
+
+    // Barra con puntas redondas: el mismo panel redondeado del HUD con el borde 9-slice achicado a la mitad del alto.
+    static void Pildora(Image img, Image fondo)
+    {
+        if (fondo == null || fondo.sprite == null) return;
+        img.sprite = fondo.sprite; img.type = Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = fondo.sprite.border.x / 6f; // radio ~6 (la barra mide 12 de alto)
     }
 
     // Latita de bebida energetica para el indicador: cuerpo del color del power-up, aros de metal y un rayo.
@@ -674,6 +698,7 @@ public class PowerUps : MonoBehaviour
         Barra(panelCuadruple, barraCuadruple, CuadrupleActivo && !fin, finCuadruple - Time.time, duracionCuadruple);
         Barra(panelKevlar, barraKevlar, KevlarActivo && !fin, finKevlar - Time.time, duracionKevlar);
         Barra(panelEMP, barraEMP, EMPActivo && !fin, finEMP - Time.time, duracionEMP);
+        AcomodarPila();
         if (EMPActivo && !fin && heli != null && Time.time > proximaChispaHeli) // el helicoptero chisporrotea mientras esta apagado
         {
             proximaChispaHeli = Time.time + Random.Range(0.25f, 0.6f);
@@ -728,12 +753,32 @@ public class PowerUps : MonoBehaviour
         }
     }
 
+    Vector2 PosFila(int i) { return posPila + new Vector2(0, -i * 64); }
+
+    // Cada indicador se desliza a la fila que le toca segun el orden en que se agarro.
+    void AcomodarPila()
+    {
+        float k = 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime);
+        for (int i = 0; i < pila.Count; i++)
+            pila[i].anchoredPosition = Vector2.Lerp(pila[i].anchoredPosition, PosFila(i), k);
+    }
+
     void Barra(RectTransform panel, Image barra, bool activo, float resto, float total)
     {
         if (panel == null) return;
-        if (panel.gameObject.activeSelf != activo) panel.gameObject.SetActive(activo);
+        if (panel.gameObject.activeSelf != activo)
+        {
+            panel.gameObject.SetActive(activo);
+            if (activo)
+            { // entra al final de la pila, directo en su lugar
+                pila.Remove(panel); pila.Add(panel);
+                panel.anchoredPosition = PosFila(pila.Count - 1);
+            }
+            else pila.Remove(panel); // los de abajo suben (AcomodarPila)
+        }
         if (!activo) return;
-        barra.rectTransform.localScale = new Vector3(Mathf.Clamp01(resto / total), 1f, 1f);
+        // se achica el ancho (no la escala) para que las puntas redondas no se deformen
+        barra.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(resto / total), 1f);
         // parpadea los ultimos 3 segundos
         var c = barra.color; c.a = resto > 3f || Mathf.Repeat(Time.time * 6f, 1f) > 0.35f ? 1f : 0.25f; barra.color = c;
     }
