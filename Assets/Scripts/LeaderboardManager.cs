@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class LeaderboardManager : MonoBehaviour
 {
-    private string leaderboardID = "Leaderboard"; // ID de la tabla de clasificacion
+    private static string leaderboardID = "Leaderboard"; // ID de la tabla de clasificacion
 
     async void Start()
     {
@@ -21,6 +21,7 @@ public class LeaderboardManager : MonoBehaviour
         try
         {
             await CuentaJugador.Listo(); // invitado o cuenta con usuario, la que este activa
+            await EnviarPendiente(); // si habia uno guardado de antes
             await SendScoreInternal(score);
         }
         catch (System.Exception ex)
@@ -30,8 +31,38 @@ public class LeaderboardManager : MonoBehaviour
         await NubeJugador.Guardar(); // record y skin a la nube de la cuenta
     }
 
-    async Task SendScoreInternal(int score)
+    // El invitado sin nick no sube puntaje: queda guardado hasta que elija su nick al entrar a la leaderboard
+    const string ClavePendiente = "PuntajePendiente";
+
+    public static bool InvitadoSinNick()
     {
+        if (!CuentaJugador.EsInvitado) return false;
+        string n = AuthenticationService.Instance.PlayerName;
+        return string.IsNullOrEmpty(n) || n.StartsWith("Player");
+    }
+
+    public static async Task EnviarPendiente()
+    {
+        int pendiente = PlayerPrefs.GetInt(ClavePendiente, 0);
+        if (pendiente <= 0 || InvitadoSinNick()) return;
+        try
+        {
+            await SendScoreInternal(pendiente);
+            PlayerPrefs.DeleteKey(ClavePendiente);
+            PlayerPrefs.Save();
+        }
+        catch (System.Exception ex) { Debug.LogWarning("No se pudo enviar el puntaje pendiente: " + ex.Message); }
+    }
+
+    static async Task SendScoreInternal(int score)
+    {
+        if (InvitadoSinNick())
+        {
+            PlayerPrefs.SetInt(ClavePendiente, Mathf.Max(score, PlayerPrefs.GetInt(ClavePendiente, 0)));
+            PlayerPrefs.Save();
+            Debug.Log("Invitado sin nick: puntaje guardado para subirlo cuando elija su nombre.");
+            return;
+        }
         string playerName = AuthenticationService.Instance.PlayerName;
 
         // Si el nombre no esta configurado, lo configuramos ahora.

@@ -30,6 +30,7 @@ public class MenuLeaderboard : MonoBehaviour
 
 
         await FetchLeaderboard(); // Cargar la tabla de clasificación
+        PedirNickSiHaceFalta();
 
         //// Verificar si el nombre está guardado en PlayerPrefs con la ID del jugador
         //if (string.IsNullOrEmpty(AuthenticationService.Instance.PlayerName))
@@ -44,6 +45,21 @@ public class MenuLeaderboard : MonoBehaviour
 
 
 
+    }
+
+    bool iniciado;
+    void OnEnable()
+    {
+        // Cada vez que se abre la leaderboard (la primera vez lo hace Start al terminar de iniciar sesion)
+        if (iniciado) PedirNickSiHaceFalta();
+    }
+
+    // Un invitado sin nick elige el suyo recien al entrar a la leaderboard
+    void PedirNickSiHaceFalta()
+    {
+        iniciado = true;
+        if (namePromptPanel != null && AuthenticationService.Instance.IsSignedIn && LeaderboardManager.InvitadoSinNick())
+            namePromptPanel.SetActive(true);
     }
 
     private async Task InitializeUGS()
@@ -94,6 +110,7 @@ public class MenuLeaderboard : MonoBehaviour
                 CuentaJugador.NotificarCambio(); // refresca el nombre del menu
                 namePromptPanel.SetActive(false); // Ocultar el panel después de guardar el nombre
                 Debug.Log($"Nombre guardado: {playerName}");
+                await LeaderboardManager.EnviarPendiente(); // sube el puntaje que quedo esperando el nick
 
                 // Llamar a la Leaderboard para actualizar con el nuevo nombre
                 await FetchLeaderboard();

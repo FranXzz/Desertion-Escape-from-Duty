@@ -11,7 +11,7 @@ public class PlayerNameManager : MonoBehaviour
         // La sesion la abre CuentaJugador (invitado o cuenta con usuario)
         try { await CuentaJugador.Listo(); }
         catch (System.Exception ex) { Debug.LogWarning("Sin conexion: " + ex.Message); return; }
-        CheckForPlayerName();
+        // Ya no se pide el nick al abrir el juego: se pide al entrar a la leaderboard (ver MenuLeaderboard)
     }
 
     //  Revisar si el jugador ya tiene un nombre
