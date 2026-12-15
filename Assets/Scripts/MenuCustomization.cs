@@ -11,16 +11,17 @@ public class MenuCustomization : MonoBehaviour
     [System.Serializable]
     public class SonidosSkin { public AudioClip[] clips; }
 
-    public string[] nombres = { "SOLDADO TAYLOR", "SOLDADO GOMEZ" };
+    public string[] nombres = { "SOLDIER TAYLOR", "SOLDIER GOMEZ" };
     public SonidosSkin[] sonidosElegir; // por skin, mismo orden; una al azar al pasar a esa skin (vacio = nada)
     public AudioSource fuenteVoz;       // fuera del panel, para que no se corte al volver
+    public float volumenVoz = 2.2f;     // las voces se grabaron bajas: se amplifican al reproducirlas
 
     [Header("Carrusel")]
     public RectTransform[] tarjetas;    // una por skin, mismo orden que PlayerSkin.skins
     public Image[] bordes;              // borde de cada tarjeta (se ilumina la del centro)
-    public GameObject[] etiquetasEquipado; // cartelito EQUIPADO de cada tarjeta
+    public GameObject[] etiquetasEquipado; // cartelito EQUIPPED de cada tarjeta
     public Button flechaIzq, flechaDer, botonConfirmar;
-    public TMP_Text textoConfirmar;     // CONFIRMAR / EQUIPADO
+    public TMP_Text textoConfirmar;     // CONFIRM / EQUIPPED
     public AudioSource sonidoDeslizar;  // opcional, al pasar de tarjeta
 
     public float separacion = 400f;
@@ -109,7 +110,7 @@ public class MenuCustomization : MonoBehaviour
         if (flechaDer != null) flechaDer.interactable = actual < Cantidad - 1;
         bool yaEquipada = actual == elegida;
         if (botonConfirmar != null) botonConfirmar.interactable = !yaEquipada;
-        if (textoConfirmar != null) textoConfirmar.text = yaEquipada ? "EQUIPADO" : "CONFIRMAR";
+        if (textoConfirmar != null) textoConfirmar.text = yaEquipada ? "EQUIPPED" : "CONFIRM";
     }
 
     void ReproducirSonido(int indice)
@@ -120,7 +121,6 @@ public class MenuCustomization : MonoBehaviour
         AudioClip c = clips[Random.Range(0, clips.Length)];
         if (c == null) return;
         fuenteVoz.Stop();
-        fuenteVoz.clip = c;
-        fuenteVoz.Play();
+        fuenteVoz.PlayOneShot(c, volumenVoz);
     }
 }
