@@ -123,7 +123,7 @@ public class MenuCuenta : MonoBehaviour
             case Vista.Cuenta:
                 titulo.text = "ACCOUNT";
                 textoInfo.text = "Logged in as\n<size=150%><color=#F2A33A>" + CuentaJugador.Usuario + "</color></size>\n\n<size=80%>Your best score and skin are saved to your account.</size>";
-                Layout(660, 0, 0, 0, -365, -145);
+                Layout(700, 0, 0, 0, -360, -145);
                 break;
         }
 
@@ -186,7 +186,9 @@ public class MenuCuenta : MonoBehaviour
             Enfocar(contrasenaInput);
             return;
         }
+        bool eraRegistro = vista == Vista.Registro;
         Mostrar(Vista.Cuenta);
+        Estado(eraRegistro ? "Account created! Welcome, " + CuentaJugador.Usuario + "." : "Welcome back, " + CuentaJugador.Usuario + "!", false, true);
     }
 
     async void CerrarSesion()
@@ -197,7 +199,7 @@ public class MenuCuenta : MonoBehaviour
         Ocupar(false);
         usuarioInput.text = "";
         Mostrar(Vista.Login);
-        Estado("Logged out. You are playing as a guest.");
+        Estado("Logged out. You are playing as a guest.", false, true);
     }
 
     // ---- Campos ----
@@ -289,11 +291,13 @@ public class MenuCuenta : MonoBehaviour
         else if (botonCerrarSesion) Label(botonCerrarSesion).text = "LOG OUT";
     }
 
-    void Estado(string m, bool error = false)
+    void Estado(string m, bool error = false, bool exito = false)
     {
         if (!textoEstado) return;
         textoEstado.text = m;
-        textoEstado.color = error ? new Color(1f, 0.45f, 0.4f) : new Color(0.93f, 0.91f, 0.875f);
+        textoEstado.color = error ? new Color(1f, 0.45f, 0.4f)
+                          : exito ? new Color(0.45f, 0.85f, 0.45f)
+                          : new Color(0.93f, 0.91f, 0.875f);
     }
 
     void AlCambiarCuenta()

@@ -73,7 +73,7 @@ public static class CuentaJugador
             Debug.LogWarning("Registro: " + e.Message);
             await VolverComoInvitado();
             if (e is RequestFailedException rf) return Traducir(rf, true);
-            return "No connection. Try again.";
+            return "Can't reach the server. Check your connection and try again.";
         }
     }
 
@@ -99,7 +99,7 @@ public static class CuentaJugador
             // Si fallo, que no quede sin sesion: vuelve a la sesion de antes.
             await VolverComoInvitado();
             if (e is RequestFailedException rf) return Traducir(rf, false);
-            return "No connection. Try again.";
+            return "Can't reach the server. Check your connection and try again.";
         }
     }
 
@@ -149,29 +149,46 @@ public static class CuentaJugador
     // contrasena 8-30 con al menos una mayuscula, una minuscula, un numero y un simbolo.
     public static string ValidarUsuario(string u)
     {
-        if (string.IsNullOrEmpty(u) || !Regex.IsMatch(u, @"^[A-Za-z0-9.\-@_]{3,20}$"))
-            return "Username: 3 to 20 characters (letters, numbers or . - @ _).";
+        if (string.IsNullOrEmpty(u) || u.Length < 3) return "Username is too short (minimum 3 characters).";
+        if (u.Length > 20) return "Username is too long (maximum 20 characters).";
+        if (!Regex.IsMatch(u, @"^[A-Za-z0-9.\-@_]+$")) return "Username can only use letters, numbers and . - @ _";
         return null;
     }
 
     public static string ValidarContrasena(string p)
     {
-        if (string.IsNullOrEmpty(p) || p.Length < 8 || p.Length > 30
-            || !Regex.IsMatch(p, "[A-Z]") || !Regex.IsMatch(p, "[a-z]")
-            || !Regex.IsMatch(p, "[0-9]") || !Regex.IsMatch(p, "[^A-Za-z0-9]"))
-            return "Password: 8 to 30 characters, with an uppercase letter, a lowercase letter, a number and a symbol.";
-        return null;
+        if (string.IsNullOrEmpty(p) || p.Length < 8) return "Password is too short (minimum 8 characters).";
+        if (p.Length > 30) return "Password is too long (maximum 30 characters).";
+        var falta = new System.Collections.Generic.List<string>();
+        if (!Regex.IsMatch(p, "[A-Z]")) falta.Add("an uppercase letter");
+        if (!Regex.IsMatch(p, "[a-z]")) falta.Add("a lowercase letter");
+        if (!Regex.IsMatch(p, "[0-9]")) falta.Add("a number");
+        if (!Regex.IsMatch(p, "[^A-Za-z0-9]")) falta.Add("a symbol");
+        if (falta.Count == 0) return null;
+        string lista = falta.Count == 1 ? falta[0]
+            : string.Join(", ", falta.GetRange(0, falta.Count - 1)) + " and " + falta[falta.Count - 1];
+        return "Password needs " + lista + ".";
     }
 
+    // Traduce los errores de Unity a un aviso claro. Unity no tiene un codigo propio para cada caso
+    // (por ejemplo "usuario ya existe" llega como 10003 con el detalle en el texto), asi que se mira tambien el mensaje.
     static string Traducir(RequestFailedException e, bool registro)
     {
+        string m = (e.Message ?? "").ToLowerInvariant();
         Debug.LogWarning("Cuenta: " + e.ErrorCode + " " + e.Message);
-        if (e.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
+        if (m.Contains("username already exists") || m.Contains("entity_exists"))
+            return "That username is already taken. Try another one.";
+        if (m.Contains("already linked") || m.Contains("already has"))
             return "This guest already has an account. Log in instead.";
-        if (e.ErrorCode == CommonErrorCodes.TransportError || e.ErrorCode == CommonErrorCodes.Timeout)
-            return "No connection. Try again.";
-        if (e.ErrorCode == CommonErrorCodes.TooManyRequests)
-            return "Too many attempts. Wait a moment.";
-        return registro ? "That username is taken or not valid." : "Wrong username or password.";
+        if (m.Contains("invalid username or password") || m.Contains("wrong_username_password"))
+            return "Wrong username or password.";
+        if (e.ErrorCode == CommonErrorCodes.TooManyRequests || m.Contains("too many"))
+            return "Too many attempts. Wait a minute and try again.";
+        if (e.ErrorCode == CommonErrorCodes.TransportError || e.ErrorCode == CommonErrorCodes.Timeout
+            || e.ErrorCode == CommonErrorCodes.ServiceUnavailable)
+            return "Can't reach the server. Check your connection and try again.";
+        if (m.Contains("invalid") || m.Contains("password"))
+            return registro ? "Username or password not accepted. Check the requirements." : "Wrong username or password.";
+        return "Something went wrong. Please try again.";
     }
 }
