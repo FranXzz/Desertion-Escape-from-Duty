@@ -136,6 +136,7 @@ public static class CuentaJugador
         PlayerPrefs.DeleteKey("HighScore"); // el record era de esa cuenta
         PlayerPrefs.Save();
         await VolverComoInvitado();
+        await NubeJugador.Cargar(); // invitado nuevo: billetera nueva (y skin default si la equipada era comprada)
         CuentaCambiada?.Invoke();
     }
 

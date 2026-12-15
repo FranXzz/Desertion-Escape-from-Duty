@@ -21,6 +21,9 @@ public class GameManager : MonoBehaviour
     const float MultiplicadorMax = 4f; // tope: la bebida x4. Solo se aceptan x1, x2 y x4 (ver MultiplicadorValido)
     // double: un float deja de sumar de a poco pasados los millones y el contador se congela.
     private double metros = 0d;
+    public TextMeshProUGUI uiDogTags; // "+123" en el menu de game over (opcional)
+    private bool terminado;
+    private int dogTagsGanadas;
     private float ultimoZ;
     // Clamp antes de convertir: si no, pasado int.MaxValue el valor desborda.
     public int Metros { get { return (int)System.Math.Round(System.Math.Min(System.Math.Max(metros, 0d), (double)int.MaxValue)); } }
@@ -87,8 +90,13 @@ public class GameManager : MonoBehaviour
         }
 
 
+        // Dog tags por los metros del contador, con x2/x4 incluidos (una sola vez por partida). Se suben a la nube junto con el puntaje.
+        if (!terminado) { terminado = true; dogTagsGanadas = DogTags.Recompensa(currentScore); DogTags.Sumar(dogTagsGanadas); }
+        if (uiDogTags != null) uiDogTags.text = "+" + MenuCustomization.Formato(dogTagsGanadas);
+
         LeaderboardManager leaderboard = FindObjectOfType<LeaderboardManager>();
         if (leaderboard != null) _ = leaderboard.SendScore(currentScore);
+        else _ = NubeJugador.Guardar();
 
 
         if (uiRecord != null)

@@ -4,8 +4,11 @@ using TMPro;
 
 // Pantalla Customization: carrusel de personajes. La tarjeta del centro es la que se ve grande;
 // las vecinas quedan mas chicas y atenuadas a los costados. Flechas (o A/D, izquierda/derecha) para
-// pasar de una en una; al cambiar suena una voz al azar de ese personaje. Confirmar (o Enter) la equipa:
-// se guarda en PlayerPrefs y PlayerSkin la aplica al empezar la partida.
+// pasar de una en una; al cambiar suena una voz al azar de ese personaje.
+// Tienda: las skins que no tiene muestran BUY con el precio en dog tags (deshabilitado si no alcanza).
+// Los invitados no pueden comprar: ven LOG IN TO BUY y el boton abre el panel de cuenta.
+// Comprada (o gratis), el boton pasa a EQUIP, y equipada a EQUIPPED. Enter solo equipa (nunca compra, para
+// no gastar sin querer). La skin equipada se guarda en PlayerPrefs y PlayerSkin la aplica al empezar la partida.
 public class MenuCustomization : MonoBehaviour
 {
     [System.Serializable]
@@ -21,7 +24,14 @@ public class MenuCustomization : MonoBehaviour
     public Image[] bordes;              // borde de cada tarjeta (se ilumina la del centro)
     public GameObject[] etiquetasEquipado; // cartelito EQUIPPED de cada tarjeta
     public Button flechaIzq, flechaDer, botonConfirmar;
-    public TMP_Text textoConfirmar;     // CONFIRM / EQUIPPED
+    public TMP_Text textoConfirmar;     // BUY 10,000 / EQUIP / EQUIPPED
+
+    [Header("Tienda")]
+    public int[] precios = { 0, 10000, 10000 }; // en dog tags, mismo orden que las tarjetas; 0 = gratis
+    public GameObject[] etiquetasPrecio; // opcional, por tarjeta: cartel con el precio (su TMP_Text hijo) si no la tiene; oculto si ya es suya
+    public TMP_Text textoAviso;         // opcional: "NOT ENOUGH DOG TAGS" cuando no alcanza
+    public AudioSource sonidoCompra;    // opcional, al comprar
+    public MenuCuenta menuCuenta;       // para abrir el login si un invitado toca comprar (vacio = lo busca)
     public AudioSource sonidoDeslizar;  // opcional, al pasar de tarjeta
 
     public float separacion = 400f;
@@ -35,10 +45,17 @@ public class MenuCustomization : MonoBehaviour
 
     void OnEnable()
     {
+        DogTags.Cambio += Refrescar;
+        CuentaJugador.CuentaCambiada += Refrescar;
         actual = Mathf.Clamp(PlayerSkin.Elegida, 0, Cantidad - 1);
         Ubicar(true);
         Refrescar();
     }
+
+    void OnDisable() { DogTags.Cambio -= Refrescar; CuentaJugador.CuentaCambiada -= Refrescar; }
+
+    int Precio(int i) => precios != null && i >= 0 && i < precios.Length ? Mathf.Max(0, precios[i]) : 0;
+    bool Posee(int i) => Precio(i) == 0 || DogTags.Tiene(i);
 
     int Cantidad => tarjetas != null && tarjetas.Length > 0 ? tarjetas.Length : Mathf.Max(1, nombres.Length);
 
@@ -46,7 +63,7 @@ public class MenuCustomization : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Anterior();
         else if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Siguiente();
-        else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) Confirmar();
+        else if ((Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) && Posee(actual)) Confirmar();
         Ubicar(false);
     }
 
@@ -63,18 +80,32 @@ public class MenuCustomization : MonoBehaviour
         Refrescar();
     }
 
+    // Boton principal: compra la skin si no la tiene; si ya es suya, la equipa.
     public void Confirmar()
     {
+        if (!Posee(actual))
+        {
+            if (CuentaJugador.EsInvitado)
+            {
+                if (menuCuenta == null) menuCuenta = FindFirstObjectByType<MenuCuenta>(FindObjectsInactive.Include);
+                if (menuCuenta != null) menuCuenta.Abrir();
+                return;
+            }
+            if (DogTags.Comprar(actual, Precio(actual)) && sonidoCompra != null) sonidoCompra.PlayOneShot(sonidoCompra.clip);
+            Refrescar();
+            return;
+        }
         if (PlayerSkin.Elegida == actual) return;
         PlayerSkin.Elegida = actual;
+        _ = NubeJugador.Guardar();
         Refrescar();
     }
 
-    // Compatibilidad: elegir directamente una skin (la muestra y la equipa).
+    // Compatibilidad: elegir directamente una skin (la muestra y la equipa si ya es suya).
     public void Elegir(int indice)
     {
         IrA(indice);
-        Confirmar();
+        if (Posee(actual)) Confirmar();
     }
 
     void Ubicar(bool alInstante)
@@ -108,10 +139,32 @@ public class MenuCustomization : MonoBehaviour
                 if (etiquetasEquipado[i] != null) etiquetasEquipado[i].SetActive(i == elegida);
         if (flechaIzq != null) flechaIzq.interactable = actual > 0;
         if (flechaDer != null) flechaDer.interactable = actual < Cantidad - 1;
-        bool yaEquipada = actual == elegida;
-        if (botonConfirmar != null) botonConfirmar.interactable = !yaEquipada;
-        if (textoConfirmar != null) textoConfirmar.text = yaEquipada ? "EQUIPPED" : "CONFIRM";
+        if (etiquetasPrecio != null)
+            for (int i = 0; i < etiquetasPrecio.Length; i++)
+                if (etiquetasPrecio[i] != null)
+                {
+                    etiquetasPrecio[i].SetActive(!Posee(i));
+                    TMP_Text t = etiquetasPrecio[i].GetComponentInChildren<TMP_Text>(true);
+                    if (t != null) t.text = Formato(Precio(i));
+                }
+
+        bool posee = Posee(actual);
+        bool yaEquipada = posee && actual == elegida;
+        bool invitado = CuentaJugador.EsInvitado;
+        bool alcanza = DogTags.Saldo >= Precio(actual);
+        if (botonConfirmar != null) botonConfirmar.interactable = posee ? !yaEquipada : (invitado || alcanza);
+        if (textoConfirmar != null)
+            textoConfirmar.text = posee ? (yaEquipada ? "EQUIPPED" : "EQUIP")
+                                : invitado ? "LOG IN TO BUY  " + Formato(Precio(actual))
+                                : "BUY  " + Formato(Precio(actual));
+        if (textoAviso != null)
+        {
+            textoAviso.gameObject.SetActive(!posee && !invitado && !alcanza);
+            textoAviso.text = "NOT ENOUGH DOG TAGS";
+        }
     }
+
+    public static string Formato(int n) => n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
 
     void ReproducirSonido(int indice)
     {
