@@ -231,7 +231,9 @@ public static class CustomizationEstilo
     {
         var fondoNormal = new Color(0.035f, 0.04f, 0.047f, 0.95f);
         L.Img(b, fill, fondoNormal);
-        L.Img(b.Find("Border"), borde, new Color(1f, 1f, 1f, 0.2f));
+        var bo = b.Find("Border") as RectTransform;
+        if (bo == null) { bo = L.Hijo(b, "Border"); L.Estirar(bo); bo.SetAsFirstSibling(); } // algunos botones no lo tenian
+        L.Img(bo, borde, new Color(1f, 1f, 1f, 0.2f));
         var ac = L.Hijo(b, "Acento");
         L.Rect(ac, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, .5f), Vector2.zero, new Vector2(170, 22));
         L.Img(ac, glow, Ambar);
