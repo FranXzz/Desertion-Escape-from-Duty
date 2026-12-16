@@ -227,7 +227,7 @@ public static class CustomizationEstilo
     }
 
     // Boton biselado oscuro con borde fino, brillo ámbar arriba e icono + texto; hover con HoverSutil
-    static void BotonSobrio(RectTransform b, Sprite fill, Sprite borde, Sprite glow, AudioSource tic, string texto, float xIcono)
+    internal static void BotonSobrio(RectTransform b, Sprite fill, Sprite borde, Sprite glow, AudioSource tic, string texto, float xIcono)
     {
         var fondoNormal = new Color(0.035f, 0.04f, 0.047f, 0.95f);
         L.Img(b, fill, fondoNormal);

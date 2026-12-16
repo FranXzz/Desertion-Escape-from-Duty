@@ -34,12 +34,21 @@ public class KeybindsMenu : MonoBehaviour
         Transform ancla = mo.sfxSlider ? mo.sfxSlider.transform : (mo.musicSlider ? mo.musicSlider.transform : null);
         if (ancla == null || ancla.parent == null || ancla.parent.parent == null) return;
         var card = (RectTransform)ancla.parent;
+        // con la estetica nueva los controles estan dentro de filas: la tarjeta es la que tiene el boton BACK
+        while (card != null && card.Find("ButtonVolver") == null) card = card.parent as RectTransform;
+        if (card == null || card.parent == null) return;
         var panel = card.parent;
         if (panel.GetComponent<KeybindsMenu>() != null) return;
         var back = card.Find("ButtonVolver");
         if (back == null || back.GetComponent<Button>() == null) { Debug.LogWarning("KeybindsMenu: no encontre ButtonVolver en " + card.name); return; }
-        panel.gameObject.AddComponent<KeybindsMenu>().Construir(card, back.GetComponent<Button>());
+        var km = panel.gameObject.AddComponent<KeybindsMenu>();
+        km.biselado = mo.estiloBiselado;
+        km.Construir(card, back.GetComponent<Button>());
     }
+
+    // Estetica nueva (como la leaderboard): filas intercaladas negro/80 y gris/5, slots biselados con HoverSutil
+    bool biselado;
+    static readonly Color Ambar = new Color(0.949f, 0.639f, 0.227f, 1f);
 
     void Construir(RectTransform card, Button back)
     {
@@ -55,7 +64,8 @@ public class KeybindsMenu : MonoBehaviour
         var label = back.transform.Find("Label");
         fuenteTexto = label && label.GetComponent<TMP_Text>() ? label.GetComponent<TMP_Text>().font : null;
         var bm = back.GetComponent<BotonMenu>();
-        sonidoHover = bm ? bm.sonidoHover : null;
+        var hs = back.GetComponent<HoverSutil>();
+        sonidoHover = bm ? bm.sonidoHover : hs ? hs.sonidoHover : null;
         for (int i = 0; i < back.onClick.GetPersistentEventCount(); i++)
             if (back.onClick.GetPersistentTarget(i) is AudioSource a) { sonidoClic = a; break; }
 
@@ -80,11 +90,14 @@ public class KeybindsMenu : MonoBehaviour
         cardKeybinds.anchorMin = cardKeybinds.anchorMax = card.anchorMin;
         cardKeybinds.pivot = card.pivot;
         cardKeybinds.anchoredPosition = card.anchoredPosition;
-        cardKeybinds.sizeDelta = new Vector2(760f, 800f);
+        cardKeybinds.sizeDelta = biselado ? new Vector2(card.sizeDelta.x, 860f) : new Vector2(760f, 800f);
         var img = go.GetComponent<Image>();
         img.sprite = spFill; img.type = Image.Type.Sliced; img.color = colorFill;
 
-        foreach (var nombre in new[] { "Border", "AccentBar", "Title" })
+        var decorado = biselado
+            ? new[] { "Border", "AccentBar", "AccentAbajoIzq", "AccentAbajoDer", "TitleIcon", "Title", "LineaTitulo", "LineaAmbar" }
+            : new[] { "Border", "AccentBar", "Title" };
+        foreach (var nombre in decorado)
         {
             var t = card.Find(nombre);
             if (t == null) continue;
@@ -93,24 +106,26 @@ public class KeybindsMenu : MonoBehaviour
             if (nombre == "Title") { var tx = c.GetComponent<TMP_Text>(); if (tx) tx.text = "KEYBINDS"; }
         }
 
-        // Encabezado de columnas
-        CrearTexto(cardKeybinds, "HeaderAction", "ACTION", 24f, TextAlignmentOptions.Left, ColorTextoSuave, new Vector2(0f, 1f), new Vector2(0.36f, 1f), new Vector2(50f, -160f), new Vector2(0f, -128f));
-        CrearTexto(cardKeybinds, "HeaderPrimary", "PRIMARY", 24f, TextAlignmentOptions.Center, ColorTextoSuave, new Vector2(0.36f, 1f), new Vector2(0.67f, 1f), new Vector2(8f, -160f), new Vector2(-8f, -128f));
-        CrearTexto(cardKeybinds, "HeaderSecondary", "SECONDARY", 24f, TextAlignmentOptions.Center, ColorTextoSuave, new Vector2(0.67f, 1f), new Vector2(1f, 1f), new Vector2(8f, -160f), new Vector2(-50f, -128f));
+        // Encabezado de columnas (con la estetica nueva va debajo de la linea del titulo)
+        float hy = biselado ? -40f : 0f, px = biselado ? 20f : 0f;
+        CrearTexto(cardKeybinds, "HeaderAction", "ACTION", 24f, TextAlignmentOptions.Left, ColorTextoSuave, new Vector2(0f, 1f), new Vector2(0.36f, 1f), new Vector2(50f + px, -160f + hy), new Vector2(0f, -128f + hy));
+        CrearTexto(cardKeybinds, "HeaderPrimary", "PRIMARY", 24f, TextAlignmentOptions.Center, ColorTextoSuave, new Vector2(0.36f, 1f), new Vector2(0.67f, 1f), new Vector2(8f, -160f + hy), new Vector2(-8f, -128f + hy));
+        CrearTexto(cardKeybinds, "HeaderSecondary", "SECONDARY", 24f, TextAlignmentOptions.Center, ColorTextoSuave, new Vector2(0.67f, 1f), new Vector2(1f, 1f), new Vector2(8f, -160f + hy), new Vector2(-50f, -128f + hy));
 
         // Lista scrolleable de acciones
         var lista = new GameObject("Lista", typeof(RectTransform), typeof(RectMask2D), typeof(ScrollRect));
         var rtLista = (RectTransform)lista.transform;
         rtLista.SetParent(cardKeybinds, false);
         rtLista.anchorMin = Vector2.zero; rtLista.anchorMax = Vector2.one;
-        rtLista.offsetMin = new Vector2(50f, 180f); rtLista.offsetMax = new Vector2(-50f, -172f);
+        rtLista.offsetMin = biselado ? new Vector2(40f, 110f) : new Vector2(50f, 180f);
+        rtLista.offsetMax = biselado ? new Vector2(-40f, -212f) : new Vector2(-50f, -172f);
         var contenido = new GameObject("Contenido", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
         var rtCont = (RectTransform)contenido.transform;
         rtCont.SetParent(rtLista, false);
         rtCont.anchorMin = new Vector2(0f, 1f); rtCont.anchorMax = new Vector2(1f, 1f); rtCont.pivot = new Vector2(0.5f, 1f);
         rtCont.sizeDelta = Vector2.zero;
         var vlg = contenido.GetComponent<VerticalLayoutGroup>();
-        vlg.spacing = 10f; vlg.childControlHeight = true; vlg.childControlWidth = true;
+        vlg.spacing = biselado ? 0f : 10f; vlg.childControlHeight = true; vlg.childControlWidth = true;
         vlg.childForceExpandHeight = false; vlg.childForceExpandWidth = true;
         contenido.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         var sr = lista.GetComponent<ScrollRect>();
@@ -119,7 +134,9 @@ public class KeybindsMenu : MonoBehaviour
 
         foreach (var d in Keybinds.Definiciones) CrearFila(rtCont, d);
 
-        aviso = CrearTexto(cardKeybinds, "Aviso", Ayuda, 22f, TextAlignmentOptions.Center, ColorTextoSuave, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(40f, 128f), new Vector2(-40f, 164f));
+        aviso = biselado
+            ? CrearTexto(cardKeybinds, "Aviso", Ayuda, 22f, TextAlignmentOptions.Center, ColorTextoSuave, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(40f, 58f), new Vector2(-40f, 94f))
+            : CrearTexto(cardKeybinds, "Aviso", Ayuda, 22f, TextAlignmentOptions.Center, ColorTextoSuave, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(40f, 128f), new Vector2(-40f, 164f));
 
         // RESET TO DEFAULTS y BACK al pie
         float y = ((RectTransform)botonModelo.transform).anchoredPosition.y;
@@ -140,8 +157,14 @@ public class KeybindsMenu : MonoBehaviour
         var fila = new GameObject("Fila_" + d.accion, typeof(RectTransform), typeof(LayoutElement));
         var rt = (RectTransform)fila.transform;
         rt.SetParent(padre, false);
-        fila.GetComponent<LayoutElement>().preferredHeight = 56f;
-        CrearTexto(rt, "Accion", d.nombre, 30f, TextAlignmentOptions.Left, ColorTexto, new Vector2(0f, 0f), new Vector2(0.36f, 1f), Vector2.zero, Vector2.zero);
+        fila.GetComponent<LayoutElement>().preferredHeight = biselado ? 66f : 56f;
+        if (biselado)
+        {
+            var fondo = fila.AddComponent<Image>();
+            fondo.raycastTarget = false;
+            fondo.color = padre.childCount % 2 == 1 ? MenuOpciones.FilaOscura : MenuOpciones.FilaClara;
+        }
+        CrearTexto(rt, "Accion", d.nombre, 30f, TextAlignmentOptions.Left, ColorTexto, new Vector2(0f, 0f), new Vector2(0.36f, 1f), new Vector2(biselado ? 20f : 0f, 0f), Vector2.zero);
         CrearSlot(rt, d.accion, 0, new Vector2(0.36f, 0f), new Vector2(0.67f, 1f));
         CrearSlot(rt, d.accion, 1, new Vector2(0.67f, 0f), new Vector2(1f, 1f));
     }
@@ -152,10 +175,12 @@ public class KeybindsMenu : MonoBehaviour
         var rt = (RectTransform)go.transform;
         rt.SetParent(fila, false);
         rt.anchorMin = aMin; rt.anchorMax = aMax;
-        rt.offsetMin = new Vector2(8f, 0f); rt.offsetMax = new Vector2(-8f, 0f);
+        float inset = biselado ? 9f : 0f;
+        rt.offsetMin = new Vector2(8f, inset); rt.offsetMax = new Vector2(-8f, -inset);
         var img = go.GetComponent<Image>();
-        img.sprite = spFill; img.type = Image.Type.Sliced; img.color = new Color(1f, 1f, 1f, 0.06f);
-        if (bordeModelo) { var b = Instantiate(bordeModelo, rt, false); b.name = "Border"; }
+        img.sprite = spFill; img.type = Image.Type.Sliced; img.color = biselado ? new Color(0f, 0f, 0f, 0.35f) : new Color(1f, 1f, 1f, 0.06f);
+        Image bordeSlot = null;
+        if (bordeModelo) { var b = Instantiate(bordeModelo, rt, false); b.name = "Border"; bordeSlot = b.GetComponent<Image>(); }
         var txt = CrearTexto(rt, "Tecla", "", 28f, TextAlignmentOptions.Center, ColorTexto, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
         var btn = go.GetComponent<Button>();
@@ -165,6 +190,16 @@ public class KeybindsMenu : MonoBehaviour
         btn.onClick.AddListener(() => Escuchar(slot));
         slots.Add(slot);
 
+        if (biselado)
+        {
+            // hover sobrio: borde y fondo apenas ámbar, texto blanco
+            var hv = go.AddComponent<HoverSutil>();
+            hv.fondo = img; hv.borde = bordeSlot; hv.contenido = new Graphic[] { txt }; hv.sonidoHover = sonidoHover;
+            hv.fondoNormal = new Color(0f, 0f, 0f, 0.35f);
+            hv.fondoHover = new Color(Ambar.r, Ambar.g, Ambar.b, 0.10f);
+            hv.contenidoNormal = ColorTexto;
+            return;
+        }
         var bm = go.AddComponent<BotonMenu>();
         bm.fondo = img; bm.contenido = new Graphic[] { txt }; bm.sonidoHover = sonidoHover;
     }
@@ -184,7 +219,11 @@ public class KeybindsMenu : MonoBehaviour
         {
             var t = label.GetComponent<TMP_Text>();
             if (t) t.text = texto;
-            if (!conIcono) { var rt = (RectTransform)label; rt.offsetMin = new Vector2(10f, rt.offsetMin.y); rt.offsetMax = new Vector2(-10f, rt.offsetMax.y); }
+            if (!conIcono)
+            {
+                var rt = (RectTransform)label; rt.offsetMin = new Vector2(10f, rt.offsetMin.y); rt.offsetMax = new Vector2(-10f, rt.offsetMax.y);
+                if (t) t.margin = Vector4.zero; // el margen era para dejarle lugar al icono
+            }
         }
         return b;
     }

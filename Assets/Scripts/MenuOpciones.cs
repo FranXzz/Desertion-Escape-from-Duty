@@ -18,6 +18,9 @@ public class MenuOpciones : MonoBehaviour
     private List<Resolution> uniqueResolutions = new List<Resolution>(); // Lista de resoluciones �nicas
 
     public TMP_Dropdown fpsDropdown; // Dropdown para el limitador de FPS
+    [Tooltip("Panel con la estetica nueva (filas intercaladas, tarjeta biselada). Lo marca Tools/Remaster/Menu/Estilo settings")]
+    public bool estiloBiselado;
+    public static readonly Color FilaOscura = new Color32(0, 0, 0, 80), FilaClara = new Color32(70, 70, 70, 5);
     private List<int> fpsOptions = new List<int> { 60, 144, 240, 360, 0 }; // Opciones de FPS
 
     void Start()
@@ -92,6 +95,20 @@ public class MenuOpciones : MonoBehaviour
     {
         if (resolutionDropdown == null) return;
         var rtRes = (RectTransform)resolutionDropdown.transform;
+        // estetica nueva: cada ajuste es una fila de una lista; se esconde la fila, se achica la tarjeta
+        // y se vuelven a intercalar los colores de las filas que quedan
+        var filaRes = rtRes.parent.GetComponent<LayoutElement>();
+        if (filaRes != null)
+        {
+            var lista = filaRes.transform.parent;
+            filaRes.gameObject.SetActive(false);
+            var tarjeta = (RectTransform)lista.parent;
+            tarjeta.sizeDelta -= new Vector2(0f, filaRes.preferredHeight);
+            int n = 0;
+            foreach (Transform f in lista)
+                if (f.gameObject.activeSelf && f.TryGetComponent(out Image img)) img.color = n++ % 2 == 0 ? FilaOscura : FilaClara;
+            return;
+        }
         var card = rtRes.parent;
         var titulo = card.Find("TextRes");
         float yTitulo = titulo != null ? ((RectTransform)titulo).anchoredPosition.y : rtRes.anchoredPosition.y + 40f;
