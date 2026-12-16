@@ -15,7 +15,9 @@ public class HoverSutil : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public AudioSource sonidoHover;
 
     public Color fondoNormal = new Color(0.035f, 0.04f, 0.047f, 0.97f);
-    public Color fondoHover = new Color(0.07f, 0.06f, 0.05f, 0.98f);
+    // color de hover que eligio Fran en el BACK de la leaderboard: el mismo para todos los menus rediseñados
+    public static readonly Color FondoHoverMenu = new Color(0.9490196f, 0.6392157f, 0.23137255f, 0.98f);
+    public Color fondoHover = FondoHoverMenu;
     public Color bordeNormal = new Color(1f, 1f, 1f, 0.18f);
     public Color bordeHover = new Color(0.949f, 0.639f, 0.227f, 0.75f);
     public Color brilloNormal = new Color(0.949f, 0.639f, 0.227f, 0.45f);

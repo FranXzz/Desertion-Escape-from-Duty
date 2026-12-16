@@ -185,7 +185,7 @@ public static class SettingsEstilo
         hv.brillo = null; hv.icono = null;
         hv.contenido = new Graphic[] { lt, flecha.GetComponent<Image>() };
         hv.fondoNormal = new Color(0f, 0f, 0f, 0.35f);
-        hv.fondoHover = new Color(Ambar.r, Ambar.g, Ambar.b, 0.08f);
+        hv.fondoHover = HoverSutil.FondoHoverMenu;
         hv.contenidoNormal = new Color(0.86f, 0.85f, 0.82f);
         hv.sonidoHover = tic;
         EditorUtility.SetDirty(hv);

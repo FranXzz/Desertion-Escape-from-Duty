@@ -145,7 +145,7 @@ public static class LeaderboardEstilo
         var hs = Comp<HoverSutil>(season);
         hs.fondo = season.GetComponent<Image>(); hs.borde = null; hs.brillo = null; hs.icono = null;
         hs.contenido = new Graphic[] { slt };
-        hs.fondoNormal = new Color(1f, 1f, 1f, 0f); hs.fondoHover = new Color(Ambar.r, Ambar.g, Ambar.b, 0.12f);
+        hs.fondoNormal = new Color(1f, 1f, 1f, 0f); hs.fondoHover = HoverSutil.FondoHoverMenu;
         hs.contenidoNormal = new Color(0.86f, 0.85f, 0.82f); hs.contenidoHover = Ambar;
         hs.sonidoHover = tic;
         EditorUtility.SetDirty(hs);

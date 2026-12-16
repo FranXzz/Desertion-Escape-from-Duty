@@ -196,7 +196,7 @@ public class KeybindsMenu : MonoBehaviour
             var hv = go.AddComponent<HoverSutil>();
             hv.fondo = img; hv.borde = bordeSlot; hv.contenido = new Graphic[] { txt }; hv.sonidoHover = sonidoHover;
             hv.fondoNormal = new Color(0f, 0f, 0f, 0.35f);
-            hv.fondoHover = new Color(Ambar.r, Ambar.g, Ambar.b, 0.10f);
+            hv.fondoHover = HoverSutil.FondoHoverMenu;
             hv.contenidoNormal = ColorTexto;
             return;
         }
