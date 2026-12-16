@@ -28,12 +28,20 @@ public class MenuLeaderboard : MonoBehaviour
 
     void Awake()
     {
-        if (opcionSeason) opcionSeason.onClick.AddListener(async () =>
-        {
-            if (textoPeriodo) textoPeriodo.text = "SEASON 1";
-            desplegablePeriodo.SetActive(false);
-            await FetchLeaderboard();
-        });
+        // cada opcion del desplegable (ALL TIME, SEASON 1...) pone su nombre en el selector y recarga la tabla
+        // (por ahora todas muestran la misma: estamos en la season 1)
+        if (desplegablePeriodo)
+            foreach (var op in desplegablePeriodo.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+            {
+                if (op == cerrarDesplegable) continue;
+                var etiqueta = op.GetComponentInChildren<TMP_Text>(true);
+                op.onClick.AddListener(async () =>
+                {
+                    if (textoPeriodo && etiqueta) textoPeriodo.text = etiqueta.text;
+                    desplegablePeriodo.SetActive(false);
+                    await FetchLeaderboard();
+                });
+            }
         if (botonPeriodo) botonPeriodo.onClick.AddListener(() => desplegablePeriodo.SetActive(!desplegablePeriodo.activeSelf));
         if (cerrarDesplegable) cerrarDesplegable.onClick.AddListener(() => desplegablePeriodo.SetActive(false));
     }

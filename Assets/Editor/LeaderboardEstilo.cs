@@ -119,7 +119,7 @@ public static class LeaderboardEstilo
         Img(cierre, null, new Color(0f, 0f, 0f, 0f));
         var lista = Hijo(capa, "Lista");
         // debajo del chip: la tarjeta esta centrada en (40,-20) y mide 1260x940; el chip va a 56 px del borde derecho
-        Rect(lista, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(1f, 1f), new Vector2(40 + 630 - 56, -20 + 470 - 92 - 29 - 6), new Vector2(230, 84));
+        Rect(lista, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(1f, 1f), new Vector2(40 + 630 - 56, -20 + 470 - 92 - 29 - 6), new Vector2(230, 132));
         Img(lista, fill, new Color(0.035f, 0.04f, 0.047f, 0.97f));
         lista.GetComponent<Image>().raycastTarget = true; // que tocar adentro no lo cierre
         var lb2 = Hijo(lista, "Borde"); Estirar(lb2); Img(lb2, borde, new Color(1f, 1f, 1f, 0.18f));
@@ -150,6 +150,15 @@ public static class LeaderboardEstilo
         hs.sonidoHover = tic;
         EditorUtility.SetDirty(hs);
         ml.opcionSeason = bSeason; ml.textoPeriodo = ptt;
+        // ALL TIME arriba de SEASON 1, para poder volver
+        var todo = items.Find("AllTime");
+        if (todo != null) Object.DestroyImmediate(todo.gameObject);
+        var copia = Object.Instantiate(season.gameObject, items);
+        copia.name = "AllTime";
+        copia.transform.SetSiblingIndex(0);
+        copia.GetComponentInChildren<TextMeshProUGUI>().text = "ALL TIME";
+        var hsc = copia.GetComponent<HoverSutil>();
+        hsc.fondo = copia.GetComponent<Image>(); hsc.contenido = new Graphic[] { copia.GetComponentInChildren<TextMeshProUGUI>() };
         capa.gameObject.SetActive(false);
         ml.botonPeriodo = botonPeriodo; ml.desplegablePeriodo = capa.gameObject; ml.cerrarDesplegable = botonCierre;
 
