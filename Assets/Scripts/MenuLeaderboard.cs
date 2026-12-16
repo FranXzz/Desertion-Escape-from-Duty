@@ -235,7 +235,19 @@ public class MenuLeaderboard : MonoBehaviour
         [Tooltip("Codigo de pais de 2 letras para la bandera, ej. AR (opcional)")] public string pais;
     }
     [Header("Tabla BETA")]
-    public List<FilaBeta> puntajesBeta = new List<FilaBeta>();
+    public List<FilaBeta> puntajesBeta = new List<FilaBeta>
+    {
+        new FilaBeta { nombre = "TayLordzera", metros = 6562 },
+        new FilaBeta { nombre = "fran", metros = 5644 },
+        new FilaBeta { nombre = "Marvlyn", metros = 5232 },
+        new FilaBeta { nombre = "DiegoMilito", metros = 5203 },
+        new FilaBeta { nombre = "tinchoxp", metros = 3992 },
+        new FilaBeta { nombre = "lean", metros = 2230 },
+        new FilaBeta { nombre = "Afro", metros = 1839 },
+        new FilaBeta { nombre = "estefa", metros = 1819 },
+        new FilaBeta { nombre = "pisculichi", metros = 1733 },
+        new FilaBeta { nombre = "alberto", metros = 1666 },
+    };
     const int TopBeta = 10;
     bool verBeta;
 
