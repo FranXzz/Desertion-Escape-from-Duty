@@ -243,7 +243,7 @@ public class MenuLeaderboard : MonoBehaviour
         new FilaBeta { nombre = "DiegoMilito", metros = 5203, pais = "AR" },
         new FilaBeta { nombre = "tinchoxp", metros = 3992, pais = "AR" },
         new FilaBeta { nombre = "lean", metros = 2230, pais = "AR" },
-        new FilaBeta { nombre = "Afro", metros = 1839, pais = "AR" },
+        new FilaBeta { nombre = "Afro", metros = 1839, pais = "MX" },
         new FilaBeta { nombre = "estefa", metros = 1819, pais = "AR" },
         new FilaBeta { nombre = "pisculichi", metros = 1733, pais = "AR" },
         new FilaBeta { nombre = "alberto", metros = 1666, pais = "AR" },
