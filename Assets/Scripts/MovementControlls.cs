@@ -11,7 +11,7 @@ public class MovementControlls : MonoBehaviour
 
     // Topes: aunque se cambien los campos de arriba en memoria, no pueden pasar de esto.
     // Si se ajustan los valores en el inspector, subir tambien estos topes.
-    const float VelocidadMaxima = 75f;       // m/s (con aceleracion 0.3 se llega en ~4 min)
+    const float VelocidadMaxima = 80f;       // m/s (arrancando en 7 con aceleracion 0.3 se llega en ~4 min, ~11 km)
     const float AceleracionMaxima = 0.3f;    // valor de la escena Game
     const float VelocidadCarrilMaxima = 7f;  // valor de la escena Game
 
@@ -32,6 +32,8 @@ public class MovementControlls : MonoBehaviour
     [Header("Salto")]
     public float jumpHeight = 1.8f;    // altura del salto: pasa por encima de lo bajo y suelto (barriles, cajas, jerseys, pallets, vallas de checkpoint)
     public float jumpDuration = 0.85f; // tiempo en el aire (no depende de la velocidad, como en los runners)
+    public float bufferSalto = 0.15f;  // segundos antes de aterrizar en que un toque de salto queda guardado
+    float ultimoToqueSalto = -10f;
     public float tuckAmount = 0.3f;    // en el aire el personaje encoge las piernas: el collider sube este tanto desde abajo
     private bool isJumping = false;
     private float jumpTime = 0f;
@@ -79,7 +81,10 @@ public class MovementControlls : MonoBehaviour
         transform.position += Vector3.forward * forwardSpeed * Time.deltaTime;
 
         // Vehiculos y pilas altas tienen un "MuroAlto" invisible (en el prefab): no se saltan nunca.
-        if (!isGameOver && !isJumping && Keybinds.Down(AccionJuego.Jump))
+        // Buffer de salto: un toque hecho hasta bufferSalto segundos antes de aterrizar se guarda y salta apenas
+        // toca el piso (el aterrizaje se detecta en UpdateJump, mas abajo, asi que sin esto se perdia un frame o mas).
+        if (Keybinds.Down(AccionJuego.Jump)) ultimoToqueSalto = Time.time;
+        if (!isGameOver && !isJumping && Time.time - ultimoToqueSalto <= bufferSalto)
         {
             if (isSliding) EndSlide(); // saltar corta el deslizamiento
             StartJump();
@@ -120,6 +125,7 @@ public class MovementControlls : MonoBehaviour
 
     void StartJump()
     {
+        ultimoToqueSalto = -10f; // el toque guardado se usa una sola vez
         isJumping = true;
         jumpTime = 0f;
         if (hasJumpParam) animator.SetTrigger("Jump");
