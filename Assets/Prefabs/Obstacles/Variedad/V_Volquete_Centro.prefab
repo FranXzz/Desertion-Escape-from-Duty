@@ -230,7 +230,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: -1.05, y: 1.67, z: 1.58}
+  m_Size: {x: 1.05, y: 1.67, z: 1.58}
   m_Center: {x: 0, y: -2.29, z: -0.24}
 --- !u!1 &5880375677654855823
 GameObject:
