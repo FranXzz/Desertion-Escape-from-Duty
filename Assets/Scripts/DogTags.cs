@@ -11,9 +11,11 @@ using UnityEngine;
 //  10.000 m ->  678   | 20.000 m -> 1670   | ~31.400 m o mas -> 3000 (tope)
 // 10.000 m en una partida (678) dan mas que dos de 5.000 m (550), sin que se dispare.
 //
-// Los datos viven en PlayerPrefs (clave "Billetera", JSON) y NubeJugador los sincroniza con Cloud Save.
+// La billetera de verdad la lleva el servidor (Cloud Code "Partida", ver Servidor.cs): calcula y suma las dog tags
+// de cada partida validada y cobra las compras. Aca queda una copia local (PlayerPrefs "Billetera") para mostrarla
+// y para jugar sin conexion; cada respuesta del servidor la pisa (AplicarServidor).
+// Si el script no esta publicado, funciona como antes: local + Cloud Save comun (NubeJugador).
 // "BilleteraDueno" guarda el PlayerId al que pertenecen, para no mezclar cuentas en la misma PC.
-// Ojo: se guardan desde el cliente, asi que se pueden trucar igual que el leaderboard (falta Cloud Code).
 public static class DogTags
 {
     public const int SaldoInicial = 10000;   // por ahora todas las cuentas arrancan con 10.000
@@ -56,16 +58,31 @@ public static class DogTags
     }
 
     // Compra la skin si alcanza. Devuelve true si la compro (o ya la tenia).
-    public static bool Comprar(int skin, int precio)
+    // Con el servidor activo la cobra el servidor (el precio sale de su tabla, no de aca).
+    public static async System.Threading.Tasks.Task<bool> Comprar(int skin, int precio)
     {
         if (Tiene(skin)) return true;
         if (CuentaJugador.EsInvitado) return false; // los invitados no pueden comprar: tienen que iniciar sesion
         if (precio < 0 || D.saldo < precio) return false;
+        var r = await Servidor.Comprar(skin);
+        if (r != null) return r.ok && Tiene(skin);
+        if (Servidor.Activo || D.saldo < precio || Tiene(skin)) return Tiene(skin);
         D.saldo -= precio;
         D.skins.Add(skin);
         Cambiar();
         _ = NubeJugador.Guardar();
         return true;
+    }
+
+    // Lo que contesta el servidor manda sobre lo local
+    public static void AplicarServidor(int saldo, List<int> skins)
+    {
+        datos = new Datos { saldo = Math.Max(0, saldo), skins = skins != null ? new List<int>(skins) : new List<int>(), version = D.version + 1 };
+        if (!datos.skins.Contains(0)) datos.skins.Add(0);
+        try { PlayerPrefs.SetString(ClaveDueno, Unity.Services.Authentication.AuthenticationService.Instance.PlayerId); } catch (Exception) { }
+        Escribir();
+        if (!Tiene(PlayerSkin.Elegida)) PlayerSkin.Elegida = 0;
+        Cambio?.Invoke();
     }
 
     // ---- Sincronizacion (la usa NubeJugador) ----

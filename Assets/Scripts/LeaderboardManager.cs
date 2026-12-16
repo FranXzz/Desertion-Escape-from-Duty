@@ -14,6 +14,8 @@ public class LeaderboardManager : MonoBehaviour
         catch (System.Exception ex) { Debug.LogWarning("Leaderboard sin conexion: " + ex.Message); }
     }
 
+    // El puntaje lo valida y lo escribe el servidor (Cloud Code "Partida"): el jugador no puede escribir el leaderboard.
+    // Si el script todavia no esta publicado, se manda directo como antes.
     public async Task SendScore(int score)
     {
         // Sin conexion o si todavia no termino de iniciar sesion, antes tiraba una excepcion que nadie veia
@@ -21,8 +23,20 @@ public class LeaderboardManager : MonoBehaviour
         try
         {
             await CuentaJugador.Listo(); // invitado o cuenta con usuario, la que este activa
-            await EnviarPendiente(); // si habia uno guardado de antes
-            await SendScoreInternal(score);
+            bool sinNick = InvitadoSinNick();
+            string pais = await PaisJugador.Obtener();
+            var r = await Servidor.TerminarPartida(score, !sinNick, pais, !CuentaJugador.EsInvitado);
+            if (r != null)
+            {
+                if (!r.ok) Debug.LogWarning("El servidor no acepto la partida: " + r.motivo);
+                else if (sinNick) GuardarPendiente(score); // se publica cuando elija su nick
+                else await EnviarPendiente();
+            }
+            else
+            {
+                await EnviarPendiente(); // si habia uno guardado de antes
+                await SendScoreInternal(score);
+            }
         }
         catch (System.Exception ex)
         {
@@ -47,7 +61,8 @@ public class LeaderboardManager : MonoBehaviour
         if (pendiente <= 0 || InvitadoSinNick()) return;
         try
         {
-            await SendScoreInternal(pendiente);
+            var r = await Servidor.Publicar(await PaisJugador.Obtener(), !CuentaJugador.EsInvitado); // el record validado
+            if (r == null) await SendScoreInternal(pendiente);
             PlayerPrefs.DeleteKey(ClavePendiente);
             PlayerPrefs.Save();
         }
@@ -63,20 +78,23 @@ public class LeaderboardManager : MonoBehaviour
             if (CuentaJugador.EsInvitado) return;
             var actual = await LeaderboardsService.Instance.GetPlayerScoreAsync(leaderboardID, new GetPlayerScoreOptions { IncludeMetadata = true });
             if (actual == null || (actual.Metadata != null && actual.Metadata.Contains("\"cuenta\""))) return;
-            await SendScoreInternal((int)actual.Score);
+            var r = await Servidor.Publicar(await PaisJugador.Obtener(), true);
+            if (r == null) await SendScoreInternal((int)actual.Score);
         }
         catch (System.Exception) { } // sin puntaje todavia o sin conexion: nada que marcar
     }
 
+    static void GuardarPendiente(int score)
+    {
+        PlayerPrefs.SetInt(ClavePendiente, Mathf.Max(score, PlayerPrefs.GetInt(ClavePendiente, 0)));
+        PlayerPrefs.Save();
+        Debug.Log("Invitado sin nick: puntaje guardado para subirlo cuando elija su nombre.");
+    }
+
+    // Escritura directa del cliente: solo se usa si el script de Cloud Code no esta publicado
     static async Task SendScoreInternal(int score)
     {
-        if (InvitadoSinNick())
-        {
-            PlayerPrefs.SetInt(ClavePendiente, Mathf.Max(score, PlayerPrefs.GetInt(ClavePendiente, 0)));
-            PlayerPrefs.Save();
-            Debug.Log("Invitado sin nick: puntaje guardado para subirlo cuando elija su nombre.");
-            return;
-        }
+        if (InvitadoSinNick()) { GuardarPendiente(score); return; }
         string playerName = AuthenticationService.Instance.PlayerName;
 
         // Si el nombre no esta configurado, lo configuramos ahora.

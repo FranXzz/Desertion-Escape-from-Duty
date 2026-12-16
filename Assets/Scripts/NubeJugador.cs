@@ -71,8 +71,12 @@ public static class NubeJugador
             if (datos.TryGetValue(ClaveAjustes, out var aj)) AplicarAjustes(aj.Value.GetAsString());
 
             PlayerPrefs.Save();
-            string billetera = datos.TryGetValue(ClaveBilletera, out var b) ? b.Value.GetAsString() : null;
-            DogTags.Sincronizar(AuthenticationService.Instance.PlayerId, billetera);
+            // La billetera la lleva el servidor; si el script no esta publicado, se usa la copia vieja de Cloud Save
+            if (await Servidor.Billetera() == null)
+            {
+                string billetera = datos.TryGetValue(ClaveBilletera, out var b) ? b.Value.GetAsString() : null;
+                DogTags.Sincronizar(AuthenticationService.Instance.PlayerId, billetera);
+            }
         }
         catch (Exception e) { Debug.LogWarning("Cloud Save (cargar): " + e.Message); }
     }
@@ -88,7 +92,8 @@ public static class NubeJugador
                 { ClaveRecord, PlayerPrefs.GetInt("HighScore", 0) },
                 { ClaveSkin, PlayerSkin.Elegida },
             };
-            string billetera = DogTags.ParaNube(AuthenticationService.Instance.PlayerId);
+            // Con el servidor activo la billetera no se sube desde aca: es suya y el jugador no la puede escribir
+            string billetera = Servidor.Activo ? null : DogTags.ParaNube(AuthenticationService.Instance.PlayerId);
             if (billetera != null) guardar[ClaveBilletera] = billetera;
             guardar[ClaveAjustes] = AjustesParaNube();
             AjustesPendientes = false;

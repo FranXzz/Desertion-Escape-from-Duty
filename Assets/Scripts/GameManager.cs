@@ -40,6 +40,7 @@ public class GameManager : MonoBehaviour
     {
         player = GameObject.Find("Player");
         ultimoZ = player.transform.position.z;
+        Servidor.IniciarPartida(); // el servidor anota cuando empezo, para validar los metros al final
     }
 
     // Update is called once per frame
@@ -90,7 +91,8 @@ public class GameManager : MonoBehaviour
         }
 
 
-        // Dog tags por los metros del contador, con x2/x4 incluidos (una sola vez por partida). Se suben a la nube junto con el puntaje.
+        // Dog tags por los metros del contador, con x2/x4 incluidos (una sola vez por partida). Se suman aca para mostrarlas
+        // al toque; el servidor hace la misma cuenta al validar la partida y su saldo pisa a este.
         if (!terminado) { terminado = true; dogTagsGanadas = DogTags.Recompensa(currentScore); DogTags.Sumar(dogTagsGanadas); }
         if (uiDogTags != null) uiDogTags.text = "+" + MenuCustomization.Formato(dogTagsGanadas);
 

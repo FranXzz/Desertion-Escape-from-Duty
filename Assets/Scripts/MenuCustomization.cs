@@ -85,6 +85,21 @@ public class MenuCustomization : MonoBehaviour
     }
 
     // Boton principal: compra la skin si no la tiene; si ya es suya, la equipa.
+    bool comprando;
+
+    // La compra la cobra el servidor: mientras contesta, el boton no hace nada
+    async void Comprar(int skin)
+    {
+        if (comprando) return;
+        comprando = true;
+        try
+        {
+            if (await DogTags.Comprar(skin, Precio(skin)) && sonidoCompra != null) sonidoCompra.PlayOneShot(sonidoCompra.clip);
+        }
+        finally { comprando = false; }
+        if (this != null) Refrescar();
+    }
+
     public void Confirmar()
     {
         if (!Posee(actual))
@@ -95,8 +110,7 @@ public class MenuCustomization : MonoBehaviour
                 if (menuCuenta != null) menuCuenta.Abrir();
                 return;
             }
-            if (DogTags.Comprar(actual, Precio(actual)) && sonidoCompra != null) sonidoCompra.PlayOneShot(sonidoCompra.clip);
-            Refrescar();
+            Comprar(actual);
             return;
         }
         if (PlayerSkin.Elegida == actual) return;

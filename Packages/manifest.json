@@ -5,6 +5,7 @@
     "com.unity.feature.development": "1.0.2",
     "com.unity.multiplayer.center": "1.0.1",
     "com.unity.render-pipelines.universal": "17.3.0",
+    "com.unity.services.cloudcode": "2.9.0",
     "com.unity.services.cloudsave": "3.4.2",
     "com.unity.services.leaderboards": "2.3.4",
     "com.unity.timeline": "1.8.13",
