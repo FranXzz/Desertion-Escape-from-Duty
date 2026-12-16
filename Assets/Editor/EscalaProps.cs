@@ -15,7 +15,8 @@ public static class EscalaProps
     static readonly Dictionary<string, float> Objetivo = new Dictionary<string, float>
     {
         { "Sedan", 1.5f }, { "Sedan2", 1.5f }, { "Sedan_creased", 1.5f }, { "sidan", 1.71f },
-        { "minibus", 1.95f }, { "covered_car", 1.47f }, { "destroyed_car_03", 1.1f }, { "burned_out_cars", 0.9f },
+        { "minibus", 1.95f }, { "covered_car", 1.47f }, { "destroyed_car_03", 1.1f }, { "burned_out_cars", 1.25f },
+        { "uaz_469", 1.86f }, { "uaz_452_furgon", 2.05f }, { "propane_tank", 0.7f }, { "small_lpg_tank", 0.95f },
         { "bus", 2.9f }, { "container_001", 1.65f }, { "volquete_viejo", 1.65f },
         { "trashbag", 0.7f }, { "metal_trash_can", 1.1f }, { "tacho_basura_metal", 1.1f }, { "barrel_002", 1.0f },
     };
@@ -59,7 +60,7 @@ public static class EscalaProps
             float f = alto / (b.size.y * r.localScale.y); // objetivo en metros de mundo (V_Basura tiene la raiz a 0.85)
             float vol = b.size.x * b.size.y * b.size.z;
             bool esMayor = vol > mayor; if (esMayor) { mayor = vol; principalHecho = false; }
-            if (f > 0.97f) continue; // ya esta (o no hace falta)
+            if (Mathf.Abs(f - 1f) < 0.03f) continue; // ya esta
             float px = b.center.x;
             if (conCarriles)
             {
@@ -126,5 +127,107 @@ public static class EscalaProps
             }
         }
         return b;
+    }
+
+    // ---------- arreglos puntuales (16/12) ----------
+
+    const string Escombros = "Assets/Prefabs/Obstacles/Variedad/V_Escombros_Centro.prefab";
+    const string Gas = "Assets/Prefabs/Obstacles/Variedad/V_Gas_Izq.prefab";
+
+    // Las dos garrafas (ya a tamaño normal) pasan al obstaculo del arco con escombros, adelante a los costados.
+    // V_Gas_Izq queda como la misma composicion en el carril izquierdo (la lista de obstaculos de Game lo sigue usando).
+    [MenuItem("Tools/Remaster/Obstaculos/Juntar garrafas con el arco")]
+    public static void JuntarGarrafas()
+    {
+        var esc = PrefabUtility.LoadPrefabContents(Escombros);
+        if (esc.transform.Find("small_lpg_tank") == null)
+        {
+            var gas = PrefabUtility.LoadPrefabContents(Gas);
+            Copiar(gas.transform.Find("small_lpg_tank"), esc.transform, new Vector3(-0.95f, 0.19f, -0.9f), 70f);
+            Copiar(gas.transform.Find("propane_tank"), esc.transform, new Vector3(1.0f, 0.19f, -0.7f), 15f);
+            PrefabUtility.UnloadPrefabContents(gas);
+            var lod = esc.GetComponent<LODGroup>(); if (lod != null) RehacerLOD(lod);
+            PrefabUtility.SaveAsPrefabAsset(esc, Escombros);
+        }
+        PrefabUtility.UnloadPrefabContents(esc);
+
+        // V_Gas_Izq = copia de V_Escombros_Centro corrida al carril izquierdo
+        var nuevo = PrefabUtility.LoadPrefabContents(Gas);
+        for (int i = nuevo.transform.childCount - 1; i >= 0; i--) Object.DestroyImmediate(nuevo.transform.GetChild(i).gameObject);
+        var fuente = PrefabUtility.LoadPrefabContents(Escombros);
+        foreach (Transform t in fuente.transform)
+        {
+            var c = Object.Instantiate(t.gameObject, nuevo.transform);
+            c.name = t.name;
+            c.transform.localPosition = t.localPosition + new Vector3(-Carril, 0f, 0f);
+        }
+        PrefabUtility.UnloadPrefabContents(fuente);
+        var lod2 = nuevo.GetComponent<LODGroup>(); if (lod2 != null) RehacerLOD(lod2);
+        PrefabUtility.SaveAsPrefabAsset(nuevo, Gas);
+        PrefabUtility.UnloadPrefabContents(nuevo);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Garrafas juntadas con el arco (V_Escombros_Centro y V_Gas_Izq)");
+    }
+
+    static void Copiar(Transform t, Transform padre, Vector3 pos, float giroY)
+    {
+        if (t == null) return;
+        var c = Object.Instantiate(t.gameObject, padre);
+        c.name = t.name;
+        c.transform.localPosition = pos;
+        c.transform.localRotation = Quaternion.Euler(0f, giroY, 0f);
+    }
+
+    // el LODGroup apuntaba a renderers que se borraron: un solo LOD con todos los renderers nuevos
+    static void RehacerLOD(LODGroup lod)
+    {
+        var viejos = lod.GetLODs();
+        float corte = viejos.Length > 0 ? viejos[viejos.Length - 1].screenRelativeTransitionHeight : 0.01f;
+        lod.SetLODs(new[] { new LOD(corte, lod.GetComponentsInChildren<Renderer>()) });
+        lod.RecalculateBounds();
+    }
+
+    // Los montones de escombros tienen el borde levantado: se hunden hasta que el 5% mas bajo de la malla toque el piso.
+    [MenuItem("Tools/Remaster/Obstaculos/Apoyar escombros")]
+    public static void ApoyarEscombros()
+    {
+        var log = new System.Text.StringBuilder();
+        foreach (var carpeta in new[] { "Assets/Prefabs/Obstacles", "Assets/Prefabs/SideContent/Veredas" })
+            foreach (var g in AssetDatabase.FindAssets("t:Prefab", new[] { carpeta }))
+            {
+                var ruta = AssetDatabase.GUIDToAssetPath(g);
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ruta);
+                if (asset.transform.Find("brick_rubble_pile") == null) continue;
+                var raiz = PrefabUtility.LoadPrefabContents(ruta);
+                float piso = carpeta.EndsWith("Obstacles") ? 0.19f : 0f;
+                bool cambio = false;
+                foreach (Transform t in raiz.transform)
+                {
+                    if (t.name != "brick_rubble_pile") continue;
+                    float p5 = Percentil5(raiz.transform, t);
+                    float dy = piso - p5;
+                    if (Mathf.Abs(dy) < 0.01f) continue;
+                    t.localPosition += new Vector3(0f, dy / raiz.transform.localScale.y, 0f);
+                    cambio = true; log.AppendLine(ruta.Replace("Assets/Prefabs/", "") + ": " + dy.ToString("F2") + " m");
+                }
+                if (cambio) PrefabUtility.SaveAsPrefabAsset(raiz, ruta);
+                PrefabUtility.UnloadPrefabContents(raiz);
+            }
+        AssetDatabase.SaveAssets();
+        Debug.Log("Apoyar escombros:\n" + log);
+    }
+
+    static float Percentil5(Transform raiz, Transform t)
+    {
+        var ys = new List<float>();
+        foreach (var mf in t.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf.sharedMesh == null) continue;
+            var m = mf.transform.localToWorldMatrix;
+            foreach (var v in mf.sharedMesh.vertices) ys.Add(m.MultiplyPoint3x4(v).y);
+        }
+        if (ys.Count == 0) return 0f;
+        ys.Sort();
+        return ys[ys.Count / 20];
     }
 }

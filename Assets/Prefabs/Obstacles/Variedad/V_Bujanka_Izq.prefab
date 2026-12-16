@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 493237101797261897}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.8789623, y: 2.97, z: 0}
+  m_LocalPosition: {x: -2.7996705, y: 2.97, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -51,7 +51,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.017925, y: 5.56, z: 6.1719146}
+  m_Size: {x: 3.1772385, y: 5.56, z: 4.8805404}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &537129145868794366
 GameObject:
@@ -78,8 +78,8 @@ Transform:
   m_GameObject: {fileID: 537129145868794366}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.02617695, z: 0, w: 0.99965733}
-  m_LocalPosition: {x: -2.7, y: 0.19, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -2.6581533, y: 0.19000001, z: 0}
+  m_LocalScale: {x: 0.79076606, y: 0.79076606, z: 0.79076606}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2197549780202636400}
@@ -111,7 +111,7 @@ Transform:
   m_GameObject: {fileID: 1183921151870309088}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.8789623, y: 1.4862115, z: 0}
+  m_LocalPosition: {x: -2.7996705, y: 1.2150002, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -136,7 +136,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.017925, y: 2.592423, z: 6.1719146}
+  m_Size: {x: 3.1772385, y: 2.0500002, z: 4.8805404}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2436492311244081578
 GameObject:
@@ -235,8 +235,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6891497602759572886}
   serializedVersion: 2
-  m_LocalReferencePoint: {x: -2.6999996, y: 1.4862113, z: 0}
-  m_Size: 6.171916
+  m_LocalReferencePoint: {x: -2.6581533, y: 1.2149998, z: 0}
+  m_Size: 4.880542
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
