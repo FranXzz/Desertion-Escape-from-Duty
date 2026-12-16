@@ -224,10 +224,18 @@ public class MenuLeaderboard : MonoBehaviour
         }
     }
 
-    // BETA: el top 10 de los puntajes de la beta, que son los hechos hasta fin de 2025 (31/12/2025 23:59, hora
-    // argentina). La fecha sale de la marca "t" del puntaje o, en los viejos, de cuando se subio. Ojo: si alguien de la
-    // beta mejoro su record en 2026, su puntaje de 2025 ya no esta (el leaderboard guarda uno por jugador).
-    static readonly System.DateTime FinBeta = new System.DateTime(2026, 1, 1, 3, 0, 0, System.DateTimeKind.Utc);
+    // BETA: tabla fija con los puntajes de la beta, cargada a mano en el Inspector de este componente
+    // (Puntajes Beta: una fila por jugador). Se muestran ordenados de mayor a menor, como maximo 10.
+    [System.Serializable]
+    public class FilaBeta
+    {
+        public string nombre;
+        public int metros;
+        [Tooltip("dd/mm/aaaa o dd/mm/aaaa hh:mm (opcional)")] public string fecha;
+        [Tooltip("Codigo de pais de 2 letras para la bandera, ej. AR (opcional)")] public string pais;
+    }
+    [Header("Tabla BETA")]
+    public List<FilaBeta> puntajesBeta = new List<FilaBeta>();
     const int TopBeta = 10;
     bool verBeta;
 
@@ -252,27 +260,32 @@ public class MenuLeaderboard : MonoBehaviour
 
     async Task<List<Unity.Services.Leaderboards.Models.LeaderboardEntry>> Puntajes()
     {
-        if (verBeta)
-        {
-            var beta = new List<Unity.Services.Leaderboards.Models.LeaderboardEntry>();
-            for (int offset = 0; offset < 2000 && beta.Count < TopBeta; offset += 100) // ordenados de mayor a menor
-            {
-                var pagina = await LeaderboardsService.Instance.GetScoresAsync(leaderboardID, new GetScoresOptions { Offset = offset, Limit = 100, IncludeMetadata = true });
-                foreach (var e in pagina.Results)
-                {
-                    var fecha = FechaDe(e);
-                    if (fecha.HasValue && fecha.Value < FinBeta) beta.Add(e);
-                    if (beta.Count >= TopBeta) break;
-                }
-                if (pagina.Results.Count < 100) break;
-            }
-            return beta;
-        }
         return (await LeaderboardsService.Instance.GetScoresAsync(leaderboardID, new GetScoresOptions { Limit = 50, IncludeMetadata = true })).Results; // top 50
+    }
+
+    void MostrarBeta()
+    {
+        for (int i = filas.childCount - 1; i >= 0; i--) Destroy(filas.GetChild(i).gameObject);
+        var orden = new List<FilaBeta>();
+        foreach (var f in puntajesBeta) if (f != null && !string.IsNullOrWhiteSpace(f.nombre)) orden.Add(f);
+        orden.Sort((a, b) => b.metros.CompareTo(a.metros));
+        int rank = 1;
+        foreach (var f in orden)
+        {
+            if (rank > TopBeta) break;
+            System.DateTime? fecha = null;
+            if (System.DateTime.TryParseExact((f.fecha ?? "").Trim(), new[] { "d/M/yyyy H:mm", "d/M/yyyy" }, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeLocal, out var d))
+                fecha = System.DateTime.SpecifyKind(d, System.DateTimeKind.Local); // ya es hora local: Fila no la corre
+            string pais = !string.IsNullOrEmpty(f.pais) && System.Text.RegularExpressions.Regex.IsMatch(f.pais.Trim(), "^[A-Za-z]{2}$") ? f.pais.Trim().ToLowerInvariant() : "";
+            Fila(rank, f.nombre.Trim(), f.metros, fecha, pais, true, false);
+            rank++;
+        }
+        leaderboardText.text = rank == 1 ? "<color=#9AA0A6>No scores yet.</color>" : "";
     }
 
     async Task FetchLeaderboard()
     {
+        if (verBeta) { MostrarBeta(); return; }
         try
         {
             var scores = await Puntajes();
