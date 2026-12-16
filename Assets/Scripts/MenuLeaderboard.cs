@@ -3,6 +3,7 @@ using Unity.Services.Authentication;
 using Unity.Services.Leaderboards;
 using TMPro;
 using UnityEngine;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 public class MenuLeaderboard : MonoBehaviour
@@ -30,6 +31,7 @@ public class MenuLeaderboard : MonoBehaviour
     {
         // cada opcion del desplegable (ALL TIME, SEASON 1...) pone su nombre en el selector y recarga la tabla
         // (por ahora todas muestran la misma: estamos en la season 1)
+        AgregarOpcionBeta();
         if (desplegablePeriodo)
             foreach (var op in desplegablePeriodo.GetComponentsInChildren<UnityEngine.UI.Button>(true))
             {
@@ -38,6 +40,7 @@ public class MenuLeaderboard : MonoBehaviour
                 op.onClick.AddListener(async () =>
                 {
                     if (textoPeriodo && etiqueta) textoPeriodo.text = etiqueta.text;
+                    verBeta = etiqueta && etiqueta.text.Trim().ToUpperInvariant() == "BETA";
                     desplegablePeriodo.SetActive(false);
                     await FetchLeaderboard();
                 });
@@ -221,17 +224,64 @@ public class MenuLeaderboard : MonoBehaviour
         }
     }
 
+    // BETA: el top 10 de los puntajes de la beta, que son los hechos hasta fin de 2025 (31/12/2025 23:59, hora
+    // argentina). La fecha sale de la marca "t" del puntaje o, en los viejos, de cuando se subio. Ojo: si alguien de la
+    // beta mejoro su record en 2026, su puntaje de 2025 ya no esta (el leaderboard guarda uno por jugador).
+    static readonly System.DateTime FinBeta = new System.DateTime(2026, 1, 1, 3, 0, 0, System.DateTimeKind.Utc);
+    const int TopBeta = 10;
+    bool verBeta;
+
+    // La opcion BETA del desplegable: copia de SEASON 1 debajo de ella; la lista se agranda para que entre
+    void AgregarOpcionBeta()
+    {
+        if (opcionSeason == null) return;
+        var items = opcionSeason.transform.parent;
+        if (items.Find("Beta") != null) return;
+        var beta = Instantiate(opcionSeason.gameObject, items, false);
+        beta.name = "Beta";
+        beta.transform.SetSiblingIndex(opcionSeason.transform.GetSiblingIndex() + 1);
+        var t = beta.GetComponentInChildren<TMP_Text>(true);
+        if (t) t.text = "BETA";
+        var lista = items.parent as RectTransform;
+        var vlg = items.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+        var rt = (RectTransform)opcionSeason.transform;
+        var le = opcionSeason.GetComponent<UnityEngine.UI.LayoutElement>();
+        float alto = Mathf.Max(rt.rect.height, rt.sizeDelta.y, le ? le.preferredHeight : 0f) + (vlg ? vlg.spacing : 0f);
+        if (lista && alto > 0f) lista.sizeDelta += new Vector2(0f, alto);
+    }
+
+    async Task<List<Unity.Services.Leaderboards.Models.LeaderboardEntry>> Puntajes()
+    {
+        if (verBeta)
+        {
+            var beta = new List<Unity.Services.Leaderboards.Models.LeaderboardEntry>();
+            for (int offset = 0; offset < 2000 && beta.Count < TopBeta; offset += 100) // ordenados de mayor a menor
+            {
+                var pagina = await LeaderboardsService.Instance.GetScoresAsync(leaderboardID, new GetScoresOptions { Offset = offset, Limit = 100, IncludeMetadata = true });
+                foreach (var e in pagina.Results)
+                {
+                    var fecha = FechaDe(e);
+                    if (fecha.HasValue && fecha.Value < FinBeta) beta.Add(e);
+                    if (beta.Count >= TopBeta) break;
+                }
+                if (pagina.Results.Count < 100) break;
+            }
+            return beta;
+        }
+        return (await LeaderboardsService.Instance.GetScoresAsync(leaderboardID, new GetScoresOptions { Limit = 50, IncludeMetadata = true })).Results; // top 50
+    }
+
     async Task FetchLeaderboard()
     {
         try
         {
-            var scores = await LeaderboardsService.Instance.GetScoresAsync(leaderboardID, new GetScoresOptions { Limit = 50, IncludeMetadata = true }); // top 50
+            var scores = await Puntajes();
             string yo = AuthenticationService.Instance.IsSignedIn ? AuthenticationService.Instance.PlayerId : null;
 
             // Una fila por puntaje: posición, jugador, distancia, fecha y hora (hora local) y bandera del país
             for (int i = filas.childCount - 1; i >= 0; i--) Destroy(filas.GetChild(i).gameObject);
             int rank = 1;
-            foreach (var entry in scores.Results)
+            foreach (var entry in scores)
             {
                 Fila(rank, entry.PlayerName, entry.Score, FechaDe(entry), Dato(entry.Metadata, "pais", "[A-Za-z]{2}").ToLowerInvariant(),
                      Dato(entry.Metadata, "cuenta", "1") == "1", yo != null && entry.PlayerId == yo);
