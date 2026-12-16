@@ -224,18 +224,17 @@ public class MenuLeaderboard : MonoBehaviour
         }
     }
 
-    // BETA: tabla fija con los puntajes de la beta, cargada a mano en el Inspector de este componente
-    // (Puntajes Beta: una fila por jugador). Se muestran ordenados de mayor a menor, como maximo 10.
-    [System.Serializable]
+    // BETA: tabla fija con los puntajes de la beta (una fila por jugador). Se muestran ordenados de mayor a menor,
+    // como maximo 10. Esta en codigo y no en el Inspector: como campo serializado, un build incremental que no
+    // reconstruye los datos de la escena se quedaba con los valores viejos (asi se perdieron las banderas en itch).
     public class FilaBeta
     {
         public string nombre;
         public int metros;
-        [Tooltip("dd/mm/aaaa o dd/mm/aaaa hh:mm (opcional)")] public string fecha;
-        [Tooltip("Codigo de pais de 2 letras para la bandera, ej. AR (opcional)")] public string pais;
+        public string fecha;  // dd/mm/aaaa o dd/mm/aaaa hh:mm (opcional)
+        public string pais;   // codigo de 2 letras para la bandera, ej. AR (opcional)
     }
-    [Header("Tabla BETA")]
-    public List<FilaBeta> puntajesBeta = new List<FilaBeta>
+    static readonly FilaBeta[] puntajesBeta =
     {
         new FilaBeta { nombre = "TayLordzera", metros = 6562, pais = "AR" },
         new FilaBeta { nombre = "fran", metros = 5644, pais = "ES" },
