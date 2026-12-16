@@ -30,13 +30,19 @@ public static class Servidor
 
     static Task<string> inicio;
 
+    const int TimeoutMs = 10000; // si el servidor no contesta, se sigue sin el (nunca queda colgado)
+
+    // Ojo: aca NO se espera a CuentaJugador.Listo(). Listo() llama a NubeJugador.Cargar, que llama a Billetera:
+    // esperar a Listo desde adentro de Listo lo dejaba esperandose a si mismo para siempre (el login quedaba en "...").
+    // Las llamadas desde afuera del inicio (partidas) esperan Listo antes de llegar aca.
     static async Task<Respuesta> Llamar(Dictionary<string, object> args)
     {
         try
         {
-            await CuentaJugador.Listo();
             if (!CuentaJugador.Conectado) return null;
-            var r = await CloudCodeService.Instance.CallEndpointAsync<Respuesta>(Script, args);
+            var tarea = CloudCodeService.Instance.CallEndpointAsync<Respuesta>(Script, args);
+            if (await Task.WhenAny(tarea, Task.Delay(TimeoutMs)) != tarea) throw new TimeoutException("sin respuesta en " + (TimeoutMs / 1000) + " s");
+            var r = await tarea;
             Activo = r != null;
             if (r != null && r.saldo >= 0) DogTags.AplicarServidor(r.saldo, r.skins);
             return r;
@@ -54,6 +60,7 @@ public static class Servidor
 
     static async Task<string> Iniciar()
     {
+        try { await CuentaJugador.Listo(); } catch (Exception) { return null; }
         var r = await Llamar(new Dictionary<string, object> { { "accion", "iniciar" } });
         return r != null && r.ok ? r.id : null;
     }
@@ -61,6 +68,7 @@ public static class Servidor
     // Al terminar: manda los metros; el servidor los valida, suma las dog tags y, si publicar, sube el record
     public static async Task<Respuesta> TerminarPartida(int metros, bool publicar, string pais, bool cuenta)
     {
+        try { await CuentaJugador.Listo(); } catch (Exception) { }
         string id = inicio != null ? await inicio : null;
         inicio = null;
         if (id == null) return null;

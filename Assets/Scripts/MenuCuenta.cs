@@ -170,12 +170,12 @@ public class MenuCuenta : MonoBehaviour
             if (error == null && confirmarInput.text != contrasena) error = "Passwords don't match.";
             if (error != null) { Estado(error, true); return; }
             Ocupar(true);
-            error = await CuentaJugador.Registrar(usuario, contrasena);
+            error = await ConTiempo(CuentaJugador.Registrar(usuario, contrasena));
         }
         else
         {
             Ocupar(true);
-            error = await CuentaJugador.IniciarSesion(usuario, contrasena);
+            error = await ConTiempo(CuentaJugador.IniciarSesion(usuario, contrasena));
         }
         Ocupar(false);
 
@@ -190,6 +190,14 @@ public class MenuCuenta : MonoBehaviour
         bool eraRegistro = vista == Vista.Registro;
         Mostrar(Vista.Cuenta);
         Estado(eraRegistro ? "Account created! Welcome, " + CuentaJugador.Usuario + "." : "Welcome back, " + CuentaJugador.Usuario + "!", false, true);
+    }
+
+    // Si el servidor no contesta, el boton no puede quedar en "..." para siempre
+    const int TimeoutMs = 20000;
+    static async System.Threading.Tasks.Task<string> ConTiempo(System.Threading.Tasks.Task<string> tarea)
+    {
+        if (await System.Threading.Tasks.Task.WhenAny(tarea, System.Threading.Tasks.Task.Delay(TimeoutMs)) == tarea) return await tarea;
+        return "The server is taking too long. Check your connection and try again.";
     }
 
     async void CerrarSesion()
