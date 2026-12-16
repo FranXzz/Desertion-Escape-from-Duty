@@ -23,9 +23,17 @@ public class MenuLeaderboard : MonoBehaviour
     public UnityEngine.UI.Button botonPeriodo;      // abre el desplegable
     public GameObject desplegablePeriodo;           // capa con la lista (vacia por ahora; las opciones van en Lista/Items)
     public UnityEngine.UI.Button cerrarDesplegable; // fondo invisible: tocar afuera lo cierra
+    public UnityEngine.UI.Button opcionSeason;      // SEASON 1: es la temporada actual, muestra la misma tabla
+    public TMP_Text textoPeriodo;
 
     void Awake()
     {
+        if (opcionSeason) opcionSeason.onClick.AddListener(async () =>
+        {
+            if (textoPeriodo) textoPeriodo.text = "SEASON 1";
+            desplegablePeriodo.SetActive(false);
+            await FetchLeaderboard();
+        });
         if (botonPeriodo) botonPeriodo.onClick.AddListener(() => desplegablePeriodo.SetActive(!desplegablePeriodo.activeSelf));
         if (cerrarDesplegable) cerrarDesplegable.onClick.AddListener(() => desplegablePeriodo.SetActive(false));
     }
@@ -252,16 +260,8 @@ public class MenuLeaderboard : MonoBehaviour
                 ib.sprite = spriteBorde; ib.type = UnityEngine.UI.Image.Type.Sliced; ib.color = Ambar; ib.raycastTarget = false;
             }
         }
-        else
-        {
-            // sin sombreado alternado: solo una linea fina abajo de cada fila
-            fondo.color = new Color(0f, 0f, 0f, 0f);
-            var sep = new GameObject("Separador", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            var rs = (RectTransform)sep.transform; rs.SetParent(fila, false);
-            rs.anchorMin = Vector2.zero; rs.anchorMax = new Vector2(1f, 0f); rs.pivot = new Vector2(.5f, 0f);
-            rs.anchoredPosition = Vector2.zero; rs.sizeDelta = new Vector2(0f, 1f);
-            var isep = sep.GetComponent<UnityEngine.UI.Image>(); isep.color = new Color(1f, 1f, 1f, 0.05f); isep.raycastTarget = false;
-        }
+        // filas intercaladas, una sí y una no, con un tono apenas más claro
+        else fondo.color = rank % 2 == 0 ? new Color(0.72f, 0.76f, 0.82f, 0.045f) : new Color(0f, 0f, 0f, 0f);
 
         // Unity agrega "#1234" a todos los nombres. Quien tiene cuenta se muestra limpio; los invitados llevan el #
         // para que nadie se quede con un nombre "final" sin registrarse.

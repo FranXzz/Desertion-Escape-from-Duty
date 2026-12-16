@@ -104,8 +104,8 @@ public static class LeaderboardEstilo
         bmp.pintarFondo = false;
         bmp.contenido = new Graphic[] { ptt, flecha.GetComponent<Image>() };
         bmp.contenidoNormal = new Color(0.78f, 0.78f, 0.76f);
-        var bmVolver = card.Find("ButtonVolver").GetComponent<BotonMenu>();
-        if (bmVolver) bmp.sonidoHover = bmVolver.sonidoHover;
+        var tic = principal.Find("ButtonLeaderboard").GetComponent<OpcionMenu>().sonidoHover;
+        bmp.sonidoHover = tic;
         EditorUtility.SetDirty(bmp);
 
         // desplegable (vacio por ahora): capa encima de todo el panel; tocar afuera lo cierra
@@ -119,7 +119,7 @@ public static class LeaderboardEstilo
         Img(cierre, null, new Color(0f, 0f, 0f, 0f));
         var lista = Hijo(capa, "Lista");
         // debajo del chip: la tarjeta esta centrada en (40,-20) y mide 1260x940; el chip va a 56 px del borde derecho
-        Rect(lista, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(1f, 1f), new Vector2(40 + 630 - 56, -20 + 470 - 92 - 29 - 6), new Vector2(230, 170));
+        Rect(lista, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(1f, 1f), new Vector2(40 + 630 - 56, -20 + 470 - 92 - 29 - 6), new Vector2(230, 84));
         Img(lista, fill, new Color(0.035f, 0.04f, 0.047f, 0.97f));
         lista.GetComponent<Image>().raycastTarget = true; // que tocar adentro no lo cierre
         var lb2 = Hijo(lista, "Borde"); Estirar(lb2); Img(lb2, borde, new Color(1f, 1f, 1f, 0.18f));
@@ -132,6 +132,24 @@ public static class LeaderboardEstilo
         var vItems = Comp<VerticalLayoutGroup>(items);
         vItems.padding = new RectOffset(14, 14, 16, 16); vItems.spacing = 4;
         vItems.childControlHeight = false; vItems.childControlWidth = true; vItems.childForceExpandHeight = false; vItems.childForceExpandWidth = true;
+        // SEASON 1 (la temporada actual: muestra la misma tabla)
+        var season = Hijo(items, "Season1");
+        season.sizeDelta = new Vector2(0, 46);
+        var bSeason = Comp<Button>(season);
+        bSeason.transition = Selectable.Transition.None;
+        Img(season, null, new Color(1f, 1f, 1f, 0f));
+        var sl = Hijo(season, "Label"); Estirar(sl);
+        var slt = Comp<TextMeshProUGUI>(sl);
+        slt.font = ptt.font; slt.text = "SEASON 1"; slt.fontSize = 24; slt.characterSpacing = 6;
+        slt.alignment = TextAlignmentOptions.MidlineLeft; slt.margin = new Vector4(10, 0, 0, 0); slt.raycastTarget = false;
+        var hs = Comp<HoverSutil>(season);
+        hs.fondo = season.GetComponent<Image>(); hs.borde = null; hs.brillo = null; hs.icono = null;
+        hs.contenido = new Graphic[] { slt };
+        hs.fondoNormal = new Color(1f, 1f, 1f, 0f); hs.fondoHover = new Color(Ambar.r, Ambar.g, Ambar.b, 0.12f);
+        hs.contenidoNormal = new Color(0.86f, 0.85f, 0.82f); hs.contenidoHover = Ambar;
+        hs.sonidoHover = tic;
+        EditorUtility.SetDirty(hs);
+        ml.opcionSeason = bSeason; ml.textoPeriodo = ptt;
         capa.gameObject.SetActive(false);
         ml.botonPeriodo = botonPeriodo; ml.desplegablePeriodo = capa.gameObject; ml.cerrarDesplegable = botonCierre;
 
@@ -192,16 +210,18 @@ public static class LeaderboardEstilo
         Estirar(vLabel);
         var vlt = vLabel.GetComponent<TextMeshProUGUI>();
         vlt.fontSize = 32; vlt.characterSpacing = 10; vlt.alignment = TextAlignmentOptions.Center; vlt.margin = new Vector4(40, 0, 0, 0);
+        // hover sobrio (HoverSutil) en lugar del blanco del menu principal
         var bm = volver.GetComponent<BotonMenu>();
-        if (bm)
-        {
-            bm.fondoNormal = fondoNormal;
-            bm.fondoResaltado = new Color(0.11f, 0.115f, 0.125f, 0.98f);
-            bm.contenidoNormal = new Color(0.93f, 0.91f, 0.875f, 1f);
-            bm.contenidoResaltado = Ambar;
-            bm.contenido = new Graphic[] { vIcono.GetComponent<Image>(), vlt };
-            EditorUtility.SetDirty(bm);
-        }
+        if (bm) Object.DestroyImmediate(bm);
+        var hv = Comp<HoverSutil>(volver);
+        hv.fondo = volver.GetComponent<Image>();
+        hv.borde = volver.Find("Border").GetComponent<Image>();
+        hv.brillo = va.GetComponent<Image>();
+        hv.contenido = new Graphic[] { vIcono.GetComponent<Image>(), vlt };
+        hv.icono = vIcono;
+        hv.fondoNormal = fondoNormal;
+        hv.sonidoHover = principal.Find("ButtonLeaderboard").GetComponent<OpcionMenu>().sonidoHover;
+        EditorUtility.SetDirty(hv);
 
         // referencias del script
         ml.filas = filas; ml.columnas = cols; ml.spriteBorde = bordeRecto;
