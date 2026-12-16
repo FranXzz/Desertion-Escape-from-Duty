@@ -196,9 +196,30 @@ public class MenuCustomization : MonoBehaviour
         if (fuenteVoz == null || sonidosElegir == null || indice < 0 || indice >= sonidosElegir.Length) return;
         AudioClip[] clips = sonidosElegir[indice].clips;
         if (clips == null || clips.Length == 0) return;
-        AudioClip c = clips[Random.Range(0, clips.Length)];
+        AudioClip c = clips[SiguienteClip(indice, clips.Length)];
         if (c == null) return;
         fuenteVoz.Stop();
         fuenteVoz.PlayOneShot(c, volumenVoz);
+    }
+
+    // Mazo por personaje: pasan todos los audios en orden mezclado antes de repetir, y nunca el mismo dos veces seguidas
+    readonly System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<int>> mazos = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<int>>();
+    readonly System.Collections.Generic.Dictionary<int, int> ultimoClip = new System.Collections.Generic.Dictionary<int, int>();
+
+    int SiguienteClip(int skin, int cantidad)
+    {
+        if (cantidad <= 1) return 0;
+        if (!mazos.TryGetValue(skin, out var mazo)) mazos[skin] = mazo = new System.Collections.Generic.List<int>();
+        int ultimo = ultimoClip.TryGetValue(skin, out var u) ? u : -1;
+        if (mazo.Count == 0)
+        {
+            for (int i = 0; i < cantidad; i++) mazo.Add(i);
+            for (int i = mazo.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (mazo[i], mazo[j]) = (mazo[j], mazo[i]); }
+            if (mazo[0] == ultimo) { int j = Random.Range(1, mazo.Count); (mazo[0], mazo[j]) = (mazo[j], mazo[0]); }
+        }
+        int sig = mazo[0];
+        mazo.RemoveAt(0);
+        ultimoClip[skin] = sig;
+        return sig;
     }
 }
