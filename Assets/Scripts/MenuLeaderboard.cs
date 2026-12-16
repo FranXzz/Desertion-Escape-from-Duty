@@ -19,6 +19,17 @@ public class MenuLeaderboard : MonoBehaviour
     public float altoFila = 46f;
     public float tamanioTexto = 31f;
 
+    [Header("Periodo (ALL TIME)")]
+    public UnityEngine.UI.Button botonPeriodo;      // abre el desplegable
+    public GameObject desplegablePeriodo;           // capa con la lista (vacia por ahora; las opciones van en Lista/Items)
+    public UnityEngine.UI.Button cerrarDesplegable; // fondo invisible: tocar afuera lo cierra
+
+    void Awake()
+    {
+        if (botonPeriodo) botonPeriodo.onClick.AddListener(() => desplegablePeriodo.SetActive(!desplegablePeriodo.activeSelf));
+        if (cerrarDesplegable) cerrarDesplegable.onClick.AddListener(() => desplegablePeriodo.SetActive(false));
+    }
+
     [Header("Menu principal de fondo")]
     public GameObject menuPrincipal;     // queda visible a la izquierda mientras la leaderboard está abierta
     public TMP_Text tituloMenu, subtituloMenu;
@@ -113,6 +124,7 @@ public class MenuLeaderboard : MonoBehaviour
 
     void SalirModoMenu()
     {
+        if (desplegablePeriodo) desplegablePeriodo.SetActive(false);
         if (!enModoMenu) return;
         enModoMenu = false;
         foreach (var (b, a) in escuchas) if (b) b.onClick.RemoveListener(a);
@@ -264,7 +276,7 @@ public class MenuLeaderboard : MonoBehaviour
         sufijo = sufijo.Replace("<", "").Replace(">", "");
 
         Celda(fila, 0, rank.ToString(), Texto, tamanioTexto);
-        var nombre = Celda(fila, 1, "", propio ? Ambar : rank == 1 ? AmbarClaro : Texto, tamanioTexto);
+        var nombre = Celda(fila, 1, "", propio || rank == 2 || rank == 3 ? Ambar : rank == 1 ? AmbarClaro : Texto, tamanioTexto);
         // nombres largos: se recorta la parte del nombre (no el #) por ancho real para que nunca pisen la columna de metros
         float max = AnchoFila() * (Col[1].y - Col[1].x) - 8f;
         if (nombre.GetPreferredValues(playerName + " " + sufijo).x > max)

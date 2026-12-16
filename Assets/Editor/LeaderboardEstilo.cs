@@ -79,6 +79,8 @@ public static class LeaderboardEstilo
 
         var periodo = Hijo(card, "Periodo");
         Rect(periodo, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, .5f), new Vector2(-56, -92), new Vector2(230, 58));
+        var botonPeriodo = Comp<Button>(periodo);
+        botonPeriodo.transition = Selectable.Transition.None;
         Img(periodo, fill, new Color(0f, 0f, 0f, 0.35f));
         var pb = Hijo(periodo, "Borde"); Estirar(pb); Img(pb, borde, new Color(1f, 1f, 1f, 0.18f));
         var pt = Hijo(periodo, "Label"); Estirar(pt);
@@ -97,6 +99,41 @@ public static class LeaderboardEstilo
         var flecha = Hijo(periodo, "Flecha");
         Rect(flecha, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-18, 0), new Vector2(22, 22));
         Img(flecha, chevron, new Color(0.85f, 0.85f, 0.83f));
+        // al pasar el mouse el texto y la flecha se aclaran, con el tic del menu
+        var bmp = Comp<BotonMenu>(periodo);
+        bmp.pintarFondo = false;
+        bmp.contenido = new Graphic[] { ptt, flecha.GetComponent<Image>() };
+        bmp.contenidoNormal = new Color(0.78f, 0.78f, 0.76f);
+        var bmVolver = card.Find("ButtonVolver").GetComponent<BotonMenu>();
+        if (bmVolver) bmp.sonidoHover = bmVolver.sonidoHover;
+        EditorUtility.SetDirty(bmp);
+
+        // desplegable (vacio por ahora): capa encima de todo el panel; tocar afuera lo cierra
+        var capa = Hijo(lb, "DesplegablePeriodo");
+        capa.SetAsLastSibling();
+        Estirar(capa);
+        var cierre = Hijo(capa, "Cerrar");
+        Estirar(cierre);
+        var botonCierre = Comp<Button>(cierre);
+        botonCierre.transition = Selectable.Transition.None;
+        Img(cierre, null, new Color(0f, 0f, 0f, 0f));
+        var lista = Hijo(capa, "Lista");
+        // debajo del chip: la tarjeta esta centrada en (40,-20) y mide 1260x940; el chip va a 56 px del borde derecho
+        Rect(lista, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(1f, 1f), new Vector2(40 + 630 - 56, -20 + 470 - 92 - 29 - 6), new Vector2(230, 170));
+        Img(lista, fill, new Color(0.035f, 0.04f, 0.047f, 0.97f));
+        lista.GetComponent<Image>().raycastTarget = true; // que tocar adentro no lo cierre
+        var lb2 = Hijo(lista, "Borde"); Estirar(lb2); Img(lb2, borde, new Color(1f, 1f, 1f, 0.18f));
+        var la = Hijo(lista, "Acento");
+        Rect(la, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, .5f), Vector2.zero, new Vector2(120, 20));
+        var glowSpr = AssetDatabase.LoadAssetAtPath<Sprite>(Dir + "acento_glow.png");
+        Img(la, glowSpr, Ambar);
+        var items = Hijo(lista, "Items"); // aca van las opciones mas adelante
+        Estirar(items);
+        var vItems = Comp<VerticalLayoutGroup>(items);
+        vItems.padding = new RectOffset(14, 14, 16, 16); vItems.spacing = 4;
+        vItems.childControlHeight = false; vItems.childControlWidth = true; vItems.childForceExpandHeight = false; vItems.childForceExpandWidth = true;
+        capa.gameObject.SetActive(false);
+        ml.botonPeriodo = botonPeriodo; ml.desplegablePeriodo = capa.gameObject; ml.cerrarDesplegable = botonCierre;
 
         var linea = Hijo(card, "LineaTitulo");
         Rect(linea, new Vector2(0, 1), new Vector2(1, 1), new Vector2(.5f, .5f), new Vector2(0, -150), new Vector2(-80, 2));
@@ -141,13 +178,30 @@ public static class LeaderboardEstilo
 
         // BACK sobre el borde de abajo
         var volver = (RectTransform)card.Find("ButtonVolver");
-        Rect(volver, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, .5f), Vector2.zero, new Vector2(330, 78));
-        var fondoNormal = new Color(0.075f, 0.085f, 0.1f, 0.97f);
+        // mismo lenguaje que la tarjeta: biselado oscuro, borde fino, brillo ámbar arriba; al pasar el mouse se aclara y el texto va a ámbar
+        Rect(volver, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, .5f), Vector2.zero, new Vector2(300, 72));
+        var fondoNormal = new Color(0.035f, 0.04f, 0.047f, 0.97f);
         Img(volver, fill, fondoNormal);
-        Img(volver.Find("Border"), borde, new Color(0.93f, 0.91f, 0.875f, 0.35f));
+        Img(volver.Find("Border"), borde, new Color(1f, 1f, 1f, 0.22f));
+        var va = Hijo(volver, "Acento");
+        Rect(va, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, .5f), Vector2.zero, new Vector2(150, 22));
+        Img(va, AssetDatabase.LoadAssetAtPath<Sprite>(Dir + "acento_glow.png"), Ambar);
+        var vIcono = (RectTransform)volver.Find("Icon");
+        Rect(vIcono, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-48, 0), new Vector2(28, 28));
+        var vLabel = (RectTransform)volver.Find("Label");
+        Estirar(vLabel);
+        var vlt = vLabel.GetComponent<TextMeshProUGUI>();
+        vlt.fontSize = 32; vlt.characterSpacing = 10; vlt.alignment = TextAlignmentOptions.Center; vlt.margin = new Vector4(40, 0, 0, 0);
         var bm = volver.GetComponent<BotonMenu>();
-        if (bm) { bm.fondoNormal = fondoNormal; EditorUtility.SetDirty(bm); }
-        volver.Find("Label").GetComponent<TextMeshProUGUI>().fontSize = 34;
+        if (bm)
+        {
+            bm.fondoNormal = fondoNormal;
+            bm.fondoResaltado = new Color(0.11f, 0.115f, 0.125f, 0.98f);
+            bm.contenidoNormal = new Color(0.93f, 0.91f, 0.875f, 1f);
+            bm.contenidoResaltado = Ambar;
+            bm.contenido = new Graphic[] { vIcono.GetComponent<Image>(), vlt };
+            EditorUtility.SetDirty(bm);
+        }
 
         // referencias del script
         ml.filas = filas; ml.columnas = cols; ml.spriteBorde = bordeRecto;
@@ -201,7 +255,7 @@ public static class LeaderboardEstilo
         var i = Comp<Image>(t);
         i.sprite = s; i.color = c; i.pixelsPerUnitMultiplier = 1f;
         i.type = s != null && s.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
-        if (t.GetComponent<Selectable>() == null && t.name != "Card" && t.name != "LeaderboardFrame") i.raycastTarget = false;
+        i.raycastTarget = t.GetComponent<Selectable>() != null || t.name == "Card" || t.name == "LeaderboardFrame";
     }
 
     static float DistSeg(Vector2 p, Vector2 a, Vector2 b)
