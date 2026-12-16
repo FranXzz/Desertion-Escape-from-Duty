@@ -14,7 +14,7 @@ public static class CustomizationEstilo
 {
     const string Dir = "Assets/UI/Sprites/";
     static readonly Color Ambar = new Color(0.949f, 0.639f, 0.227f, 1f);
-    static readonly Color Oscuro = new Color(0.035f, 0.04f, 0.047f, 0.92f);
+    static readonly Color Oscuro = new Color(0.035f, 0.04f, 0.047f, 0.9f); // igual que la tarjeta de la leaderboard
 
     [MenuItem("Tools/Remaster/Menu/Estilo customization")]
     public static void Aplicar()
@@ -99,7 +99,7 @@ public static class CustomizationEstilo
             // placa con el nombre abajo
             var barra = (RectTransform)tj.Find("Barra");
             L.Rect(barra, Vector2.zero, Vector2.right, new Vector2(.5f, 0), new Vector2(0, 8), new Vector2(-16, 96));
-            L.Img(barra, fill, new Color(0.085f, 0.09f, 0.1f, 0.96f));
+            L.Img(barra, fill, new Color32(0, 0, 0, 80)); // mismo negro/80 que las filas de la leaderboard
             var bb = L.Hijo(barra, "Borde"); L.Estirar(bb); L.Img(bb, borde, new Color(1f, 1f, 1f, 0.14f));
             bb.SetAsFirstSibling();
             var nombre = barra.Find("Nombre").GetComponent<TextMeshProUGUI>();
@@ -125,7 +125,7 @@ public static class CustomizationEstilo
             var pr = (RectTransform)tj.Find("Precio");
             L.Rect(pr, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-14, -14), new Vector2(170, 46));
             L.Img(pr, fill, new Color(0f, 0f, 0f, 0.75f));
-            var pb = L.Hijo(pr, "Borde"); L.Estirar(pb); L.Img(pb, borde, new Color(Ambar.r, Ambar.g, Ambar.b, 0.7f));
+            var pb = L.Hijo(pr, "Borde"); L.Estirar(pb); L.Img(pb, borde, new Color(1f, 1f, 1f, 0.18f)); // ámbar solo en el texto
             pb.SetAsFirstSibling();
             var pt = pr.Find("Texto").GetComponent<TextMeshProUGUI>(); pt.fontSize = 26; pt.color = Ambar;
             var pi = pr.Find("Icono").GetComponent<Image>(); pi.color = Ambar;
