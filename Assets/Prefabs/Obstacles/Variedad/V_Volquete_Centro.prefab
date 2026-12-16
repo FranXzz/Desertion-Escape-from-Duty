@@ -190,7 +190,7 @@ GameObject:
   - component: {fileID: 1381227547194994272}
   - component: {fileID: 658799659981134176}
   m_Layer: 0
-  m_Name: MuroAlto
+  m_Name: Hitbox
   m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -230,8 +230,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.9464135, y: 5.56, z: 2.0011196}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: -1.05, y: 1.67, z: 1.58}
+  m_Center: {x: 0, y: -2.29, z: -0.24}
 --- !u!1 &5880375677654855823
 GameObject:
   m_ObjectHideFlags: 0
@@ -414,15 +414,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.007842004
+      value: 0.76
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.0031992495
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.018421397
+      value: -1.43
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
       propertyPath: m_LocalRotation.w
@@ -501,15 +501,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.007842004
+      value: 0.01
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.0031992495
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.018421397
+      value: 1.42
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 67846015ac0c1ee449d4c4d328fffbc7, type: 3}
       propertyPath: m_LocalRotation.w
