@@ -112,18 +112,18 @@ public class MenuCuenta : MonoBehaviour
                 titulo.text = "LOG IN";
                 textoInfo.text = "";
                 labelCambiarModo.text = "Don't have an account? <color=#FFFFFF><u>SIGN UP</u></color>";
-                Layout(760, -150, -245, 0, -335, 0);
+                Layout(800, -190, -285, 0, -375, 0);
                 break;
             case Vista.Registro:
                 titulo.text = "CREATE ACCOUNT";
                 textoInfo.text = "";
                 labelCambiarModo.text = "Already have an account? <color=#FFFFFF><u>LOG IN</u></color>";
-                Layout(920, -150, -245, -340, -445, 0);
+                Layout(960, -190, -285, -380, -485, 0);
                 break;
             case Vista.Cuenta:
                 titulo.text = "ACCOUNT";
                 textoInfo.text = "Logged in as\n<size=150%><color=#FFFFFF>" + CuentaJugador.Usuario + "</color></size>\n\n<size=80%>Your best score and skin are saved to your account.</size>";
-                Layout(700, 0, 0, 0, -360, -145);
+                Layout(740, 0, 0, 0, -400, -185);
                 break;
         }
 
@@ -138,10 +138,11 @@ public class MenuCuenta : MonoBehaviour
         Pos(usuarioInput, yUsuario); Pos(contrasenaInput, yContrasena); Pos(confirmarInput, yConfirmar);
         Pos(textoEstado, yEstado); Pos(textoInfo, yInfo);
         textoInfo.gameObject.SetActive(yInfo != 0);
-        PosAbajo(botonPrincipal, 250);
-        PosAbajo(botonCambiarModo, 160);
-        PosAbajo(botonCerrarSesion, 150);
-        PosAbajo(botonVolver, 50);
+        // la tarjeta lleva arriba el icono, el titulo y la linea; BACK va montado sobre el borde de abajo
+        PosAbajo(botonPrincipal, 210);
+        PosAbajo(botonCambiarModo, 120);
+        PosAbajo(botonCerrarSesion, 130);
+        PosAbajo(botonVolver, 0);
     }
 
     static void Pos(Component c, float y) { if (c && y != 0) ((RectTransform)c.transform).anchoredPosition = new Vector2(0, y); }

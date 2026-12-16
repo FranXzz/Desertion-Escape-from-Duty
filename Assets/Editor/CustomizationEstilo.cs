@@ -244,7 +244,7 @@ public static class CustomizationEstilo
             var lr = (RectTransform)lbl; L.Estirar(lr);
             var lt = lbl.GetComponent<TextMeshProUGUI>();
             if (texto != null) lt.text = texto;
-            lt.fontSize = 36; lt.characterSpacing = 8; lt.alignment = TextAlignmentOptions.Center; lt.margin = new Vector4(50, 0, 0, 0);
+            lt.fontSize = 36; lt.characterSpacing = 8; lt.alignment = TextAlignmentOptions.Center; lt.margin = new Vector4(ic.gameObject.activeSelf ? 50 : 0, 0, 0, 0);
             lista.Add(lt);
         }
         var bm = b.GetComponent<BotonMenu>();
