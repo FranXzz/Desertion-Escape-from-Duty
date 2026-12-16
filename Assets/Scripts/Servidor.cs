@@ -43,6 +43,9 @@ public static class Servidor
             var tarea = CloudCodeService.Instance.CallEndpointAsync<Respuesta>(Script, args);
             if (await Task.WhenAny(tarea, Task.Delay(TimeoutMs)) != tarea) throw new TimeoutException("sin respuesta en " + (TimeoutMs / 1000) + " s");
             var r = await tarea;
+            // "accion desconocida" = el script esta publicado pero no le llegan los parametros (faltan declararlos
+            // en el Dashboard): se toma como si no estuviera, asi el juego sigue con el flujo viejo.
+            if (r != null && r.motivo == "accion desconocida") { Debug.LogWarning("Cloud Code: al script Partida no le llegan los parametros (declararlos en el Dashboard)"); r = null; }
             Activo = r != null;
             if (r != null && r.saldo >= 0) DogTags.AplicarServidor(r.saldo, r.skins);
             return r;
