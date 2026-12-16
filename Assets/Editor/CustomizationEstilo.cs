@@ -139,7 +139,7 @@ public static class CustomizationEstilo
             // brillo tipo fuego (solo se ve en la tarjeta del centro, con un pulso suave)
             var fu = L.Hijo(tj, "Fuego");
             fu.anchorMin = Vector2.zero; fu.anchorMax = Vector2.one; fu.pivot = new Vector2(.5f, .5f);
-            fu.offsetMin = new Vector2(-44, -44); fu.offsetMax = new Vector2(44, 44);
+            fu.offsetMin = new Vector2(-80, -80); fu.offsetMax = new Vector2(80, 80);
             L.Img(fu, fuego, new Color(1f, 1f, 1f, 0f));
             fuegos.Add(fu.GetComponent<Image>());
 
@@ -186,7 +186,7 @@ public static class CustomizationEstilo
 
     static Sprite Fuego()
     {
-        const int N = 160; const float m = 44f, bisel = 16f;
+        const int N = 224; const float m = 80f, bisel = 16f;
         string ruta = Dir + "fuego_glow.png";
         var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
         float r2 = Mathf.Sqrt(2f);
@@ -200,7 +200,10 @@ public static class CustomizationEstilo
                 d = Mathf.Min(d, (px + qy - bisel) / r2); d = Mathf.Min(d, (qx + qy - bisel) / r2);
                 // d: distancia al borde de la tarjeta (positiva hacia adentro)
                 float linea = Mathf.Clamp01(3f - Mathf.Abs(d - 1f));
-                float afuera = d < 0f ? Mathf.Exp(d / 13f) * 0.95f : 0f;
+                // halo hacia afuera que llega a alfa 0 justo en el borde de la imagen (sin corte)
+                float u = Mathf.Clamp01(-d / (m - 2f));
+                float ventana = (1f - u) * (1f - u) * (1f - u);
+                float afuera = d < 0f ? (Mathf.Exp(d / 16f) * 0.75f + Mathf.Exp(d / 40f) * 0.25f) * ventana : 0f;
                 float adentro = d >= 0f ? Mathf.Exp(-d / 5f) * 0.4f : 0f;
                 Color halo = d < 0f ? Color.Lerp(naranja, rojo, Mathf.Clamp01(-d / 30f)) : naranja;
                 float a = Mathf.Max(linea, Mathf.Max(afuera, adentro));
@@ -217,7 +220,8 @@ public static class CustomizationEstilo
         imp.mipmapEnabled = false;
         imp.alphaIsTransparency = true;
         imp.wrapMode = TextureWrapMode.Clamp;
-        imp.spriteBorder = new Vector4(64, 64, 64, 64);
+        imp.spriteBorder = new Vector4(100, 100, 100, 100);
+        imp.textureCompression = TextureImporterCompression.Uncompressed; // sin escalones en el degradado
         imp.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
     }
