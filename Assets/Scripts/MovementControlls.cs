@@ -198,6 +198,7 @@ public class MovementControlls : MonoBehaviour
         if (other.gameObject.CompareTag("Obstacle")) // los prefabs tienen que tener este Tag
         {
             if (ignorados.Contains(RaizObstaculo(other.transform))) return; // ya tropezo con este obstaculo
+            if (Time.time < ghostHasta) return; // ghosting despues de un choque de costado: atraviesa todo
             Vector3 dirChoque;
             if (!ChoqueDeVerdad(other, out dirChoque)) return; // si solo lo rozas, se perdona (OnTriggerStay vuelve a mirar)
             bool lateral = Mathf.Abs(dirChoque.x) > 0.7f;
@@ -248,14 +249,18 @@ public class MovementControlls : MonoBehaviour
         return dist > MargenRoce;
     }
 
-    // Choque de costado (al cambiar de carril contra el lateral de algo): la primera vez rebota al carril
-    // de donde venia y el helicoptero se le viene encima. Si vuelve a chocar de costado mientras dura la
+    // Choque de costado (al cambiar de carril contra el lateral de algo): termina de entrar al carril al que
+    // iba, con unos instantes de ghosting para atravesar lo que choco, y el helicoptero se le viene encima. Si vuelve a chocar de costado mientras dura la
     // ventana, pierde. Los choques de frente siguen matando directo.
     [Header("Choque de costado")]
     public float ventanaTropiezo = 6f;      // segundos en los que un segundo choque de costado te hace perder
     public float sacudidaCamara = 0.25f;    // fuerza de la sacudida al tropezar
     public float duracionSacudida = 0.35f;
     public AudioSource tropiezoSound;       // golpe al tropezar
+    [Tooltip("Segundos de ghosting (atraviesa obstaculos y parpadea) despues de un choque de costado")]
+    public float duracionGhost = 0.3f;
+    public float parpadeoGhost = 0.06f;     // cada cuanto se prende y apaga el personaje mientras dura
+    private float ghostHasta = -1f;
     public HeliController heli;             // se acerca mientras dura la ventana
     public CameraController camara;
     private float ultimoTropiezo = -999f;
@@ -271,10 +276,25 @@ public class MovementControlls : MonoBehaviour
         if (cuenta) ultimoTropiezo = Time.time;
         ignorados.Clear();
         ignorados.Add(RaizObstaculo(other.transform));
-        lane = laneAnterior; // rebota al carril de donde venia
+        // se queda en el carril al que doblo (antes rebotaba al de donde venia) y atraviesa por un momento
+        ghostHasta = Time.time + duracionGhost;
+        StartCoroutine(Parpadeo());
         if (tropiezoSound != null) { tropiezoSound.pitch = Random.Range(0.95f, 1.05f); tropiezoSound.Play(); }
         if (camara != null) camara.Sacudir(sacudidaCamara, duracionSacudida);
         if (cuenta && heli != null) heli.Acercar(ventanaTropiezo);
+    }
+
+    System.Collections.IEnumerator Parpadeo()
+    {
+        var rs = GetComponentsInChildren<Renderer>();
+        bool visible = true;
+        while (Time.time < ghostHasta && !isGameOver)
+        {
+            visible = !visible;
+            foreach (var r in rs) if (r != null && !(r is ParticleSystemRenderer)) r.enabled = visible;
+            yield return new WaitForSeconds(parpadeoGhost);
+        }
+        foreach (var r in rs) if (r != null && !(r is ParticleSystemRenderer)) r.enabled = true;
     }
 
     // Al perder: el soldado queda quieto, desde el helicoptero le tiran una red y recien despues
@@ -348,7 +368,7 @@ public class MovementControlls : MonoBehaviour
         Time.timeScale = 1f;  // Reanuda el tiempo
         RestartAllSounds(); // Reinicia todos los sonidos
         isGameOver = false; // para el swipe funcione
-        ultimoTropiezo = -999f; ignorados.Clear();
+        ultimoTropiezo = -999f; ignorados.Clear(); ghostHasta = -1f;
         if (capturado)
         {
             capturado = false;
