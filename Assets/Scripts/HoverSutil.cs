@@ -43,8 +43,13 @@ public class HoverSutil : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
     void OnEnable() { t = objetivo = 0f; apretado = false; Aplicar(); }
 
+    bool activoAntes = true;
+
     void Update()
     {
+        bool activo = sel == null || sel.IsInteractable();
+        if (!activo) objetivo = 0f;
+        if (activo != activoAntes) { activoAntes = activo; Aplicar(); }
         if (Mathf.Approximately(t, objetivo) && !apretado && transform.localScale == Vector3.one) return;
         t = Mathf.MoveTowards(t, objetivo, Time.unscaledDeltaTime / Mathf.Max(0.01f, duracion));
         Aplicar();
@@ -56,7 +61,10 @@ public class HoverSutil : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         if (fondo) fondo.color = Color.Lerp(fondoNormal, fondoHover, k);
         if (borde) borde.color = Color.Lerp(bordeNormal, bordeHover, k);
         if (brillo) brillo.color = Color.Lerp(brilloNormal, brilloHover, k);
-        if (contenido != null) foreach (var g in contenido) if (g) g.color = Color.Lerp(contenidoNormal, contenidoHover, k);
+        // deshabilitado (por ejemplo la flecha en la ultima tarjeta o EQUIPPED): contenido y brillo atenuados
+        float atenuar = sel == null || sel.IsInteractable() ? 1f : 0.4f;
+        if (brillo) { var c = brillo.color; c.a *= atenuar; brillo.color = c; }
+        if (contenido != null) foreach (var g in contenido) if (g) { var c = Color.Lerp(contenidoNormal, contenidoHover, k); c.a *= atenuar; g.color = c; }
         if (icono) icono.anchoredPosition = iconoBase + desplazamientoIcono * k;
         float escala = apretado ? 0.97f : 1f;
         transform.localScale = Vector3.one * Mathf.MoveTowards(transform.localScale.x, escala, Time.unscaledDeltaTime * 1.5f);

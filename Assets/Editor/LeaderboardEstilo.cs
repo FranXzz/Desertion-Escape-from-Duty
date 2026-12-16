@@ -255,9 +255,9 @@ public static class LeaderboardEstilo
         Debug.Log("Leaderboard: estilo aplicado (guardá la escena).");
     }
 
-    static T Comp<T>(Transform t) where T : Component { var c = t.GetComponent<T>(); return c != null ? c : t.gameObject.AddComponent<T>(); }
+    internal static T Comp<T>(Transform t) where T : Component { var c = t.GetComponent<T>(); return c != null ? c : t.gameObject.AddComponent<T>(); }
 
-    static RectTransform Hijo(Transform padre, string nombre)
+    internal static RectTransform Hijo(Transform padre, string nombre)
     {
         var t = padre.Find(nombre);
         if (t == null)
@@ -269,17 +269,17 @@ public static class LeaderboardEstilo
         return (RectTransform)t;
     }
 
-    static void Rect(RectTransform rt, Vector2 aMin, Vector2 aMax, Vector2 piv, Vector2 pos, Vector2 tam)
+    internal static void Rect(RectTransform rt, Vector2 aMin, Vector2 aMax, Vector2 piv, Vector2 pos, Vector2 tam)
     {
         rt.anchorMin = aMin; rt.anchorMax = aMax; rt.pivot = piv; rt.anchoredPosition = pos; rt.sizeDelta = tam;
     }
 
-    static void Estirar(RectTransform rt)
+    internal static void Estirar(RectTransform rt)
     {
         rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.pivot = new Vector2(.5f, .5f); rt.offsetMin = rt.offsetMax = Vector2.zero;
     }
 
-    static void Img(Transform t, Sprite s, Color c)
+    internal static void Img(Transform t, Sprite s, Color c)
     {
         var i = Comp<Image>(t);
         i.sprite = s; i.color = c; i.pixelsPerUnitMultiplier = 1f;
@@ -287,7 +287,7 @@ public static class LeaderboardEstilo
         i.raycastTarget = t.GetComponent<Selectable>() != null || t.name == "Card" || t.name == "LeaderboardFrame";
     }
 
-    static float DistSeg(Vector2 p, Vector2 a, Vector2 b)
+    internal static float DistSeg(Vector2 p, Vector2 a, Vector2 b)
     {
         Vector2 ab = b - a;
         float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
@@ -295,7 +295,7 @@ public static class LeaderboardEstilo
     }
 
     // Sprite blanco generado: alfa(x, y) con x, y en el centro de cada pixel
-    static Sprite Generar(string nombre, int w, int h, Vector4 borde, System.Func<float, float, float> alfa)
+    internal static Sprite Generar(string nombre, int w, int h, Vector4 borde, System.Func<float, float, float> alfa)
     {
         string ruta = Dir + nombre + ".png";
         var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -366,7 +366,7 @@ public static class LeaderboardEstilo
     }
 
     // Sprite 9-slice con las cuatro esquinas biseladas (relleno o solo el borde), con antialias
-    static Sprite Chaflan(string nombre, bool soloBorde)
+    internal static Sprite Chaflan(string nombre, bool soloBorde)
     {
         string ruta = Dir + nombre + ".png";
         if (!File.Exists(ruta))
