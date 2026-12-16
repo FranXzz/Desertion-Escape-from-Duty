@@ -87,11 +87,9 @@ public static class CustomizationEstilo
         mc.bordeCentro = Ambar; mc.bordeLado = new Color(1f, 1f, 1f, 0.16f);
         var bordes = new System.Collections.Generic.List<Image>();
         var fuegos = new System.Collections.Generic.List<Image>();
-        var sombras = new System.Collections.Generic.List<Image>();
         // halo de fuego: linea gruesa casi blanca-amarilla en el borde, que pasa a naranja y a rojo hacia afuera.
         // Sprite en color (no se tiñe), 9-slice, con 44 px de margen para el halo.
         Sprite fuego = Fuego();
-        Sprite sombra = Sombra();
         foreach (Transform t in carrusel)
         {
             var tj = (RectTransform)t;
@@ -145,14 +143,6 @@ public static class CustomizationEstilo
             L.Img(fu, fuego, new Color(1f, 1f, 1f, 0f));
             fuegos.Add(fu.GetComponent<Image>());
 
-            // sombra detras de la tarjeta del centro (la primera hija: queda abajo de todo lo demas)
-            var so = L.Hijo(tj, "Sombra");
-            so.anchorMin = Vector2.zero; so.anchorMax = Vector2.one; so.pivot = new Vector2(.5f, .5f);
-            so.offsetMin = new Vector2(-100, -100); so.offsetMax = new Vector2(100, 100);
-            L.Img(so, sombra, new Color(1f, 1f, 1f, 0f));
-            so.GetComponent<Image>().raycastTarget = false;
-            so.SetAsFirstSibling();
-            sombras.Add(so.GetComponent<Image>());
 
             // el orden de dibujo: fondo, retrato, placa, carteles y el borde luminoso arriba de todo
             b.SetAsLastSibling();
@@ -160,7 +150,6 @@ public static class CustomizationEstilo
         }
         mc.bordes = bordes.ToArray();
         mc.fuegos = fuegos.ToArray();
-        mc.sombras = sombras.ToArray();
 
         // flechas entre tarjetas
         foreach (var n in new[] { "FlechaIzq", "FlechaDer" })
@@ -196,41 +185,6 @@ public static class CustomizationEstilo
         Debug.Log("Customization: estilo aplicado (guardá la escena).");
     }
 
-    // Sombra negra suave por fuera del chaflan (adentro transparente): el halo cae siempre sobre fondo oscuro
-    // y se ve parejo en las cuatro puntas aunque el fondo de atras sea claro de un lado y oscuro del otro.
-    internal static Sprite Sombra()
-    {
-        const int N = 264; const float m = 100f, bisel = 16f;
-        string ruta = Dir + "sombra_carta.png";
-        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
-        float r2 = Mathf.Sqrt(2f);
-        for (int y = 0; y < N; y++)
-            for (int x = 0; x < N; x++)
-            {
-                float px = x + .5f - m, py = y + .5f - m, qx = N - m - x - .5f, qy = N - m - y - .5f;
-                float d = Mathf.Min(Mathf.Min(px, py), Mathf.Min(qx, qy));
-                d = Mathf.Min(d, (px + py - bisel) / r2); d = Mathf.Min(d, (qx + py - bisel) / r2);
-                d = Mathf.Min(d, (px + qy - bisel) / r2); d = Mathf.Min(d, (qx + qy - bisel) / r2);
-                float u = Mathf.Clamp01(-d / (m - 2f));
-                // casi opaca donde cae el halo (hasta ~55 unidades); color naranja muy oscuro para que se mezcle con el brillo y despues se desvanece: el fondo no se ve debajo del brillo
-                float a = d < 0f ? 0.95f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, u))) : 0f; // adentro nada: se dibuja encima del fondo de la tarjeta
-                tex.SetPixel(x, y, new Color(0.16f, 0.06f, 0.015f, a));
-            }
-        System.IO.File.WriteAllBytes(ruta, tex.EncodeToPNG());
-        Object.DestroyImmediate(tex);
-        AssetDatabase.ImportAsset(ruta);
-        var imp = (TextureImporter)AssetImporter.GetAtPath(ruta);
-        imp.textureType = TextureImporterType.Sprite;
-        imp.spriteImportMode = SpriteImportMode.Single;
-        imp.mipmapEnabled = false;
-        imp.alphaIsTransparency = true;
-        imp.wrapMode = TextureWrapMode.Clamp;
-        imp.spriteBorder = new Vector4(120, 120, 120, 120);
-        imp.textureCompression = TextureImporterCompression.Uncompressed;
-        imp.SaveAndReimport();
-        return AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
-    }
-
     static Sprite Fuego()
     {
         const int N = 224; const float m = 80f, bisel = 16f;
@@ -250,10 +204,11 @@ public static class CustomizationEstilo
                 // halo hacia afuera que llega a alfa 0 justo en el borde de la imagen (sin corte)
                 float u = Mathf.Clamp01(-d / (m - 2f));
                 float ventana = (1f - u) * (1f - u) * (1f - u);
-                // sin cola larga: sobre fondo oscuro se veia llegar mucho mas lejos que sobre fondo claro (esquina de abajo a la izquierda)
-                float afuera = d < 0f ? Mathf.Exp(d / 14f) * 0.8f * ventana : 0f;
-                float adentro = d >= 0f ? Mathf.Exp(-d / 5f) * 0.4f : 0f;
-                Color halo = d < 0f ? Color.Lerp(naranja, rojo, Mathf.Clamp01(-d / 30f)) : naranja;
+                // estilo neon: tubo brillante con un glow muy corto y pegado al marco (un halo ancho se veia distinto
+                // segun el fondo de atras: mas largo sobre oscuro, abajo a la izquierda)
+                float afuera = d < 0f ? Mathf.Exp(d / 4f) * 0.75f * ventana : 0f;
+                float adentro = d >= 0f ? Mathf.Exp(-d / 3f) * 0.35f : 0f;
+                Color halo = naranja;
                 float a = Mathf.Max(linea, Mathf.Max(afuera, adentro));
                 Color c = Color.Lerp(halo, nucleo, linea);
                 c.a = Mathf.Clamp01(a);
