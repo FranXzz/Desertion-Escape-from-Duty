@@ -23,7 +23,14 @@ public static class LeaderboardEstilo
 
         Sprite fill = Chaflan("chaflan_fill", false), borde = Chaflan("chaflan_borde", true);
         Sprite pill = AssetDatabase.LoadAssetAtPath<Sprite>(Dir + "pill.png");
-        Sprite bordeRecto = AssetDatabase.LoadAssetAtPath<Sprite>(Dir + "panel_border.png");
+        // borde fino iluminado de la fila del primero: linea de 1.5 px con un brillo suave hacia adentro
+        Sprite bordeRecto = Generar("fila_borde", 32, 32, new Vector4(10, 10, 10, 10), (x, y) =>
+        {
+            float d = Mathf.Min(Mathf.Min(x, y), Mathf.Min(32f - x, 32f - y));
+            float linea = Mathf.Clamp01(2f - d);
+            float brillo = Mathf.Exp(-(d - 1.5f) / 2.5f) * 0.28f;
+            return Mathf.Clamp01(Mathf.Max(linea, brillo));
+        });
 
         var r = raiz.transform;
         var lb = r.Find("MenuLeaderboard");
@@ -41,14 +48,24 @@ public static class LeaderboardEstilo
         Img(card, fill, new Color(0.035f, 0.04f, 0.047f, 0.9f));
         Img(card.Find("Border"), borde, new Color(1f, 1f, 1f, 0.16f));
 
-        // acentos ámbar: arriba al medio y abajo en las dos puntas
+        // acentos ámbar luminosos sobre el borde: arriba al medio y abajo en las dos puntas (encima del resto)
+        Sprite glow = Generar("acento_glow", 128, 32, Vector4.zero, (x, y) =>
+        {
+            float dy = Mathf.Abs(y - 16f);
+            float extremo = Mathf.Clamp01(Mathf.Min(x, 128f - x) / 18f);           // se apaga en las puntas
+            float nucleo = Mathf.Clamp01(2.2f - dy);                                  // linea de ~4 px
+            float halo = Mathf.Exp(-dy * dy / 18f) * 0.55f;                           // brillo alrededor
+            return Mathf.Clamp01(Mathf.Max(nucleo, halo)) * extremo;
+        });
         var acento = (RectTransform)card.Find("AccentBar");
-        Rect(acento, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, .5f), Vector2.zero, new Vector2(200, 4));
-        Img(acento, pill, Ambar);
-        Rect(Hijo(card, "AccentAbajoIzq"), Vector2.zero, Vector2.zero, new Vector2(0, .5f), new Vector2(60, 0), new Vector2(150, 4));
-        Img(card.Find("AccentAbajoIzq"), pill, Ambar);
-        Rect(Hijo(card, "AccentAbajoDer"), Vector2.right, Vector2.right, new Vector2(1, .5f), new Vector2(-60, 0), new Vector2(150, 4));
-        Img(card.Find("AccentAbajoDer"), pill, Ambar);
+        Rect(acento, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(.5f, .5f), Vector2.zero, new Vector2(240, 26));
+        Img(acento, glow, Ambar);
+        var abIzq = Hijo(card, "AccentAbajoIzq");
+        Rect(abIzq, Vector2.zero, Vector2.zero, new Vector2(0, .5f), new Vector2(40, 0), new Vector2(190, 26));
+        Img(abIzq, glow, Ambar);
+        var abDer = Hijo(card, "AccentAbajoDer");
+        Rect(abDer, Vector2.right, Vector2.right, new Vector2(1, .5f), new Vector2(-40, 0), new Vector2(190, 26));
+        Img(abDer, glow, Ambar);
 
         // cabecera: trofeo + LEADERBOARD a la izquierda, periodo a la derecha, linea abajo
         var icono = (RectTransform)card.Find("TitleIcon");
@@ -67,8 +84,19 @@ public static class LeaderboardEstilo
         var pt = Hijo(periodo, "Label"); Estirar(pt);
         var ptt = Comp<TextMeshProUGUI>(pt);
         ptt.font = card.Find("Header").GetComponent<TextMeshProUGUI>().font;
-        ptt.text = "ALL TIME"; ptt.fontSize = 24; ptt.characterSpacing = 6; ptt.alignment = TextAlignmentOptions.Center;
-        ptt.color = new Color(0.604f, 0.627f, 0.651f); ptt.raycastTarget = false;
+        ptt.text = "ALL TIME"; ptt.fontSize = 24; ptt.characterSpacing = 6; ptt.alignment = TextAlignmentOptions.MidlineLeft;
+        ptt.margin = new Vector4(22, 0, 50, 0);
+        ptt.color = new Color(0.78f, 0.78f, 0.76f); ptt.raycastTarget = false;
+        // flecha de desplegable (chevron hacia abajo)
+        Sprite chevron = Generar("chevron_abajo", 32, 32, Vector4.zero, (x, y) =>
+        {
+            Vector2 p = new Vector2(x, y), a = new Vector2(7, 21), b = new Vector2(16, 11), c = new Vector2(25, 21);
+            float d = Mathf.Min(DistSeg(p, a, b), DistSeg(p, b, c));
+            return Mathf.Clamp01(2.4f - d);
+        });
+        var flecha = Hijo(periodo, "Flecha");
+        Rect(flecha, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-18, 0), new Vector2(22, 22));
+        Img(flecha, chevron, new Color(0.85f, 0.85f, 0.83f));
 
         var linea = Hijo(card, "LineaTitulo");
         Rect(linea, new Vector2(0, 1), new Vector2(1, 1), new Vector2(.5f, .5f), new Vector2(0, -150), new Vector2(-80, 2));
@@ -128,6 +156,16 @@ public static class LeaderboardEstilo
         ml.subtituloMenu = principal.Find("GameSubtitle").GetComponent<TMP_Text>();
         ml.ocultarEnMenu = new[] { principal.Find("USERHIGHSCORE").gameObject, principal.Find("Descripcion").gameObject };
         ml.opcionLeaderboard = principal.Find("ButtonLeaderboard").GetComponent<OpcionMenu>();
+        // fondo desenfocado: copia chica y borrosa del fondo del menu, que aparece con un fundido al abrir la tabla
+        // (una textura ya desenfocada, sin efectos en tiempo real: liviano para WebGL)
+        var fondo = principal.GetComponent<Image>();
+        var blur = Hijo(principal, "FondoBlur");
+        blur.SetSiblingIndex(0);
+        Estirar(blur);
+        Img(blur, FondoBorroso(fondo.sprite), new Color(1f, 1f, 1f, 0f));
+        blur.GetComponent<Image>().preserveAspect = fondo.preserveAspect;
+        ml.fondoBlur = blur.GetComponent<Image>();
+
         EditorUtility.SetDirty(ml);
 
         EditorSceneManager.MarkSceneDirty(escena);
@@ -164,6 +202,84 @@ public static class LeaderboardEstilo
         i.sprite = s; i.color = c; i.pixelsPerUnitMultiplier = 1f;
         i.type = s != null && s.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
         if (t.GetComponent<Selectable>() == null && t.name != "Card" && t.name != "LeaderboardFrame") i.raycastTarget = false;
+    }
+
+    static float DistSeg(Vector2 p, Vector2 a, Vector2 b)
+    {
+        Vector2 ab = b - a;
+        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+        return Vector2.Distance(p, a + ab * t);
+    }
+
+    // Sprite blanco generado: alfa(x, y) con x, y en el centro de cada pixel
+    static Sprite Generar(string nombre, int w, int h, Vector4 borde, System.Func<float, float, float> alfa)
+    {
+        string ruta = Dir + nombre + ".png";
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                tex.SetPixel(x, y, new Color(1, 1, 1, alfa(x + .5f, y + .5f)));
+        File.WriteAllBytes(ruta, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(ruta);
+        var imp = (TextureImporter)AssetImporter.GetAtPath(ruta);
+        imp.textureType = TextureImporterType.Sprite;
+        imp.spriteImportMode = SpriteImportMode.Single;
+        imp.mipmapEnabled = false;
+        imp.alphaIsTransparency = true;
+        imp.wrapMode = TextureWrapMode.Clamp;
+        imp.spriteBorder = borde;
+        imp.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
+    }
+
+    static Sprite FondoBorroso(Sprite original)
+    {
+        const int W = 480, H = 270;
+        string ruta = "Assets/UI/Backgrounds/menu_fondo_policia_blur.jpg";
+        var rt = RenderTexture.GetTemporary(W, H, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        Graphics.Blit(original.texture, rt);
+        var previo = RenderTexture.active; RenderTexture.active = rt;
+        var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+        tex.ReadPixels(new UnityEngine.Rect(0, 0, W, H), 0, 0); tex.Apply();
+        RenderTexture.active = previo; RenderTexture.ReleaseTemporary(rt);
+
+        // tres pasadas de caja (radio 3) en horizontal y vertical: parecido a un desenfoque gaussiano
+        Color[] px = tex.GetPixels(), tmp = new Color[px.Length];
+        for (int pasada = 0; pasada < 3; pasada++)
+        {
+            Caja(px, tmp, W, H, 3, true);
+            Caja(tmp, px, W, H, 3, false);
+        }
+        tex.SetPixels(px); tex.Apply();
+        File.WriteAllBytes(ruta, tex.EncodeToJPG(88));
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(ruta);
+        var imp = (TextureImporter)AssetImporter.GetAtPath(ruta);
+        imp.textureType = TextureImporterType.Sprite;
+        imp.spriteImportMode = SpriteImportMode.Single;
+        imp.mipmapEnabled = false;
+        imp.maxTextureSize = 512;
+        imp.wrapMode = TextureWrapMode.Clamp;
+        imp.textureCompression = TextureImporterCompression.Compressed;
+        imp.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
+    }
+
+    static void Caja(Color[] src, Color[] dst, int w, int h, int r, bool horizontal)
+    {
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                Color s = Color.clear; int n = 0;
+                for (int k = -r; k <= r; k++)
+                {
+                    int xx = horizontal ? Mathf.Clamp(x + k, 0, w - 1) : x;
+                    int yy = horizontal ? y : Mathf.Clamp(y + k, 0, h - 1);
+                    s += src[yy * w + xx]; n++;
+                }
+                dst[y * w + x] = s / n;
+            }
     }
 
     // Sprite 9-slice con las cuatro esquinas biseladas (relleno o solo el borde), con antialias

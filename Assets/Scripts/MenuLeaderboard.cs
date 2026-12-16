@@ -24,6 +24,8 @@ public class MenuLeaderboard : MonoBehaviour
     public TMP_Text tituloMenu, subtituloMenu;
     public GameObject[] ocultarEnMenu;   // récord y descripción del menú
     public OpcionMenu opcionLeaderboard; // queda resaltada
+    public UnityEngine.UI.Graphic fondoBlur; // fondo desenfocado del menu: aparece con un fundido al abrir la tabla
+    public float duracionBlur = 0.25f;
 
     // Referencia al LeaderboardManager
     private LeaderboardManager leaderboardManager;
@@ -95,6 +97,7 @@ public class MenuLeaderboard : MonoBehaviour
                 if (ocultarEnMenu[i]) { ocultosAntes[i] = ocultarEnMenu[i].activeSelf; ocultarEnMenu[i].SetActive(false); }
         }
         if (opcionLeaderboard) opcionLeaderboard.Fijar();
+        if (fondoBlur) { fondoBlur.gameObject.SetActive(true); fondoBlur.canvasRenderer.SetAlpha(0f); fondoBlur.color = Color.white; fondoBlur.CrossFadeAlpha(1f, duracionBlur, true); }
 
         foreach (var op in menuPrincipal.GetComponentsInChildren<OpcionMenu>(true))
         {
@@ -116,6 +119,7 @@ public class MenuLeaderboard : MonoBehaviour
         escuchas.Clear();
         if (tituloMenu) { tituloMenu.text = tituloAntes; tituloMenu.enableWordWrapping = wrapAntes; }
         if (subtituloMenu) subtituloMenu.text = subtituloAntes;
+        if (fondoBlur) fondoBlur.gameObject.SetActive(false);
         if (ocultarEnMenu != null && ocultosAntes != null)
             for (int i = 0; i < ocultarEnMenu.Length; i++)
                 if (ocultarEnMenu[i]) ocultarEnMenu[i].SetActive(ocultosAntes[i]);
@@ -233,10 +237,19 @@ public class MenuLeaderboard : MonoBehaviour
                 var rb = (RectTransform)borde.transform; rb.SetParent(fila, false);
                 rb.anchorMin = Vector2.zero; rb.anchorMax = Vector2.one; rb.offsetMin = rb.offsetMax = Vector2.zero;
                 var ib = borde.GetComponent<UnityEngine.UI.Image>();
-                ib.sprite = spriteBorde; ib.type = UnityEngine.UI.Image.Type.Sliced; ib.color = new Color(Ambar.r, Ambar.g, Ambar.b, 0.9f); ib.raycastTarget = false;
+                ib.sprite = spriteBorde; ib.type = UnityEngine.UI.Image.Type.Sliced; ib.color = Ambar; ib.raycastTarget = false;
             }
         }
-        else fondo.color = new Color(1f, 1f, 1f, rank % 2 == 0 ? 0.03f : 0f);
+        else
+        {
+            // sin sombreado alternado: solo una linea fina abajo de cada fila
+            fondo.color = new Color(0f, 0f, 0f, 0f);
+            var sep = new GameObject("Separador", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            var rs = (RectTransform)sep.transform; rs.SetParent(fila, false);
+            rs.anchorMin = Vector2.zero; rs.anchorMax = new Vector2(1f, 0f); rs.pivot = new Vector2(.5f, 0f);
+            rs.anchoredPosition = Vector2.zero; rs.sizeDelta = new Vector2(0f, 1f);
+            var isep = sep.GetComponent<UnityEngine.UI.Image>(); isep.color = new Color(1f, 1f, 1f, 0.05f); isep.raycastTarget = false;
+        }
 
         // Unity agrega "#1234" a todos los nombres. Quien tiene cuenta se muestra limpio; los invitados llevan el #
         // para que nadie se quede con un nombre "final" sin registrarse.
