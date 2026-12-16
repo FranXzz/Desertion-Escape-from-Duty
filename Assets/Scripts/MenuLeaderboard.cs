@@ -250,7 +250,7 @@ public class MenuLeaderboard : MonoBehaviour
         var fondo = fila.GetComponent<UnityEngine.UI.Image>();
         if (rank == 1)
         {
-            fondo.color = new Color(Ambar.r, Ambar.g, Ambar.b, 0.09f);
+            fondo.color = new Color32(0xF2, 0xA3, 0x3A, 2);
             if (spriteBorde)
             {
                 var borde = new GameObject("Borde", typeof(RectTransform), typeof(UnityEngine.UI.Image));
@@ -261,7 +261,8 @@ public class MenuLeaderboard : MonoBehaviour
             }
         }
         // filas intercaladas, una sí y una no, con un tono apenas más claro
-        else fondo.color = rank % 2 == 0 ? new Color(0.72f, 0.76f, 0.82f, 0.045f) : new Color(0f, 0f, 0f, 0f);
+        // (colores elegidos por Fran: pares negro 0/0/0 alfa 80, impares gris 70/70/70 alfa 5, sobre 255)
+        else fondo.color = rank % 2 == 0 ? new Color32(0, 0, 0, 80) : new Color32(70, 70, 70, 5);
 
         // Unity agrega "#1234" a todos los nombres. Quien tiene cuenta se muestra limpio; los invitados llevan el #
         // para que nadie se quede con un nombre "final" sin registrarse.
