@@ -212,7 +212,8 @@ public static class CustomizationEstilo
                 d = Mathf.Min(d, (px + py - bisel) / r2); d = Mathf.Min(d, (qx + py - bisel) / r2);
                 d = Mathf.Min(d, (px + qy - bisel) / r2); d = Mathf.Min(d, (qx + qy - bisel) / r2);
                 float u = Mathf.Clamp01(-d / (m - 2f));
-                float a = d < 0f ? (1f - u) * (1f - u) * 0.85f : 0f; // adentro nada: se dibuja encima del fondo de la tarjeta
+                // casi opaca donde cae el halo (hasta ~55 unidades) y despues se desvanece: el fondo no se ve debajo del brillo
+                float a = d < 0f ? 0.95f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, u))) : 0f; // adentro nada: se dibuja encima del fondo de la tarjeta
                 tex.SetPixel(x, y, new Color(0f, 0f, 0f, a));
             }
         System.IO.File.WriteAllBytes(ruta, tex.EncodeToPNG());
