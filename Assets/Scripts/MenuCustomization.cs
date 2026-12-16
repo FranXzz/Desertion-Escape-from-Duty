@@ -42,6 +42,8 @@ public class MenuCustomization : MonoBehaviour
     public Color bordeLado = new Color(1f, 1f, 1f, 0.16f);
     [Tooltip("Brillo naranja tipo fuego de la tarjeta del centro (uno por tarjeta, mismo orden)")]
     public Image[] fuegos;
+    [Tooltip("Sombra suave detras de la tarjeta del centro (una por tarjeta, mismo orden)")]
+    public Image[] sombras;
     public float pulsoFuego = 1.4f;      // ciclos por segundo
     public float pulsoMinimo = 0.75f;    // alfa minimo del pulso
 
@@ -151,6 +153,13 @@ public class MenuCustomization : MonoBehaviour
                 Color c = fuegos[i].color;
                 c.a = alInstante ? (dist < 0.5f ? pulso : 0f) : Mathf.Lerp(c.a, dist < 0.5f ? pulso : 0f, t);
                 fuegos[i].color = c;
+            }
+            if (sombras != null && i < sombras.Length && sombras[i] != null)
+            {
+                Color c = sombras[i].color;
+                float objetivo = dist < 0.5f ? 1f : 0f;
+                c.a = alInstante ? objetivo : Mathf.Lerp(c.a, objetivo, t);
+                sombras[i].color = c;
             }
         }
     }

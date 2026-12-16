@@ -87,9 +87,11 @@ public static class CustomizationEstilo
         mc.bordeCentro = Ambar; mc.bordeLado = new Color(1f, 1f, 1f, 0.16f);
         var bordes = new System.Collections.Generic.List<Image>();
         var fuegos = new System.Collections.Generic.List<Image>();
+        var sombras = new System.Collections.Generic.List<Image>();
         // halo de fuego: linea gruesa casi blanca-amarilla en el borde, que pasa a naranja y a rojo hacia afuera.
         // Sprite en color (no se tiñe), 9-slice, con 44 px de margen para el halo.
         Sprite fuego = Fuego();
+        Sprite sombra = Sombra();
         foreach (Transform t in carrusel)
         {
             var tj = (RectTransform)t;
@@ -143,12 +145,22 @@ public static class CustomizationEstilo
             L.Img(fu, fuego, new Color(1f, 1f, 1f, 0f));
             fuegos.Add(fu.GetComponent<Image>());
 
+            // sombra detras de la tarjeta del centro (la primera hija: queda abajo de todo lo demas)
+            var so = L.Hijo(tj, "Sombra");
+            so.anchorMin = Vector2.zero; so.anchorMax = Vector2.one; so.pivot = new Vector2(.5f, .5f);
+            so.offsetMin = new Vector2(-100, -100); so.offsetMax = new Vector2(100, 100);
+            L.Img(so, sombra, new Color(1f, 1f, 1f, 0f));
+            so.GetComponent<Image>().raycastTarget = false;
+            so.SetAsFirstSibling();
+            sombras.Add(so.GetComponent<Image>());
+
             // el orden de dibujo: fondo, retrato, placa, carteles y el borde luminoso arriba de todo
             b.SetAsLastSibling();
             fu.SetAsLastSibling();
         }
         mc.bordes = bordes.ToArray();
         mc.fuegos = fuegos.ToArray();
+        mc.sombras = sombras.ToArray();
 
         // flechas entre tarjetas
         foreach (var n in new[] { "FlechaIzq", "FlechaDer" })
@@ -182,6 +194,40 @@ public static class CustomizationEstilo
         EditorUtility.SetDirty(mc);
         EditorSceneManager.MarkSceneDirty(escena);
         Debug.Log("Customization: estilo aplicado (guardá la escena).");
+    }
+
+    // Sombra negra suave por fuera del chaflan (adentro transparente): el halo cae siempre sobre fondo oscuro
+    // y se ve parejo en las cuatro puntas aunque el fondo de atras sea claro de un lado y oscuro del otro.
+    internal static Sprite Sombra()
+    {
+        const int N = 264; const float m = 100f, bisel = 16f;
+        string ruta = Dir + "sombra_carta.png";
+        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+        float r2 = Mathf.Sqrt(2f);
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float px = x + .5f - m, py = y + .5f - m, qx = N - m - x - .5f, qy = N - m - y - .5f;
+                float d = Mathf.Min(Mathf.Min(px, py), Mathf.Min(qx, qy));
+                d = Mathf.Min(d, (px + py - bisel) / r2); d = Mathf.Min(d, (qx + py - bisel) / r2);
+                d = Mathf.Min(d, (px + qy - bisel) / r2); d = Mathf.Min(d, (qx + qy - bisel) / r2);
+                float u = Mathf.Clamp01(-d / (m - 2f));
+                float a = d < 0f ? (1f - u) * (1f - u) * 0.85f : 0f; // adentro nada: se dibuja encima del fondo de la tarjeta
+                tex.SetPixel(x, y, new Color(0f, 0f, 0f, a));
+            }
+        System.IO.File.WriteAllBytes(ruta, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(ruta);
+        var imp = (TextureImporter)AssetImporter.GetAtPath(ruta);
+        imp.textureType = TextureImporterType.Sprite;
+        imp.spriteImportMode = SpriteImportMode.Single;
+        imp.mipmapEnabled = false;
+        imp.alphaIsTransparency = true;
+        imp.wrapMode = TextureWrapMode.Clamp;
+        imp.spriteBorder = new Vector4(120, 120, 120, 120);
+        imp.textureCompression = TextureImporterCompression.Uncompressed;
+        imp.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
     }
 
     static Sprite Fuego()
