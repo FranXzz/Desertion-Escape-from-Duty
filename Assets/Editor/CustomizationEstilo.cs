@@ -86,6 +86,10 @@ public static class CustomizationEstilo
         mc.separacion = 560f; mc.escalaLado = 0.8f; mc.alfaLado = 0.6f;
         mc.bordeCentro = Ambar; mc.bordeLado = new Color(1f, 1f, 1f, 0.16f);
         var bordes = new System.Collections.Generic.List<Image>();
+        var fuegos = new System.Collections.Generic.List<Image>();
+        // halo de fuego: linea gruesa casi blanca-amarilla en el borde, que pasa a naranja y a rojo hacia afuera.
+        // Sprite en color (no se tiñe), 9-slice, con 44 px de margen para el halo.
+        Sprite fuego = Fuego();
         foreach (Transform t in carrusel)
         {
             var tj = (RectTransform)t;
@@ -132,10 +136,19 @@ public static class CustomizationEstilo
             ((RectTransform)pi.transform).anchoredPosition = new Vector2(14, 0);
             ((RectTransform)pi.transform).sizeDelta = new Vector2(26, 26);
 
+            // brillo tipo fuego (solo se ve en la tarjeta del centro, con un pulso suave)
+            var fu = L.Hijo(tj, "Fuego");
+            fu.anchorMin = Vector2.zero; fu.anchorMax = Vector2.one; fu.pivot = new Vector2(.5f, .5f);
+            fu.offsetMin = new Vector2(-44, -44); fu.offsetMax = new Vector2(44, 44);
+            L.Img(fu, fuego, new Color(1f, 1f, 1f, 0f));
+            fuegos.Add(fu.GetComponent<Image>());
+
             // el orden de dibujo: fondo, retrato, placa, carteles y el borde luminoso arriba de todo
             b.SetAsLastSibling();
+            fu.SetAsLastSibling();
         }
         mc.bordes = bordes.ToArray();
+        mc.fuegos = fuegos.ToArray();
 
         // flechas entre tarjetas
         foreach (var n in new[] { "FlechaIzq", "FlechaDer" })
@@ -169,6 +182,44 @@ public static class CustomizationEstilo
         EditorUtility.SetDirty(mc);
         EditorSceneManager.MarkSceneDirty(escena);
         Debug.Log("Customization: estilo aplicado (guardá la escena).");
+    }
+
+    static Sprite Fuego()
+    {
+        const int N = 160; const float m = 44f, bisel = 16f;
+        string ruta = Dir + "fuego_glow.png";
+        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+        float r2 = Mathf.Sqrt(2f);
+        Color nucleo = new Color(1f, 0.86f, 0.55f), naranja = new Color(1f, 0.55f, 0.12f), rojo = new Color(0.95f, 0.28f, 0.04f);
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float px = x + .5f - m, py = y + .5f - m, qx = N - m - x - .5f, qy = N - m - y - .5f;
+                float d = Mathf.Min(Mathf.Min(px, py), Mathf.Min(qx, qy));
+                d = Mathf.Min(d, (px + py - bisel) / r2); d = Mathf.Min(d, (qx + py - bisel) / r2);
+                d = Mathf.Min(d, (px + qy - bisel) / r2); d = Mathf.Min(d, (qx + qy - bisel) / r2);
+                // d: distancia al borde de la tarjeta (positiva hacia adentro)
+                float linea = Mathf.Clamp01(3f - Mathf.Abs(d - 1f));
+                float afuera = d < 0f ? Mathf.Exp(d / 13f) * 0.95f : 0f;
+                float adentro = d >= 0f ? Mathf.Exp(-d / 5f) * 0.4f : 0f;
+                Color halo = d < 0f ? Color.Lerp(naranja, rojo, Mathf.Clamp01(-d / 30f)) : naranja;
+                float a = Mathf.Max(linea, Mathf.Max(afuera, adentro));
+                Color c = Color.Lerp(halo, nucleo, linea);
+                c.a = Mathf.Clamp01(a);
+                tex.SetPixel(x, y, c);
+            }
+        System.IO.File.WriteAllBytes(ruta, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(ruta);
+        var imp = (TextureImporter)AssetImporter.GetAtPath(ruta);
+        imp.textureType = TextureImporterType.Sprite;
+        imp.spriteImportMode = SpriteImportMode.Single;
+        imp.mipmapEnabled = false;
+        imp.alphaIsTransparency = true;
+        imp.wrapMode = TextureWrapMode.Clamp;
+        imp.spriteBorder = new Vector4(64, 64, 64, 64);
+        imp.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(ruta);
     }
 
     // Boton biselado oscuro con borde fino, brillo ámbar arriba e icono + texto; hover con HoverSutil
