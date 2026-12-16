@@ -9,8 +9,21 @@ public class MenuLeaderboard : MonoBehaviour
 {
     public GameObject namePromptPanel; // Panel que pide el nombre
     public TMP_InputField nameInputField; // Input Field del nombre
-    public TextMeshProUGUI leaderboardText; // Texto de la tabla de clasificación
+    public TextMeshProUGUI leaderboardText; // Mensajes sobre la tabla ("Loading...", "No scores yet.")
     private string leaderboardID = "Leaderboard"; // Asegúrate de que este ID sea correcto en Unity
+
+    [Header("Tabla")]
+    public RectTransform filas;      // contenido del scroll: una fila por puntaje
+    public RectTransform columnas;   // encabezado con los nombres de las columnas
+    public Sprite spriteBorde;       // borde ámbar de la fila del primero
+    public float altoFila = 46f;
+    public float tamanioTexto = 31f;
+
+    [Header("Menu principal de fondo")]
+    public GameObject menuPrincipal;     // queda visible a la izquierda mientras la leaderboard está abierta
+    public TMP_Text tituloMenu, subtituloMenu;
+    public GameObject[] ocultarEnMenu;   // récord y descripción del menú
+    public OpcionMenu opcionLeaderboard; // queda resaltada
 
     // Referencia al LeaderboardManager
     private LeaderboardManager leaderboardManager;
@@ -19,9 +32,8 @@ public class MenuLeaderboard : MonoBehaviour
     {
         leaderboardManager = FindObjectOfType<LeaderboardManager>(); // Obtener la referencia al LeaderboardManager
 
-        // El encabezado (hermano "Header" del marco de la tabla) usa las mismas columnas que las filas
-        var header = leaderboardText.transform.parent.parent.Find("Header");
-        if (header != null && header.TryGetComponent(out TextMeshProUGUI headerText)) AlinearEncabezado(headerText);
+        ArmarColumnas();
+        if (filas != null && filas.childCount == 0) leaderboardText.text = "<color=#9AA0A6>Loading...</color>";
 
         await InitializeUGS();
         await SignInAnonymously();
@@ -52,6 +64,61 @@ public class MenuLeaderboard : MonoBehaviour
     {
         // Cada vez que se abre la leaderboard (la primera vez lo hace Start al terminar de iniciar sesion)
         if (iniciado) PedirNickSiHaceFalta();
+        EntrarModoMenu();
+    }
+
+    void OnDisable() => SalirModoMenu();
+
+    // ---- La leaderboard se abre encima del menu principal, que sigue visible a la izquierda ----
+    // El titulo pasa a LEADERBOARD / GLOBAL RANKINGS, la opcion queda resaltada y las demas opciones cierran la tabla.
+    bool enModoMenu;
+    string tituloAntes, subtituloAntes;
+    bool wrapAntes;
+    bool[] ocultosAntes;
+    readonly System.Collections.Generic.List<(UnityEngine.UI.Button, UnityEngine.Events.UnityAction)> escuchas = new();
+
+    void EntrarModoMenu()
+    {
+        if (enModoMenu || menuPrincipal == null) return;
+        enModoMenu = true;
+        menuPrincipal.SetActive(true); // el boton LEADERBOARD lo apaga antes de abrir este panel
+        if (tituloMenu)
+        {
+            tituloAntes = tituloMenu.text; wrapAntes = tituloMenu.enableWordWrapping;
+            tituloMenu.enableWordWrapping = false; tituloMenu.text = "LEADERBOARD";
+        }
+        if (subtituloMenu) { subtituloAntes = subtituloMenu.text; subtituloMenu.text = "GLOBAL RANKINGS"; }
+        if (ocultarEnMenu != null)
+        {
+            ocultosAntes = new bool[ocultarEnMenu.Length];
+            for (int i = 0; i < ocultarEnMenu.Length; i++)
+                if (ocultarEnMenu[i]) { ocultosAntes[i] = ocultarEnMenu[i].activeSelf; ocultarEnMenu[i].SetActive(false); }
+        }
+        if (opcionLeaderboard) opcionLeaderboard.Fijar();
+
+        foreach (var op in menuPrincipal.GetComponentsInChildren<OpcionMenu>(true))
+        {
+            var b = op.GetComponent<UnityEngine.UI.Button>();
+            if (b == null) continue;
+            UnityEngine.Events.UnityAction a = op == opcionLeaderboard
+                ? () => menuPrincipal.SetActive(true)   // volver a tocarla no esconde el menu
+                : () => gameObject.SetActive(false);    // otra opcion: se cierra la tabla
+            b.onClick.AddListener(a);
+            escuchas.Add((b, a));
+        }
+    }
+
+    void SalirModoMenu()
+    {
+        if (!enModoMenu) return;
+        enModoMenu = false;
+        foreach (var (b, a) in escuchas) if (b) b.onClick.RemoveListener(a);
+        escuchas.Clear();
+        if (tituloMenu) { tituloMenu.text = tituloAntes; tituloMenu.enableWordWrapping = wrapAntes; }
+        if (subtituloMenu) subtituloMenu.text = subtituloAntes;
+        if (ocultarEnMenu != null && ocultosAntes != null)
+            for (int i = 0; i < ocultarEnMenu.Length; i++)
+                if (ocultarEnMenu[i]) ocultarEnMenu[i].SetActive(ocultosAntes[i]);
     }
 
     // Un invitado sin nick elige el suyo recien al entrar a la leaderboard
@@ -127,32 +194,50 @@ public class MenuLeaderboard : MonoBehaviour
         try
         {
             var scores = await LeaderboardsService.Instance.GetScoresAsync(leaderboardID, new GetScoresOptions { Limit = 50, IncludeMetadata = true }); // top 50
+            string yo = AuthenticationService.Instance.IsSignedIn ? AuthenticationService.Instance.PlayerId : null;
 
-            // Filas con columnas: posición, jugador, distancia, fecha y hora (hora local) y bandera del país.
-            // Las posiciones (%) son las mismas que las del encabezado (Header). El top 3 va en ámbar.
-            var sb = new System.Text.StringBuilder();
+            // Una fila por puntaje: posición, jugador, distancia, fecha y hora (hora local) y bandera del país
+            for (int i = filas.childCount - 1; i >= 0; i--) Destroy(filas.GetChild(i).gameObject);
             int rank = 1;
             foreach (var entry in scores.Results)
             {
-                sb.Append(Row(rank, entry.PlayerName, entry.Score, FechaDe(entry), Dato(entry.Metadata, "pais", "[A-Za-z]{2}").ToLowerInvariant(), Dato(entry.Metadata, "cuenta", "1") == "1"));
+                Fila(rank, entry.PlayerName, entry.Score, FechaDe(entry), Dato(entry.Metadata, "pais", "[A-Za-z]{2}").ToLowerInvariant(),
+                     Dato(entry.Metadata, "cuenta", "1") == "1", yo != null && entry.PlayerId == yo);
                 rank++;
             }
-            leaderboardText.text = rank == 1 ? "<color=#9AA0A6>No scores yet.</color>" : sb.ToString();
+            leaderboardText.text = rank == 1 ? "<color=#9AA0A6>No scores yet.</color>" : "";
         }
         catch (System.Exception ex)
         {
             Debug.LogError($"Error fetching leaderboard: {ex.Message}");
+            if (filas.childCount == 0) leaderboardText.text = "<color=#9AA0A6>Couldn't load the leaderboard.</color>";
         }
     }
 
-    // Columnas de la tabla (iguales en el encabezado y en las filas), en % del ancho del texto (816 px, tarjeta de 960):
-    // # 8 px | jugador 57 px (hasta 270 px de ancho) | metros 359 px | fecha 506 px | bandera 726 px (43 px)
-    public const string ColRank = "1%", ColName = "7%", ColScore = "44%", ColDate = "62%", ColFlag = "89%";
-    const float NameMaxWidth = 270f;
+    // Columnas en fracción del ancho de la fila (las mismas en el encabezado): #, jugador, distancia, fecha, bandera
+    static readonly Vector2[] Col = { new(0f, 0.08f), new(0.11f, 0.47f), new(0.48f, 0.64f), new(0.65f, 0.88f), new(0.885f, 1f) };
+    static readonly Color Texto = new(0.929f, 0.910f, 0.875f), Ambar = new(0.949f, 0.639f, 0.227f), AmbarClaro = new(0.96f, 0.78f, 0.55f),
+                          Gris = new(0.604f, 0.627f, 0.651f), Raya = new(0.373f, 0.388f, 0.408f);
 
-    // Una fila de la tabla. El top 3 va en ámbar; la fecha en gris y un poco más chica; sin país, una raya.
-    public string Row(int rank, string playerName, double score, System.DateTime? time, string pais, bool cuenta = false)
+    // Una fila de la tabla. El primero lleva borde ámbar, el top 3 la distancia en ámbar y el jugador propio el nombre en ámbar.
+    void Fila(int rank, string playerName, double score, System.DateTime? time, string pais, bool cuenta, bool propio)
     {
+        var fila = NuevaFila("Fila" + rank, filas, altoFila);
+        var fondo = fila.GetComponent<UnityEngine.UI.Image>();
+        if (rank == 1)
+        {
+            fondo.color = new Color(Ambar.r, Ambar.g, Ambar.b, 0.09f);
+            if (spriteBorde)
+            {
+                var borde = new GameObject("Borde", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                var rb = (RectTransform)borde.transform; rb.SetParent(fila, false);
+                rb.anchorMin = Vector2.zero; rb.anchorMax = Vector2.one; rb.offsetMin = rb.offsetMax = Vector2.zero;
+                var ib = borde.GetComponent<UnityEngine.UI.Image>();
+                ib.sprite = spriteBorde; ib.type = UnityEngine.UI.Image.Type.Sliced; ib.color = new Color(Ambar.r, Ambar.g, Ambar.b, 0.9f); ib.raycastTarget = false;
+            }
+        }
+        else fondo.color = new Color(1f, 1f, 1f, rank % 2 == 0 ? 0.03f : 0f);
+
         // Unity agrega "#1234" a todos los nombres. Quien tiene cuenta se muestra limpio; los invitados llevan el #
         // para que nadie se quede con un nombre "final" sin registrarse.
         string sufijo = "";
@@ -164,37 +249,70 @@ public class MenuLeaderboard : MonoBehaviour
         }
         playerName = playerName.Replace("<", "").Replace(">", ""); // que un nombre no rompa el formato
         sufijo = sufijo.Replace("<", "").Replace(">", "");
+
+        Celda(fila, 0, rank.ToString(), Texto, tamanioTexto);
+        var nombre = Celda(fila, 1, "", propio ? Ambar : rank == 1 ? AmbarClaro : Texto, tamanioTexto);
         // nombres largos: se recorta la parte del nombre (no el #) por ancho real para que nunca pisen la columna de metros
-        if (leaderboardText.GetPreferredValues(playerName + sufijo).x > NameMaxWidth)
+        float max = AnchoFila() * (Col[1].y - Col[1].x) - 8f;
+        if (nombre.GetPreferredValues(playerName + " " + sufijo).x > max)
         {
-            while (playerName.Length > 1 && leaderboardText.GetPreferredValues(playerName + "…" + sufijo).x > NameMaxWidth)
+            while (playerName.Length > 1 && nombre.GetPreferredValues(playerName + "… " + sufijo).x > max)
                 playerName = playerName.Substring(0, playerName.Length - 1);
             playerName = playerName.TrimEnd() + "…";
         }
-        if (sufijo.Length > 0) playerName += "<color=#9AA0A6>" + sufijo + "</color>";
-        string color = rank <= 3 ? "#F2A33A" : "#EDE8DF";
-        string fecha = time.HasValue ? time.Value.ToLocalTime().ToString("dd/MM/yy  HH:mm") : "<pos=73%><color=#5F6368>—</color>"; // puntajes viejos: sin fecha (raya centrada en la columna)
-        string bandera = string.IsNullOrEmpty(pais) ? "<pos=91.5%><color=#5F6368>—</color>" : $"<sprite=\"Banderas\" name=\"{pais}\">";
-        return $"<color={color}><pos={ColRank}>{rank}<pos={ColName}>{playerName}<pos={ColScore}>{score:0} m</color>" +
-               $"<pos={ColDate}><color=#9AA0A6><size=85%>{fecha}</size></color><pos={ColFlag}>{bandera}\n";
+        nombre.text = sufijo.Length > 0 ? playerName + " <color=#9AA0A6>" + sufijo + "</color>" : playerName;
+        Celda(fila, 2, $"{score:0} m", rank <= 3 ? Ambar : Texto, tamanioTexto);
+        if (time.HasValue) Celda(fila, 3, time.Value.ToLocalTime().ToString("dd/MM/yy  HH:mm"), Gris, tamanioTexto * 0.85f);
+        else Celda(fila, 3, "—", Raya, tamanioTexto * 0.85f).margin = new Vector4(70f, 0, 0, 0); // puntajes viejos: sin fecha (raya al medio de la columna)
+        var b = Celda(fila, 4, string.IsNullOrEmpty(pais) ? "—" : $"<sprite=\"Banderas\" name=\"{pais}\">", Raya, tamanioTexto);
+        b.alignment = TextAlignmentOptions.Center;
     }
 
-    // Encabezado con las mismas columnas que las filas
-    public static string HeaderText()
+    void ArmarColumnas()
     {
-        return $"<pos={ColRank}>#<pos={ColName}>PLAYER<pos={ColScore}>DISTANCE<pos={ColDate}>DATE";
+        if (columnas == null || columnas.childCount > 0) return;
+        string[] nombres = { "#", "PLAYER", "DISTANCE", "DATE" };
+        for (int i = 0; i < nombres.Length; i++)
+        {
+            var t = Celda(columnas, i, nombres[i], Gris, tamanioTexto * 0.8f);
+            t.characterSpacing = 8;
+        }
     }
 
-    // El encabezado es más ancho que el texto de la tabla: se le ponen márgenes para que los % caigan en el mismo lugar
-    public void AlinearEncabezado(TextMeshProUGUI headerText)
+    float AnchoFila()
     {
-        headerText.text = HeaderText();
-        var corners = new Vector3[4];
-        leaderboardText.rectTransform.GetWorldCorners(corners);
-        Vector3 izq = headerText.rectTransform.InverseTransformPoint(corners[0]);
-        Vector3 der = headerText.rectTransform.InverseTransformPoint(corners[2]);
-        Rect r = headerText.rectTransform.rect;
-        headerText.margin = new Vector4(izq.x - r.xMin, 0, r.xMax - der.x, 0);
+        float w = filas.rect.width;
+        return w > 1f ? w : 1100f;
+    }
+
+    RectTransform NuevaFila(string nombre, Transform padre, float alto)
+    {
+        var go = new GameObject(nombre, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.LayoutElement));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(padre, false);
+        go.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = alto;
+        go.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
+        return rt;
+    }
+
+    TextMeshProUGUI Celda(RectTransform fila, int col, string texto, Color color, float tamanio)
+    {
+        var go = new GameObject("C" + col, typeof(RectTransform), typeof(TextMeshProUGUI));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(fila, false);
+        rt.anchorMin = new Vector2(Col[col].x, 0f); rt.anchorMax = new Vector2(Col[col].y, 1f);
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+        var t = go.GetComponent<TextMeshProUGUI>();
+        t.font = leaderboardText.font;
+        t.fontSize = tamanio;
+        t.characterSpacing = 4;
+        t.color = color;
+        t.enableWordWrapping = false;
+        t.overflowMode = TextOverflowModes.Overflow;
+        t.alignment = col == 0 || col == 4 ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft;
+        t.raycastTarget = false;
+        t.text = texto;
+        return t;
     }
 
     // Fecha y país vienen en la metadata del puntaje: {"t":"1797055152","pais":"ar"} (ver LeaderboardManager).

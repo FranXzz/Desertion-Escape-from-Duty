@@ -61,6 +61,9 @@ public class OpcionMenu : MonoBehaviour, IPointerEnterHandler, IPointerClickHand
     public void OnPointerEnter(PointerEventData e) => Resaltar(true);
     public void OnSelect(BaseEventData e) => Resaltar(true);
 
+    // Resaltada sin sonido (la leaderboard marca su opcion mientras esta abierta)
+    public void Fijar() => Resaltar(false);
+
     void Resaltar(bool conSonido)
     {
         if (actual == this && conSonido) return; // no repetir el sonido si el mouse se mueve dentro de la misma
