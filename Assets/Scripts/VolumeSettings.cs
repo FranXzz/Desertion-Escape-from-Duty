@@ -17,9 +17,9 @@ public static class VolumeSettings
     public const float EffectsBoostDb = 7f;
     public static float MusicCompensation => Mathf.Pow(10f, -EffectsBoostDb / 20f);
 
-    // Musica arranca en 30% la primera vez; los efectos al 100%.
+    // Musica y efectos arrancan en 30% la primera vez (si ya hay un valor guardado, se respeta).
     public const float DefaultMusic = 0.3f;
-    public const float DefaultEffects = 1f;
+    public const float DefaultEffects = 0.3f;
 
     public static event Action Changed;
 
@@ -36,6 +36,22 @@ public static class VolumeSettings
     }
 
     public static float Get(AudioCategoryType type) => type == AudioCategoryType.Music ? Music : Effects;
+
+    // Red de seguridad: todo AudioSource de la escena sin AudioCategory se toma como efecto, asi respeta el
+    // slider de efectos aunque en la escena no le hayan puesto el componente (pasaba con salto, deslizar,
+    // tropiezo, power ups...). La musica ya lleva su AudioCategory con categoria Music.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Instalar()
+    {
+        CategorizarEscena();
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (s, m) => CategorizarEscena();
+    }
+
+    static void CategorizarEscena()
+    {
+        foreach (var s in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (s.GetComponent<AudioCategory>() == null) s.gameObject.AddComponent<AudioCategory>();
+    }
 
     // Parametro expuesto "Volumen" del master del mixer
     public static void AplicarGananciaMixer(AudioMixer mixer)
