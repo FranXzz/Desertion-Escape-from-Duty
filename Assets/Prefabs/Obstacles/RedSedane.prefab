@@ -32,7 +32,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3383112364533053916}
-  - {fileID: 3999718877553431162}
+  - {fileID: 3311461937530340381}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1398642702948484494
@@ -92,7 +92,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &4866760595049168705
+--- !u!1 &2160726836400479343
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -100,37 +100,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3999718877553431162}
-  - component: {fileID: 2540264664056978014}
+  - component: {fileID: 3311461937530340381}
+  - component: {fileID: 2825989146192113674}
   m_Layer: 0
-  m_Name: MuroAlto
+  m_Name: HitboxAuto
   m_TagString: Obstacle
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3999718877553431162
+--- !u!4 &3311461937530340381
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4866760595049168705}
+  m_GameObject: {fileID: 2160726836400479343}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -3.062765, y: 2.97, z: -0.1899999}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5538483445585889125}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &2540264664056978014
+--- !u!65 &2825989146192113674
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4866760595049168705}
+  m_GameObject: {fileID: 2160726836400479343}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -143,8 +143,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.2630267, y: 5.56, z: 4.468067}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1.9630265, y: 1.1999996, z: 3.7680674}
+  m_Center: {x: -3.062765, y: 0.7965385, z: -0.18999988}
 --- !u!1001 &3383112364533441372
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -221,7 +221,8 @@ PrefabInstance:
       propertyPath: m_IsTrigger
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 6500000, guid: f9173372f55ed3b4ea869dee6eee2405, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

@@ -80,7 +80,8 @@ public class MovementControlls : MonoBehaviour
         forwardSpeed = Mathf.Clamp(forwardSpeed + acceleration * Time.deltaTime, 0f, VelocidadMaxima);
         transform.position += Vector3.forward * forwardSpeed * Time.deltaTime;
 
-        // Vehiculos y pilas altas tienen un "MuroAlto" invisible (en el prefab): no se saltan nunca.
+        // Vehiculos altos y pilas altas tienen un "MuroAlto" invisible (en el prefab): no se saltan nunca.
+        // Los autos bajos (sedanes, tapados, UAZ) tienen un "HitboxAuto" un poco mas chico que el auto: se saltan.
         // Buffer de salto: un toque hecho hasta bufferSalto segundos antes de aterrizar se guarda y salta apenas
         // toca el piso (el aterrizaje se detecta en UpdateJump, mas abajo, asi que sin esto se perdia un frame o mas).
         if (Keybinds.Down(AccionJuego.Jump)) ultimoToqueSalto = Time.time;

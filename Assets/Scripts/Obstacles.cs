@@ -21,6 +21,7 @@ public class Obstacles : MonoBehaviour
 
     void Start()
     {
+        obstacles.RemoveAll(o => o == null); // prefabs borrados que siguen en la lista de la escena
         SpawnObstacles(); // generar obstaculos al inicio
     }
 
