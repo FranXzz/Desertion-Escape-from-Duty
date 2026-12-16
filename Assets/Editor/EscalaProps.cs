@@ -17,7 +17,7 @@ public static class EscalaProps
         { "Sedan", 1.5f }, { "Sedan2", 1.5f }, { "Sedan_creased", 1.5f }, { "sidan", 1.71f },
         { "minibus", 1.95f }, { "covered_car", 1.47f }, { "destroyed_car_03", 1.1f }, { "burned_out_cars", 1.25f },
         { "uaz_469", 1.86f }, { "uaz_452_furgon", 2.05f }, { "propane_tank", 0.7f }, { "small_lpg_tank", 0.95f },
-        { "bus", 2.9f }, { "container_001", 1.65f }, { "volquete_viejo", 1.65f },
+        { "bus", 2.9f }, { "container_001", 2.7f }, { "volquete_viejo", 1.65f },
         { "trashbag", 0.7f }, { "metal_trash_can", 1.1f }, { "tacho_basura_metal", 1.1f }, { "barrel_002", 1.0f },
     };
     static readonly HashSet<string> Siguen = new HashSet<string> { "police_flasher" }; // van montados sobre el auto
