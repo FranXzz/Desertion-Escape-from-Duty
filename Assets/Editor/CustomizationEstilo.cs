@@ -203,7 +203,8 @@ public static class CustomizationEstilo
                 // halo hacia afuera que llega a alfa 0 justo en el borde de la imagen (sin corte)
                 float u = Mathf.Clamp01(-d / (m - 2f));
                 float ventana = (1f - u) * (1f - u) * (1f - u);
-                float afuera = d < 0f ? (Mathf.Exp(d / 16f) * 0.75f + Mathf.Exp(d / 40f) * 0.25f) * ventana : 0f;
+                // sin cola larga: sobre fondo oscuro se veia llegar mucho mas lejos que sobre fondo claro (esquina de abajo a la izquierda)
+                float afuera = d < 0f ? Mathf.Exp(d / 14f) * 0.8f * ventana : 0f;
                 float adentro = d >= 0f ? Mathf.Exp(-d / 5f) * 0.4f : 0f;
                 Color halo = d < 0f ? Color.Lerp(naranja, rojo, Mathf.Clamp01(-d / 30f)) : naranja;
                 float a = Mathf.Max(linea, Mathf.Max(afuera, adentro));
