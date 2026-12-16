@@ -49,6 +49,9 @@ public class MovementControlls : MonoBehaviour
     public float slideHeight = 0.9f;    // altura del collider mientras se desliza (parado mide 1.8)
     public float fastFallSpeed = 14f;   // si apretas abajo en el aire, baja asi de rapido y se desliza al tocar el piso
     public float reDeslizarDesde = 0.2f; // ya deslizandote, a partir de aca podes volver a apretar y se reinicia
+    [Tooltip("Al re-deslizarse, la animacion vuelve a este punto (0-1), ya agachado, sin pasar por levantarse")]
+    [Range(0f, 0.8f)] public float reentradaDeslizar = 0.4f; // la cadera queda mas baja entre 0.4 y 0.6 de la animacion
+    const string EstadoDeslizar = "Running Slide";
     private bool isSliding = false;
     private float slideTime = 0f;
     private bool fastFall = false;
@@ -170,7 +173,18 @@ public class MovementControlls : MonoBehaviour
         bool yaDeslizando = isSliding; // re-deslizar: sigue el sonido que ya estaba, no lo vuelve a disparar
         isSliding = true;
         slideTime = 0f;
-        if (hasSlideParam) animator.SetTrigger("Slide");
+        if (hasSlideParam)
+        {
+            // Encadenando deslizamientos: "Running Slide" no tiene transicion a si mismo, asi que el trigger
+            // esperaba a que terminara la animacion (que se levanta) y recien ahi volvia a agacharse: asomaba la
+            // cabeza aunque la hitbox siguiera baja. Ahora se vuelve al tramo agachado de la misma animacion.
+            if (yaDeslizando || animator.GetCurrentAnimatorStateInfo(0).IsName(EstadoDeslizar))
+            {
+                animator.ResetTrigger("Slide");
+                animator.CrossFade(EstadoDeslizar, 0.1f, 0, reentradaDeslizar);
+            }
+            else animator.SetTrigger("Slide");
+        }
         if (slideSound != null && !(yaDeslizando && slideSound.isPlaying)) { slideSound.pitch = Random.Range(0.95f, 1.05f); slideSound.Play(); }
         if (capsule != null) // collider bajo, apoyado en el piso
         {
