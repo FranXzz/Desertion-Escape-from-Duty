@@ -49,7 +49,11 @@ public class HeliController : MonoBehaviour
         sonido = GetComponent<AudioSource>();
         if (sonido != null) pitchNormal = sonido.pitch;
         rotNormal = transform.rotation;
+        if (player != null) pisoJugador = player.position.y; // arranca parado en el piso (igual que groundY en MovementControlls)
     }
+
+    private float pisoJugador;
+    private float zJugador = float.NaN; // z del jugador suavizado como la camara
 
     private void Update()
     {
@@ -82,16 +86,24 @@ public class HeliController : MonoBehaviour
             float dist = capturando ? distanciaCaptura : (cerca ? distanciaCerca : distanceAheadPlayer);
             float alt = capturando ? alturaCaptura : (cerca ? alturaCerca : heightAboveGround);
             Vector3 targetPosition = player.position + player.forward * dist + Vector3.up * (groundHeight + alt);
+            // La altura se toma del piso del jugador, no de su Y actual: si no, al saltar o deslizarse el
+            // helicoptero copiaba ese sube y baja y se movia un poquito verticalmente.
+            targetPosition.y = pisoJugador + groundHeight + alt;
 
             // Mueve suavemente el helicoptero hacia la nueva posicion. El suavizado en z se hace relativo al
             // jugador: antes, con el Lerp absoluto, el helicoptero se atrasaba (velocidad / followSpeed) metros,
             // y a partir de los ~5000 m quedaba tan cerca y tan alto que se salia de la pantalla por arriba.
             float f = Mathf.Clamp01((cerca ? followSpeedCerca : followSpeed) * (capturando ? Time.unscaledDeltaTime : Time.deltaTime));
             Vector3 pos = transform.position;
-            if (float.IsNaN(offZ)) offZ = pos.z - player.position.z;
+            if (float.IsNaN(offZ)) { offZ = pos.z - player.position.z; zJugador = float.NaN; } // tras el EMP retoma desde donde quedo, sin salto
             offZ = Mathf.Lerp(offZ, targetPosition.z - player.position.z, f); // guardado aparte: no lo achica lo que avanzo el jugador
             float dz = offZ;
-            transform.position = new Vector3(Mathf.Lerp(pos.x, targetPosition.x, f), Mathf.Lerp(pos.y, targetPosition.y, f), player.position.z + dz);
+            // El deslizamiento tiene root motion: al entrar, el jugador da un tironcito hacia adelante en z.
+            // La camara lo suaviza (Lerp a 10/s) pero el helicoptero iba pegado al z exacto, asi que en pantalla
+            // pegaba un sacudon. Ahora sigue un z suavizado al mismo ritmo que la camara.
+            float dt = capturando ? Time.unscaledDeltaTime : Time.deltaTime;
+            zJugador = float.IsNaN(zJugador) ? player.position.z : Mathf.Lerp(zJugador, player.position.z, Mathf.Clamp01(10f * dt));
+            transform.position = new Vector3(Mathf.Lerp(pos.x, targetPosition.x, f), Mathf.Lerp(pos.y, targetPosition.y, f), zJugador + dz);
         }
     }
 }

@@ -25,6 +25,17 @@ public class MovementControlls : MonoBehaviour
     public AudioSource jumpSound;  // whoosh al saltar
     public AudioClip[] jumpClips;  // variantes; se elige una al azar en cada salto
     public AudioSource slideSound; // roce al deslizarse
+    [Tooltip("Variantes del roce; se elige una al azar sin repetir la anterior. Vacio = usa el clip del slideSound")]
+    public AudioClip[] slideClips;
+    [Tooltip("Spameando, no se vuelve a disparar el roce antes de este tiempo (s)")]
+    public float slideSoundCooldown = 0.12f;
+    [Tooltip("Fundido del roce anterior al encadenar o al saltar (s), en vez de cortarlo en seco")]
+    public float slideFade = 0.08f;
+    AudioSource[] vocesSlide;  // dos voces: la nueva arranca mientras la vieja se funde
+    float[] fundeVoz = new float[2]; // velocidad de fundido de cada voz (0 = sin fundir)
+    int vozSlide = 0;
+    int ultimoClipSlide = -1;
+    float ultimoSonidoSlide = -10f;
     public GameManager gameManager;
 
     private AudioSource[] allAudioSources;  // Array para almacenar todos los AudioSources
@@ -133,7 +144,7 @@ public class MovementControlls : MonoBehaviour
         isJumping = true;
         jumpTime = 0f;
         if (hasJumpParam) animator.SetTrigger("Jump");
-        if (jumpSound != null) { if (slideSound != null) slideSound.Stop(); if (jumpClips != null && jumpClips.Length > 0) { AudioClip c = jumpClips[Random.Range(0, jumpClips.Length)]; if (c != null) jumpSound.clip = c; } jumpSound.pitch = Random.Range(0.95f, 1.05f); jumpSound.Play(); }
+        if (jumpSound != null) { FundirSonidoSlide(); if (jumpClips != null && jumpClips.Length > 0) { AudioClip c = jumpClips[Random.Range(0, jumpClips.Length)]; if (c != null) jumpSound.clip = c; } jumpSound.pitch = Random.Range(0.95f, 1.05f); jumpSound.Play(); }
         if (capsule != null) // piernas encogidas: el collider pierde altura por abajo
         {
             capsule.height = capsuleHeight - tuckAmount;
@@ -185,7 +196,7 @@ public class MovementControlls : MonoBehaviour
             }
             else animator.SetTrigger("Slide");
         }
-        if (slideSound != null && !(yaDeslizando && slideSound.isPlaying)) { slideSound.pitch = Random.Range(0.95f, 1.05f); slideSound.Play(); }
+        SonidoSlide();
         if (capsule != null) // collider bajo, apoyado en el piso
         {
             capsule.height = slideHeight;
@@ -193,8 +204,67 @@ public class MovementControlls : MonoBehaviour
         }
     }
 
+    // Spameando el slide antes se reiniciaba el mismo clip con Play() (corte seco, siempre igual) o se quedaba
+    // callado. Ahora: clip al azar sin repetir, la voz vieja se funde mientras arranca la nueva, y un cooldown
+    // corto evita la metralleta. Si ya estaba sonando, el re-desliz entra un poco mas bajo.
+    void SonidoSlide()
+    {
+        if (slideSound == null || Time.time - ultimoSonidoSlide < slideSoundCooldown) return;
+        if (vocesSlide == null)
+        {
+            // El slideSound queda de referencia (su volumen lo maneja AudioCategory con el slider de efectos);
+            // suenan dos voces copiadas de el, asi el fundido no le pisa el volumen.
+            vocesSlide = new AudioSource[2];
+            for (int k = 0; k < 2; k++)
+            {
+                var b = slideSound.gameObject.AddComponent<AudioSource>();
+                b.playOnAwake = false; b.loop = false;
+                b.outputAudioMixerGroup = slideSound.outputAudioMixerGroup;
+                b.spatialBlend = slideSound.spatialBlend; b.priority = slideSound.priority;
+                b.minDistance = slideSound.minDistance; b.maxDistance = slideSound.maxDistance; b.rolloffMode = slideSound.rolloffMode;
+                vocesSlide[k] = b;
+            }
+        }
+        AudioClip clip = slideSound.clip;
+        if (slideClips != null && slideClips.Length > 0)
+        {
+            int i = Random.Range(0, slideClips.Length);
+            if (slideClips.Length > 1 && i == ultimoClipSlide) i = (i + 1 + Random.Range(0, slideClips.Length - 1)) % slideClips.Length;
+            ultimoClipSlide = i;
+            if (slideClips[i] != null) clip = slideClips[i];
+        }
+        if (clip == null) return;
+        bool encadenado = vocesSlide[vozSlide].isPlaying;
+        FundirSonidoSlide();
+        vozSlide = 1 - vozSlide;
+        AudioSource v = vocesSlide[vozSlide];
+        fundeVoz[vozSlide] = 0f;
+        v.Stop();
+        v.clip = clip;
+        v.volume = slideSound.volume * (encadenado ? 0.8f : 1f);
+        v.pitch = Random.Range(0.93f, 1.07f);
+        v.Play();
+        ultimoSonidoSlide = Time.time;
+    }
+
+    // Funde (no corta) la voz que esta sonando
+    void FundirSonidoSlide()
+    {
+        if (vocesSlide == null) { if (slideSound != null && slideSound.isPlaying) slideSound.Stop(); return; }
+        AudioSource v = vocesSlide[vozSlide];
+        if (v.isPlaying) fundeVoz[vozSlide] = v.volume / Mathf.Max(0.01f, slideFade);
+    }
+
     void UpdateSlide()
     {
+        if (vocesSlide != null)
+            for (int k = 0; k < 2; k++)
+                if (fundeVoz[k] > 0f)
+                {
+                    AudioSource v = vocesSlide[k];
+                    v.volume = Mathf.Max(0f, v.volume - fundeVoz[k] * Time.deltaTime);
+                    if (v.volume <= 0f) { v.Stop(); fundeVoz[k] = 0f; }
+                }
         if (!isSliding) return;
         slideTime += Time.deltaTime;
         if (slideTime >= slideDuration) EndSlide();

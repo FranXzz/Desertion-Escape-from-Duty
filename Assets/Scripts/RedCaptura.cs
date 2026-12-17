@@ -21,12 +21,36 @@ public class RedCaptura : MonoBehaviour
     {
         var go = new GameObject("RedCaptura");
         var r = go.AddComponent<RedCaptura>();
-        r.origen = desde; r.heli = heli; r.objetivo = objetivo; r.duracionVuelo = Mathf.Max(0.1f, duracionVuelo);
+        r.heli = heli;
+        // la red arranca un poco por debajo de la panza, no desde adentro del helicoptero
+        r.origen = heli != null ? r.PanzaHeli() + Vector3.down * 0.8f : desde; r.objetivo = objetivo; r.duracionVuelo = Mathf.Max(0.1f, duracionVuelo);
         r.altoCupula = altoCupula; r.radio = radio;
         for (int i = 0; i < N; i++) { r.filas[i] = r.Linea(mat, 0.035f); r.columnas[i] = r.Linea(mat, 0.035f); }
         r.soga = r.Linea(mat, 0.05f);
         r.Actualizar();
         return r;
+    }
+
+    // La soga salia del pivote del helicoptero, que no esta en el modelo: quedaba colgando en el aire.
+    // Ahora sale de abajo del fuselaje (parte baja de los renderers del helicoptero).
+    // El punto se calcula UNA vez y se guarda en coordenadas locales del helicoptero: medirlo cada frame
+    // hacia que bailara con las aspas girando (cambian los bounds) y la soga salia tambaleando.
+    Vector3 panzaLocal; bool hayPanza;
+    Vector3 PanzaHeli()
+    {
+        if (!hayPanza)
+        {
+            hayPanza = true;
+            bool hay = false; Bounds b = new Bounds(heli.position, Vector3.zero);
+            foreach (var rd in heli.GetComponentsInChildren<Renderer>())
+            {
+                if (!rd.enabled || rd is ParticleSystemRenderer || rd is LineRenderer || rd is TrailRenderer) continue;
+                if (!hay) { b = rd.bounds; hay = true; } else b.Encapsulate(rd.bounds);
+            }
+            Vector3 w = hay ? new Vector3(b.center.x, b.min.y, b.center.z) : heli.position;
+            panzaLocal = heli.InverseTransformPoint(w);
+        }
+        return heli.TransformPoint(panzaLocal);
     }
 
     LineRenderer Linea(Material mat, float ancho)
@@ -76,12 +100,14 @@ public class RedCaptura : MonoBehaviour
             for (int j = 0; j < N; j++) { filas[i].SetPosition(j, p[i, j]); columnas[j].SetPosition(i, p[i, j]); }
 
         // Soga del helicoptero al centro de la red.
-        Vector3 desde = heli != null ? heli.position : origen;
+        Vector3 desde = heli != null ? PanzaHeli() : origen;
         Vector3 hasta = p[N / 2, N / 2];
+        // la panza de la soga crece con el largo: con la red recien salida, 1.2 fijo hacia un rulo que bailaba
+        float panza = Mathf.Min(1.2f, Vector3.Distance(desde, hasta) * 0.08f);
         for (int k = 0; k < N; k++)
         {
             float s = k / (float)(N - 1);
-            soga.SetPosition(k, Vector3.Lerp(desde, hasta, s) + Vector3.down * Mathf.Sin(s * Mathf.PI) * 1.2f);
+            soga.SetPosition(k, Vector3.Lerp(desde, hasta, s) + Vector3.down * Mathf.Sin(s * Mathf.PI) * panza);
         }
     }
 }
